@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """Phase 4 工程6「漢字まちがいマスター（全部のせ完全版）」ビルドスクリプト。
 
-工程1〜5の各ビルドが選定する内蔵レシピ（品質okのみ）の和集合を取り、
-- 同一レシピは1件に重複排除（modeData は strokeTap/doctor/redPen を補完）
-- baseStrokes は漢字ごとに1回だけ保持
-- mistakeStrokes は変わった画だけ（mistakeDiff）保持
-という圧縮形式の問題プールにして、ランチャー（src/allinone/）＋
-共通コア＋5モードの template/app ソースと一緒に単一HTMLへ埋め込む。
+品質okレシピ全件（要検品・EXEMPTは除外）を pool_compact の圧縮形式
+（字ごとの正字筆画＋変わった画だけの簡略化パス）で問題プールにし、
+ランチャー（src/allinone/）＋共通コア＋5モードの template/app ソースと
+一緒に単一HTMLへ埋め込む。
 
 出力（同一内容）:
   dist/kanji_master_all_in_one.html（配布物）
@@ -14,8 +12,8 @@
 あわせてスタジオv3を studio/index.html へ配置する
 （ルートは統合版になり、教材147のリンク先は /studio/ へ移る）。
 
-外部依存なし（標準ライブラリのみ）。各モード単体ビルドの選定ロジックを
-そのまま再利用するため、内蔵セットは工程1〜5と一致する。
+外部依存なし（標準ライブラリのみ）。内蔵セットは単体モード1・2・4・5と
+同じ品質ok全件で、mode3は短文セット対象字の全バリエーションを含む。
 """
 import importlib.util
 import json
@@ -24,6 +22,9 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pool_compact import compact_pool
 
 
 def load_module(name):
@@ -33,81 +34,28 @@ def load_module(name):
     return mod
 
 
-def full_mode_data_by_id():
-    """学年別JSONから全レシピの modeData（3種すべて）を引けるようにする。"""
-    by_id = {}
-    for g in range(1, 7):
-        d = json.loads((ROOT / f"data/recipes/grade{g}.json").read_text(encoding="utf-8"))
-        for r in d["recipes"]:
-            by_id[r["id"]] = r["modeData"]
-    return by_id
-
-
 def collect_union():
-    """工程1〜5の内蔵選定の和集合。mode3の短文セット・本文筆画も返す。"""
-    union = {}
-    per_mode = {}
-    sets = strokes = None
-    for i in range(1, 6):
-        mod = load_module(f"build_mode{i}")
-        if i == 3:
-            recipes = mod.load_recipes()
-            sets = mod.load_sets()
-            embedded = mod.select(recipes, sets)
-            strokes = mod.kanji_strokes(recipes, sets)
-        else:
-            embedded = mod.select(mod.load_all())
-        per_mode[f"mode{i}"] = len(embedded)
-        for r in embedded:
-            assert r["tier"] != "EXEMPT", f"EXEMPT混入: {r['id']}"
-            assert r.get("_qualityLevel") in ("ok", "curated"), f"要検品混入: {r['id']}"
-            if r["id"] in union:
-                u = union[r["id"]]
-                for k, v in r.items():
-                    if k == "modeData":
-                        u.setdefault("modeData", {}).update(v)
-                    elif k not in u:
-                        u[k] = v
-            else:
-                union[r["id"]] = json.loads(json.dumps(r))
-    # modeData を3種すべてに補完（どのモードでも出題できるように）
-    full = full_mode_data_by_id()
-    for r in union.values():
-        if r["id"] in full:
-            merged = dict(full[r["id"]])
-            merged.update(r.get("modeData", {}))
-            r["modeData"] = merged
-    recipes = sorted(union.values(), key=lambda r: (r["grade"], r["tier"], r["char"]))
+    """品質ok全件＋mode3の短文セット・本文筆画を返す。"""
+    mod3 = load_module("build_mode3")
+    recipes_all = mod3.load_recipes()
+    sets = mod3.load_sets()
+    strokes = mod3.kanji_strokes(recipes_all, sets)
+    recipes = [r for r in recipes_all if r["_quality"]["level"] == "ok"]
+    for r in recipes:
+        assert r["tier"] != "EXEMPT", f"EXEMPT混入: {r['id']}"
+    recipes.sort(key=lambda r: (r["grade"], r["tier"], r["char"], r["id"]))
+    per_mode = {f"mode{i}": len(recipes) for i in (1, 2, 4, 5)}
+    per_mode["mode3"] = len(mod3.select(recipes_all, sets))
     return recipes, sets, strokes, per_mode
 
 
-def compact_pool(recipes, sets, strokes):
-    base_strokes = {}
-    compact = []
-    for r in recipes:
-        if r["char"] not in base_strokes:
-            base_strokes[r["char"]] = [s["d"] for s in r["baseStrokes"]]
-        base = base_strokes[r["char"]]
-        diff = {}
-        for i, s in enumerate(r["mistakeStrokes"]):
-            if i >= len(base) or s["d"] != base[i]:
-                diff[str(i)] = s["d"]
-        compact.append({
-            "id": r["id"], "char": r["char"], "grade": r["grade"], "tier": r["tier"],
-            "strokeCount": r["strokeCount"], "viewBox": r.get("viewBox", "0 0 109 109"),
-            "engineId": r["engineId"], "targetStrokeIndices": r["targetStrokeIndices"],
-            "mistakeDiff": diff, "mistakeLen": len(r["mistakeStrokes"]),
-            "modeData": r["modeData"], "shortExplanation": r["shortExplanation"],
-            "_qualityLevel": r.get("_qualityLevel", "ok"),
-        })
-    return {
-        "recipes": compact,
-        "baseStrokes": base_strokes,
-        "sets": sets,
-        "strokes": strokes,
-        "meta": {"source": "embedded", "exported": False,
-                 "recipeCount": len(compact), "setCount": len(sets)},
-    }
+def build_pool(recipes, sets, strokes):
+    pool = compact_pool(recipes, ["strokeTap", "doctor", "redPen"])
+    pool["sets"] = sets
+    pool["strokes"] = strokes
+    pool["meta"] = {"source": "embedded", "exported": False,
+                    "recipeCount": len(pool["recipes"]), "setCount": len(sets)}
+    return pool
 
 
 def json_for_script(value):
@@ -116,7 +64,7 @@ def json_for_script(value):
 
 def main():
     recipes, sets, strokes, per_mode = collect_union()
-    pool = compact_pool(recipes, sets, strokes)
+    pool = build_pool(recipes, sets, strokes)
 
     core = (ROOT / "src/core/kanji_mistake_core.js").read_text(encoding="utf-8")
     mode_sources = {"__core": core}

@@ -138,13 +138,13 @@ try {
     'ホームに5モードカード');
   check(await evaluate(`(() => {
       const rs = window.__allInOne.expandRecipes();
-      return rs.length === 445 &&
-        rs.filter(r => r.tier === 'TIER_1_TYPO').length === 336 &&
-        rs.filter(r => r.tier === 'TIER_2_CALLIGRAPHY').length === 109 &&
+      return rs.length === 4940 &&
+        rs.filter(r => r.tier === 'TIER_1_TYPO').length === 3805 &&
+        rs.filter(r => r.tier === 'TIER_2_CALLIGRAPHY').length === 1135 &&
         rs.every(r => r.tier !== 'EXEMPT' && r._qualityLevel !== 'review') &&
         rs.every(r => r.baseStrokes.length && r.mistakeStrokes.length &&
           r.modeData.strokeTap && r.modeData.doctor && r.modeData.redPen);
-    })()`), '内蔵プール445問（Tier1 336／Tier2 109、EXEMPT・要検品なし、全モード用メタデータ完備）');
+    })()`), '内蔵プール4,940問（Tier1 3,805／Tier2 1,135、EXEMPT・要検品なし、全モード用メタデータ完備）');
   check(await evaluate(`window.__allInOne.getActivePool().sets.length === 24`),
     '赤ペン先生の短文セット24冊内蔵');
   check(await evaluate(`document.documentElement.scrollHeight <= 768 &&
@@ -321,9 +321,9 @@ try {
     await evaluate(`document.getElementById('teacherBtn').click();
       document.getElementById('clearImportBtn').click();`);
     await sleep(600);
-    check(await evaluate(`window.__allInOne.expandRecipes().length === 445 &&
+    check(await evaluate(`window.__allInOne.expandRecipes().length === 4940 &&
         !window.__allInOne.getImportedPool()`),
-      'インポート消去で内蔵445問へ復帰');
+      'インポート消去で内蔵4,940問へ復帰');
     await evaluate(`document.querySelector('[data-close="teacherModal"]').click()`);
   } finally {
     server.close();

@@ -6,14 +6,11 @@ data/recipes/grade1〜6.json（Phase 2）から、品質 ok のレシピだけ�
 src/core/kanji_mistake_core.js と src/mode5/（template.html + app.js）から
 完全オフライン単一HTMLを生成する。
 
-内蔵方針:
-  - 要検品（quality=review）は児童向けに出題しないため内蔵しない。
-  - 学年ごとに Tier1 24件 + Tier2 6件（curated を含む、1字1件、
-    エンジン回転、スコア順）＝合計180件。
-  - MD例示のうち舟は配当外、和の左右入替は要検品のため内蔵せず、
-    品質okの定番パターン（犬・校・神・建・道・紙）で補う。
-  - 内蔵レシピは工程5に必要なフィールドだけに絞る
-    （shortExplanation / targetStrokeIndices / ヒント用 modeData.strokeTap）。
+内蔵方針（2026-12-15 拡大）:
+  - 品質okの全件を内蔵する。要検品（quality=review）とEXEMPTは内蔵しない。
+    Tier2は「きれいな字チェック」系コースへ隔離して出題する。
+  - 容量は pool_compact の圧縮形式（字ごとの正字筆画＋変わった画だけの
+    簡略化パス）で抑える。curated の定番パターンが品質okで含まれるか検証する。
 
 出力（同一内容）:
   dist/mode5_aha_morphing.html
@@ -22,10 +19,13 @@ src/core/kanji_mistake_core.js と src/mode5/（template.html + app.js）から
 外部依存なし（標準ライブラリのみ）。
 """
 import json
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pool_compact import embedded_data_js
 
 # 変化が視覚的に面白い定番を必ず含める（字, エンジン, Tier）。全件 quality=ok を検証する
 CURATED = [
@@ -44,10 +44,6 @@ CURATED = [
     ("好", "E_HEN_HARAIAGE_FLAT", "TIER_2_CALLIGRAPHY"),  # 払い上げ水平化（4年）
     ("博", "E_DOT_ADD_REMOVE", "TIER_1_TYPO"),        # 点消失（4年）
 ]
-PER_GRADE = {"TIER_1_TYPO": 24, "TIER_2_CALLIGRAPHY": 6}
-KEEP = ["id", "char", "grade", "tier", "strokeCount", "viewBox", "baseStrokes",
-        "engineId", "targetStrokeIndices", "mistakeStrokes", "virtualStrokes",
-        "shortExplanation"]
 
 
 def load_all():
@@ -61,69 +57,20 @@ def load_all():
     return recipes
 
 
-def compact(r):
-    out = {k: r[k] for k in KEEP if k in r}
-    out["modeData"] = {"strokeTap": r["modeData"]["strokeTap"]}
-    out["_qualityLevel"] = "ok"
-    assert out["shortExplanation"], f"shortExplanation なし: {r['id']}"
-    assert out["targetStrokeIndices"], f"targetStrokeIndices なし: {r['id']}"
-    assert out["modeData"]["strokeTap"].get("partPositionHint"), \
-        f"strokeTap.partPositionHint なし: {r['id']}"
-    assert out["modeData"]["strokeTap"].get("categoryHint"), \
-        f"strokeTap.categoryHint なし: {r['id']}"
-    return out
-
 
 def select(recipes):
-    chosen, chosen_ids = [], set()
-    by_key = {}
-    for r in recipes:
-        by_key.setdefault((r["char"], r["engineId"], r["tier"]), []).append(r)
-    for char, engine, tier in CURATED:
-        cands = by_key.get((char, engine, tier), [])
-        if not cands:
-            raise SystemExit(f"curated が見つからない: {char} {engine} {tier}")
-        ok_cands = [c for c in cands if c["_quality"]["level"] == "ok"]
-        if not ok_cands:
-            raise SystemExit(f"curated に品質ok候補がない: {char} {engine} {tier}")
-        r = max(ok_cands, key=lambda x: x["_quality"]["score"])
-        chosen.append(compact(r))
-        chosen_ids.add(r["id"])
-
-    for grade in range(1, 7):
-        for tier, quota in PER_GRADE.items():
-            already = sum(1 for c in chosen
-                          if c["grade"] == grade and c["tier"] == tier)
-            need = quota - already
-            cands = [r for r in recipes
-                     if r["grade"] == grade and r["tier"] == tier
-                     and r["_quality"]["level"] == "ok" and r["id"] not in chosen_ids]
-            by_engine = defaultdict(list)
-            for r in sorted(cands, key=lambda x: -x["_quality"]["score"]):
-                by_engine[r["engineId"]].append(r)
-            engines = sorted(by_engine, key=lambda e: -by_engine[e][0]["_quality"]["score"])
-            used_chars = {c["char"] for c in chosen if c["grade"] == grade}
-            picked = 0
-            while picked < need:
-                progressed = False
-                for e in engines:
-                    if picked >= need:
-                        break
-                    cand = next((r for r in by_engine[e]
-                                 if r["char"] not in used_chars
-                                 and r["id"] not in chosen_ids), None)
-                    if cand is None:
-                        continue
-                    chosen.append(compact(cand))
-                    chosen_ids.add(cand["id"])
-                    used_chars.add(cand["char"])
-                    picked += 1
-                    progressed = True
-                if not progressed:
-                    break
-            if picked < need:
-                raise SystemExit(f"内蔵数が不足: {grade}年 {tier} "
-                                 f"{already + picked}/{quota}")
+    """品質okの全件を内蔵する（圧縮形式は pool_compact 参照）。
+    curated の定番パターンが品質okで含まれることも検証する。"""
+    for entry in CURATED:
+        char, engine = entry[0], entry[1]
+        tier = entry[2] if len(entry) > 2 else None
+        ok = any(r["char"] == char and r["engineId"] == engine
+                 and (tier is None or r["tier"] == tier)
+                 and r["_quality"]["level"] == "ok" for r in recipes)
+        if not ok:
+            raise SystemExit(f"curated が品質okで見つからない: {entry}")
+    chosen = [r for r in recipes if r["_quality"]["level"] == "ok"]
+    assert all(r["tier"] != "EXEMPT" for r in chosen)
     return chosen
 
 
@@ -134,8 +81,7 @@ def main():
     template = (ROOT / "src/mode5/template.html").read_text(encoding="utf-8")
     core = (ROOT / "src/core/kanji_mistake_core.js").read_text(encoding="utf-8")
     app = (ROOT / "src/mode5/app.js").read_text(encoding="utf-8")
-    data_js = "window.__EMBEDDED_RECIPES__ = " + json.dumps(
-        embedded, ensure_ascii=False, separators=(",", ":")) + ";"
+    data_js, _pool = embedded_data_js(embedded, ["strokeTap"])
     html = (template
             .replace("/*__EMBEDDED_DATA__*/", data_js)
             .replace("/*__CORE_JS__*/", core)

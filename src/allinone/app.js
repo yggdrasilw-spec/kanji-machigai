@@ -1,7 +1,7 @@
 /* 漢字まちがいマスター（全部のせ完全版）ランチャー（Phase 4 工程6）
  * 5モード（画タップ／かんじお医者さん／赤ペン先生／16マス・ニセモノ探し／
  * じわじわアハ）を1つのホームから起動する統合アプリ。
- *  - 問題プールは内蔵厳選セット（品質okのみ・要検品除外・Tier2隔離）。
+ *  - 問題プールは品質ok全件を内蔵（要検品・EXEMPT除外・Tier2隔離）。
  *    先生用設定から学年別JSONをインポートすると全モードへ即時反映し
  *    IndexedDBに保持する。EXEMPT（許容字形）はランタイム最終防衛で弾く。
  *  - 配布用単一HTMLセルフビルド書き出し（現在のプールを埋め込んで生成）。
@@ -92,6 +92,7 @@
         shortExplanation: r.shortExplanation,
         _qualityLevel: r._qualityLevel || 'ok'
       };
+      if (r.virtualStrokes) out.virtualStrokes = r.virtualStrokes;
       return out;
     }).filter(function (r) { return r.tier !== 'EXEMPT' && r._qualityLevel !== 'review'; });
     return expandedCache;
@@ -108,7 +109,7 @@
     for (var i = 0; i < mist.length; i++) {
       if (!base[i] || mist[i].d !== base[i]) diff[String(i)] = mist[i].d;
     }
-    return {
+    var out = {
       id: r.id, char: r.char, grade: r.grade, tier: r.tier,
       strokeCount: r.strokeCount, viewBox: r.viewBox || '0 0 109 109',
       engineId: r.engineId, targetStrokeIndices: r.targetStrokeIndices,
@@ -116,6 +117,8 @@
       modeData: r.modeData || {}, shortExplanation: r.shortExplanation || '',
       _qualityLevel: 'ok'
     };
+    if (r.virtualStrokes) out.virtualStrokes = r.virtualStrokes;
+    return out;
   }
 
   /* ---------- IndexedDB保持（フォールバック: localStorage→メモリのみ） ---------- */
@@ -229,12 +232,12 @@
     var meta = activePool.meta || {};
     $('dataInfo').textContent = meta.source === 'imported'
       ? '問題プール ' + c.total + '問（内蔵' + meta.embeddedCount + '＋インポート' + meta.importedCount + '）'
-      : '問題プール ' + c.total + '問（内蔵厳選セット）';
+      : '問題プール ' + c.total + '問（品質確認済み全問を内蔵）';
     $('teacherPoolInfo').textContent =
       '現在の問題プール：' + c.total + '問' +
       (meta.source === 'imported'
         ? '（内蔵' + meta.embeddedCount + '問＋インポート' + meta.importedCount + '問を合成）'
-        : '（内蔵厳選セット）') +
+        : '（品質確認済み全問を内蔵）') +
       '／赤ペン先生の短文セット' + (activePool.sets || []).length + '冊';
   }
 
@@ -282,10 +285,20 @@
   function buildModeHTML(modeKey) {
     var src = modeSources[modeKey];
     if (!src) return '';
-    var dataJs = 'window.__EMBEDDED_RECIPES__ = ' + jsonForScript(expandRecipes()) + ';';
+    /* プールは親画面の展開済みキャッシュを参照渡しする（4,940件を
+     * srcdocへ直列化して再解析させると起動が約0.7秒かかるため）。
+     * モード側はレシピオブジェクトを書き換えない（RecipeStoreは自前の
+     * 配列に参照を入れるだけ）ので共有して安全。 */
+    var dataJs = 'window.__EMBEDDED_RECIPES__ = ' +
+      '(window.parent && window.parent.__allInOne)' +
+      ' ? window.parent.__allInOne.expandRecipes() : [];';
     if (modeKey === 'mode3') {
-      dataJs += '\nwindow.__EMBEDDED_SETS__ = ' + jsonForScript(activePool.sets || []) + ';';
-      dataJs += '\nwindow.__KANJI_STROKES__ = ' + jsonForScript(activePool.strokes || {}) + ';';
+      dataJs += '\nwindow.__EMBEDDED_SETS__ = ' +
+        '(window.parent && window.parent.__allInOne)' +
+        ' ? window.parent.__allInOne.getActivePool().sets : [];';
+      dataJs += '\nwindow.__KANJI_STROKES__ = ' +
+        '(window.parent && window.parent.__allInOne)' +
+        ' ? window.parent.__allInOne.getActivePool().strokes : {};';
     }
     var html = src.template;
     html = replaceAll(html, '/*__EMBEDDED_DATA__*/', dataJs);
@@ -480,7 +493,7 @@
     importedPool = null;
     refreshActivePool();
     persistImported().then(function () {
-      $('teacherStatus').textContent = 'インポートを消しました。内蔵厳選セット（' +
+      $('teacherStatus').textContent = 'インポートを消しました。内蔵プール（' +
         expandRecipes().length + '問）に戻りました。';
     });
   });

@@ -6,14 +6,13 @@ data/recipes/grade1〜6.json（Phase 2）から品質 ok のレシピを内蔵�
 src/core/kanji_mistake_core.js と src/mode3/（template.html + app.js）から
 完全オフライン単一HTMLを生成する。
 
-内蔵方針:
+内蔵方針（2026-12-15 拡大）:
   - 要検品（quality=review）は児童向けに出題しないため内蔵しない。
-  - セットの対象漢字ごとに、Tier1 / Tier2 それぞれ品質スコア上位3件までを
-    バリエーションとして内蔵する（同じセットの再出題で誤字パターンが変わる）。
-    対象漢字に該当Tierの候補がない場合は、その字は正しい字として表示される
-    （例: 山は候補なし、像はTier1候補なし）。セットは誤字1字以上で成立する。
-  - 内蔵レシピは赤ペンに必要なフィールドだけに絞る
-    （modeData.redPen と、ヒント用の modeData.strokeTap を保持）。
+  - セットの対象漢字ごとに、品質okの全バリエーションを内蔵する
+    （同じセットの再出題で誤字パターンが変わる）。対象漢字に該当Tierの
+    候補がない場合は、その字は正しい字として表示される。
+  - 容量は pool_compact の圧縮形式で抑える（modeData.redPen と
+    ヒント用の modeData.strokeTap を保持）。
   - ノート本文の漢字は全てインラインSVGで描くため、本文に現れる漢字の
     正字筆画（baseStrokes、なければKanjiVG実データ）を内蔵する。
   - ふりがなは対象漢字・正字指定漢字に、文脈に合わせた読みを付ける。
@@ -30,11 +29,10 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from pool_compact import embedded_data_js, round_path
 
-KEEP = ["id", "char", "grade", "tier", "strokeCount", "viewBox", "baseStrokes",
-        "engineId", "targetStrokeIndices", "mistakeStrokes", "virtualStrokes",
-        "shortExplanation"]
-VARIANTS_PER_TIER = 3
 
 # 文脈に合わせた読み（対象漢字・正字指定漢字のみにふりがなを付ける）
 RUBY = {
@@ -103,15 +101,6 @@ def load_sets():
     return sets
 
 
-def compact(r):
-    out = {k: r[k] for k in KEEP if k in r}
-    out["modeData"] = {
-        "strokeTap": r["modeData"]["strokeTap"],
-        "redPen": r["modeData"]["redPen"],
-    }
-    out["_qualityLevel"] = "ok"
-    return out
-
 
 def select(recipes, sets):
     chosen, chosen_ids = [], set()
@@ -127,10 +116,10 @@ def select(recipes, sets):
                      and r["_quality"]["level"] == "ok"
                      and r["modeData"].get("redPen")]
             cands.sort(key=lambda x: -x["_quality"]["score"])
-            for r in cands[:VARIANTS_PER_TIER]:
+            for r in cands:
                 if r["id"] in chosen_ids:
                     continue
-                chosen.append(compact(r))
+                chosen.append(r)
                 chosen_ids.add(r["id"])
     return chosen
 
@@ -160,7 +149,7 @@ def kanji_strokes(recipes, sets):
         ds = re.findall(r'<path[^>]*\sd="([^"]+)"', body)
         if not ds:
             raise SystemExit(f"筆画を抽出できない: {char}")
-        strokes[char] = ds
+        strokes[char] = [round_path(d) for d in ds]
     return strokes
 
 
@@ -183,8 +172,8 @@ def main():
     app = (ROOT / "src/mode3/app.js").read_text(encoding="utf-8")
     data_js = (
         "window.__EMBEDDED_SETS__ = " + json.dumps(sets, ensure_ascii=False, separators=(",", ":")) + ";\n"
-        "window.__EMBEDDED_RECIPES__ = " + json.dumps(embedded, ensure_ascii=False, separators=(",", ":")) + ";\n"
-        "window.__KANJI_STROKES__ = " + json.dumps(strokes, ensure_ascii=False, separators=(",", ":")) + ";"
+        + embedded_data_js(embedded, ["strokeTap", "redPen"])[0] + "\n"
+        + "window.__KANJI_STROKES__ = " + json.dumps(strokes, ensure_ascii=False, separators=(",", ":")) + ";"
     )
     html = (template
             .replace("/*__EMBEDDED_DATA__*/", data_js)
