@@ -6,14 +6,15 @@
 <title>漢字まちがいマスター（全部のせ完全版）</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; overflow: hidden; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none;
+           -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body {
     font-family: "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", sans-serif;
     background: linear-gradient(160deg, #fff7e6 0%, #ffeef4 55%, #e8f4ff 100%);
     color: #263238; user-select: none; -webkit-user-select: none;
   }
-  #stage { width: 1366px; height: 768px; position: absolute; left: 50%; top: 50%;
-           transform-origin: center center; }
+  #stage { width: 1366px; height: 768px; position: absolute; left: 0; top: 0;
+           transform-origin: 0 0; }
   #homeView, #modeView { width: 1366px; height: 768px; display: flex;
            flex-direction: column; padding: 14px 24px 10px; }
   .hidden { display: none !important; }

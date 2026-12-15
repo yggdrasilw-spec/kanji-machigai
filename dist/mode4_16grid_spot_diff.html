@@ -6,13 +6,15 @@
 <title>16マス・ニセモノ探し</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; overflow: hidden; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none;
+           -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body {
     font-family: "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", sans-serif;
     background: linear-gradient(160deg, #fff7e6 0%, #ffeef4 55%, #e8f4ff 100%);
     color: #263238; user-select: none; -webkit-user-select: none;
   }
-  #app { width: 1366px; height: 768px; margin: 0 auto; position: relative;
+  #app { width: 1366px; height: 768px; margin: 0; position: absolute;
+         left: 0; top: 0; transform-origin: 0 0;
          display: flex; flex-direction: column; padding: 12px 20px 8px; }
   header { height: 58px; flex: none; display: flex; align-items: center; gap: 16px; }
   h1 { font-size: 29px; letter-spacing: 1px; white-space: nowrap; }
@@ -1406,12 +1408,28 @@ window.__EMBEDDED_RECIPES__ = (function (pool) {
 </script>
 
 <script>
-/* 1366×768基準ステージを画面に合わせて均一縮小（単体版でもボタンが切れない） */
+/* 1366×768基準ステージを「見えている範囲」に合わせて均一縮小・中央配置。
+   innerWidth/innerHeight はレイアウトビューポートの大きさで、スマホの
+   アドレスバー等のブラウザUIがあると実際に見えている範囲（visualViewport）と
+   ずれてはみ出すため、visualViewport 基準で計算する。配置も left/top:50% +
+   translate(-50%,-50%) ではなく、見えている範囲の左上（pageLeft/pageTop）から
+   px で計算する。ピンチズーム中（scale>1）は追従しない。 */
 (function(){var app=document.getElementById('app');if(!app)return;
-function fit(){var sc=Math.min(window.innerWidth/1366,window.innerHeight/768);
-app.style.transform='translate(-50%,-50%) scale('+sc+')';}
-app.style.position='absolute';app.style.left='50%';app.style.top='50%';app.style.margin='0';
-window.addEventListener('resize',fit);fit();})();
+app.style.position='absolute';app.style.left='0';app.style.top='0';app.style.margin='0';
+app.style.transformOrigin='0 0';
+function fit(){var vv=window.visualViewport;
+if(vv&&vv.scale>1.01)return;
+var w=vv?vv.width:window.innerWidth,h=vv?vv.height:window.innerHeight;
+var x=vv?vv.pageLeft:0,y=vv?vv.pageTop:0;
+var sc=Math.min(w/1366,h/768);
+app.style.transform='translate('+(x+(w-1366*sc)/2)+'px,'+(y+(h-768*sc)/2)+'px) scale('+sc+')';}
+window.addEventListener('resize',fit);
+window.addEventListener('orientationchange',function(){fit();setTimeout(fit,300);});
+if(window.visualViewport){visualViewport.addEventListener('resize',fit);
+visualViewport.addEventListener('scroll',fit);}
+window.addEventListener('pageshow',fit);
+window.addEventListener('load',fit);
+fit();requestAnimationFrame(fit);setTimeout(fit,300);})();
 </script>
 </body>
 </html>

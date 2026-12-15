@@ -563,11 +563,21 @@
       '問を埋め込み）。単体で開いて全5モードが動きます。';
   });
 
-  /* ---------- 画面フィット（1366×768基準、iPad横1024×768等へ均一縮小） ---------- */
+  /* ---------- 画面フィット（1366×768基準、iPad横1024×768等へ均一縮小） ----------
+     innerWidth/innerHeight はレイアウトビューポートで、スマホのアドレスバー等の
+     ブラウザUIがあると実際に見えている範囲（visualViewport）とずれてはみ出す。
+     visualViewport 基準で縮小率と配置（px）を計算する。ピンチズーム中は追従しない。 */
   function fitStage() {
-    var scale = Math.min(window.innerWidth / 1366, window.innerHeight / 768);
+    var vv = window.visualViewport;
+    if (vv && vv.scale > 1.01) return;
+    var w = vv ? vv.width : window.innerWidth;
+    var h = vv ? vv.height : window.innerHeight;
+    var x = vv ? vv.pageLeft : 0;
+    var y = vv ? vv.pageTop : 0;
+    var scale = Math.min(w / 1366, h / 768);
     var stage = $('stage');
-    stage.style.transform = 'translate(-50%,-50%) scale(' + scale + ')';
+    stage.style.transform = 'translate(' + (x + (w - 1366 * scale) / 2) + 'px,' +
+      (y + (h - 768 * scale) / 2) + 'px) scale(' + scale + ')';
     /* モードiframeは上部バー分だけ縮小して1画面に収める */
     var wrap = $('frameWrap');
     var availH = 768 - 48 - 24;
@@ -577,6 +587,17 @@
     wrap.style.height = availH + 'px';
   }
   window.addEventListener('resize', fitStage);
+  window.addEventListener('orientationchange', function () {
+    fitStage(); setTimeout(fitStage, 300);
+  });
+  if (window.visualViewport) {
+    visualViewport.addEventListener('resize', fitStage);
+    visualViewport.addEventListener('scroll', fitStage);
+  }
+  window.addEventListener('pageshow', fitStage);
+  window.addEventListener('load', fitStage);
+  requestAnimationFrame(fitStage);
+  setTimeout(fitStage, 300);
 
   /* ---------- 初期化 ---------- */
   renderCards();

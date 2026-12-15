@@ -6,7 +6,8 @@
 <title>漢字まちがい生成＆1,026字バッチ検品スタジオ v3.0</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none;
+           -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   body {
     font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
     background: #f2eee4; color: #23262e; display: flex; flex-direction: column;
@@ -3113,12 +3114,28 @@ initGuard();
 </script>
 
 <script>
-/* 1366×768基準ステージを画面に合わせて均一縮小（スマホでも全体が見える） */
-(function(){function fit(){var sc=Math.min(window.innerWidth/1366,window.innerHeight/768);
-document.body.style.transform='translate(-50%,-50%) scale('+sc+')';}
-document.body.style.width='1366px';document.body.style.height='768px';
-document.body.style.position='absolute';document.body.style.left='50%';document.body.style.top='50%';
-window.addEventListener('resize',fit);fit();})();
+/* 1366×768基準ステージを「見えている範囲」に合わせて均一縮小・中央配置。
+   innerWidth/innerHeight はレイアウトビューポートの大きさで、スマホの
+   アドレスバー等のブラウザUIがあると実際に見えている範囲（visualViewport）と
+   ずれてはみ出すため、visualViewport 基準で計算する。配置も left/top:50% +
+   translate(-50%,-50%) ではなく、見えている範囲の左上（pageLeft/pageTop）から
+   px で計算する。ピンチズーム中（scale>1）は追従しない。 */
+(function(){var app=document.body;app.style.width='1366px';app.style.height='768px';
+app.style.position='absolute';app.style.left='0';app.style.top='0';app.style.margin='0';
+app.style.transformOrigin='0 0';
+function fit(){var vv=window.visualViewport;
+if(vv&&vv.scale>1.01)return;
+var w=vv?vv.width:window.innerWidth,h=vv?vv.height:window.innerHeight;
+var x=vv?vv.pageLeft:0,y=vv?vv.pageTop:0;
+var sc=Math.min(w/1366,h/768);
+app.style.transform='translate('+(x+(w-1366*sc)/2)+'px,'+(y+(h-768*sc)/2)+'px) scale('+sc+')';}
+window.addEventListener('resize',fit);
+window.addEventListener('orientationchange',function(){fit();setTimeout(fit,300);});
+if(window.visualViewport){visualViewport.addEventListener('resize',fit);
+visualViewport.addEventListener('scroll',fit);}
+window.addEventListener('pageshow',fit);
+window.addEventListener('load',fit);
+fit();requestAnimationFrame(fit);setTimeout(fit,300);})();
 </script>
 </body>
 </html>
