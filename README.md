@@ -1,0 +1,41 @@
+# 漢字まちがい学習エコシステム（kanji-machigai）
+
+小学校学習指導要領の学年別漢字配当表（1〜6年・全1,026字）を対象に、KanjiVG由来のSVG筆画データから「明確な誤字（TIER_1_TYPO）」と「教科書体との書写差異（TIER_2_CALLIGRAPHY）」を幾何学的に生成し、児童向け5モードで学べる完全オフライン単一HTMLアプリ群を構築するプロジェクト。
+
+## 進め方（Phase順）
+
+| Phase | 内容 | 状態 |
+|---|---|---|
+| 0 | 統一レシピJSONスキーマ＋例外ガード辞書v2＋サンプル3字 | **完了** |
+| 1 | 全エンジン統合スタジオv3（生成・1,026字バッチ検品） | 次 |
+| 2 | 1,026字バッチ生成＋メタデータ自動付与＋品質チェッカー | |
+| 3 | 児童向け5モード（画タップ／かんじお医者さん／赤ペン先生／16マス・ニセモノ探し／じわじわアハ） | |
+| 4 | 5モード全部のせ統合＋配布用単一HTML書き出し | |
+
+方針の詳細は `prompts/`（00_master_context.md が共通仕様、01〜09が工程別仕様）。画面前提は Chromebook 1366×768 横長・スクロールなし。配布物は完全オフライン単一HTML（外部CDN・フォント・API禁止）、児童の個人情報は保存しない（localStorageの匿名進捗のみ）。
+
+## 構成
+
+- `prompts/` 工程別仕様MD
+- `schemas/kanji_recipe_schema_v1.json` 統一レシピJSON Schema（2020-12）
+- `data/grade_kanji_1026.json` 学年別漢字配当表（字数検算済み）
+- `data/kanjivg/` KanjiVG SVG 1,026字分（下記ライセンス参照）
+- `data/kanjivg_manifest.json` 取得元・バージョン・各ファイルのハッシュ
+- `data/engine_registry_v1.json` 正規エンジンID台帳（生成18種＋ガード専用タグ）
+- `data/exception_guard_v2.json` 例外ガード辞書v2（39ルール）
+- `data/sample_recipes_v1.json` Phase 0サンプル3字（作・黒・春）
+- `scripts/` 取得・生成・検証スクリプト（外部依存なし）
+- `docs/engine-id-mapping.md` 旧エンジンIDとの対応表
+- `studio/` `src/` `dist/` Phase 1以降の開発・配布物
+
+検証：`python3 scripts/validate_schema.py`（スキーマ準拠・誤爆テスト・1,026字充足）
+
+## ライセンスと帰属
+
+筆画データは **KanjiVG**（Copyright (C) Ulrich Apel and contributors, https://kanjivg.tagaini.net ）を CC BY-SA 3.0（http://creativecommons.org/licenses/by-sa/3.0/ ）で利用している。取得リリースは r20260714（公式GitHub配布 `kanjivg-20260714-main.zip` から配当漢字1,026字分を抽出）。
+
+- `data/kanjivg/` のSVGと、それを改変して生成したレシピJSON内の筆画パス（`baseStrokes` / `mistakeStrokes`）は KanjiVG の派生物であり、**CC BY-SA 3.0 の条件（帰属表示・改変の明示・同一ライセンスでの配布）が継承される**。配布HTML内にも帰属表示を入れること。
+- 上記データ部分を除くプログラムコードと文書のライセンスは未定（Phase 4の配布形態決定時に確定する）。データ部分のShareAlike義務と切り分けて扱う。
+- 学年別漢字配当表の字種・学年割り当ては文部科学省告示に基づく事実データ。
+
+詳細は `LICENSE-DATA.md` を参照。

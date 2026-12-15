@@ -1,0 +1,817 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "meta": {
+    "dictionaryId": "kanji-mistake-exception-guard",
+    "version": "2.0.0",
+    "targetScope": "小学校学習指導要領 別表 漢字配当表（第1学年〜第6学年・全1,026字）",
+    "referenceStandard": "文化庁『常用漢字表の字体・字形に関する指針』（平成28年2月29日）および検定教科書体基準",
+    "description": "KanjiVGベースの誤字自動生成エンジンにおいて、許容される字形差（フォント差・手書きの揺れ）を誤字として出題する誤爆を防ぐための例外ガード辞書。 Phase 0でv1の全26ルールを引き継ぎ、点検追加分を拡充したv2。",
+    "matchingSemantics": "ルールは (charsに一致) または (kvgElementが交差し、kvgPosition指定があれば一致) し、engineIdがtargetEnginesに含まれ、paramsConditionを満たし、excludeCharsに含まれないときに一致する。複数一致時は EXEMPT > TIER_2_CALLIGRAPHY > TIER_1_TYPO の順に強い判定を採用する。paramsConditionは {キー:{equals|min|max:値}} 形式。旧形式 {キーMax:値} は上限として解釈する。",
+    "ruleCount": 39
+  },
+  "tiers": {
+    "TIER_1_TYPO": {
+      "label": "明確な誤字（字体・構造レベル）",
+      "quizMode": "standard_typo_quiz",
+      "description": "画数の過不足、別字化、構造の破綻など、誰が見ても誤字と判定されるもの。"
+    },
+    "TIER_2_CALLIGRAPHY": {
+      "label": "教科書体との差異（書写レベル）",
+      "quizMode": "textbook_style_check",
+      "description": "一般の字体としては許容範囲だが、小学校の書写・漢字指導では教科書体どおりに直す形。"
+    },
+    "EXEMPT": {
+      "label": "許容字形（出題完全除外）",
+      "quizMode": "blocked",
+      "description": "明朝体と教科書体のデザイン差や手書きの自然な揺れ。誤字としても書写チェックとしても出題しない。"
+    }
+  },
+  "radicalRules": [
+    {
+      "id": "RAD_SHINNYOU_DOT",
+      "name": "しんにょうの点の個数（1点 vs 2点）",
+      "match": {
+        "kvgElement": [
+          "辶",
+          "⻌",
+          "⻍"
+        ],
+        "excludeChars": [
+          "建",
+          "延",
+          "庭",
+          "廷",
+          "挺"
+        ]
+      },
+      "targetEngines": [
+        "E_DOT_COUNT",
+        "E_DOT_ADD_REMOVE"
+      ],
+      "tierOverride": "TIER_2_CALLIGRAPHY",
+      "reason": "小学校教科書は1点（⻌）だが、活字や手書きでは2点（⻍）も許容されるため書写モードに隔離。",
+      "safeguardNote": "えんにょう（建・延・庭など）に点を打つミスはTIER_1_TYPOとして維持する。",
+      "paramsCondition": {
+        "dotCount": {
+          "equals": 2
+        }
+      }
+    },
+    {
+      "id": "RAD_SHINNYOU_WAVE",
+      "name": "しんにょうのうねり（1波 vs 2波）・終筆（払い vs 止め）",
+      "match": {
+        "kvgElement": [
+          "辶",
+          "⻌",
+          "⻍",
+          "廴"
+        ]
+      },
+      "targetEngines": [
+        "E_STROKE_CURVE_WAVE",
+        "E_HARAI_TO_TOME"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "しんにょう・えんにょうの2画目の屈曲回数や最終画の止め・払いは許容される字形差。"
+    },
+    {
+      "id": "RAD_SHIMESU_HEN",
+      "name": "しめすへんの1画目角度・示構造の揺れ",
+      "match": {
+        "kvgElement": [
+          "示",
+          "礻"
+        ],
+        "kvgPosition": [
+          "left"
+        ]
+      },
+      "targetEngines": [
+        "E_DOT_ANGLE",
+        "E_RADICAL_VARIANT_SHIMESU"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "1画目の点の向き（縦点・斜め点）や「ネ」と「示」の構造差は許容字形。",
+      "safeguardNote": "しめすへん（4画）をころもへん（衤・5画）にする画数増減はブロックしない。"
+    },
+    {
+      "id": "RAD_SHOKU_HEN",
+      "name": "しょくへんの横画有無・最終画止め払い",
+      "match": {
+        "kvgElement": [
+          "食",
+          "飠",
+          "𩙿"
+        ],
+        "kvgPosition": [
+          "left"
+        ]
+      },
+      "targetEngines": [
+        "E_HARAI_TO_TOME",
+        "E_STROKE_DETACH"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "しょくへんの内部接筆や最終画の止め・払いは明朝体と教科書体で異なる許容字形。"
+    },
+    {
+      "id": "RAD_ITO_HEN",
+      "name": "糸・いとへん下部の「小」vs「三点」",
+      "match": {
+        "kvgElement": [
+          "糸",
+          "糹"
+        ]
+      },
+      "targetEngines": [
+        "E_HANE_TOME",
+        "E_DOT_ANGLE",
+        "E_STROKE_CURVE_WAVE"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "糸へん下部3画を『小』と書くか『三本の斜め点』と書くかは代表的な許容字形。"
+    },
+    {
+      "id": "RAD_KI_NOGI_HANE",
+      "name": "きへん・のぎへん・こめへんの縦画はね有無",
+      "match": {
+        "kvgElement": [
+          "木",
+          "禾",
+          "米"
+        ],
+        "kvgPosition": [
+          "left"
+        ]
+      },
+      "targetEngines": [
+        "E_HANE_TOME"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "偏（左側）に配置された木・禾・米の縦画終筆の止め・はねはどちらでも許容。"
+    },
+    {
+      "id": "RAD_KUSA_KANMURI",
+      "name": "くさかんむりの3画連続 vs 4画分離",
+      "match": {
+        "kvgElement": [
+          "艹",
+          "艸"
+        ],
+        "kvgPosition": [
+          "top"
+        ]
+      },
+      "targetEngines": [
+        "E_HBAR_SPLIT",
+        "E_STROKE_DETACH"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "くさかんむりの横画がつながる3画形と中央で分かれる4画形はどちらも許容。"
+    },
+    {
+      "id": "RAD_TAKE_KANMURI",
+      "name": "たけかんむりの3・6画目の形状（点 vs 払い vs 縦）",
+      "match": {
+        "kvgElement": [
+          "竹",
+          "⺮"
+        ],
+        "kvgPosition": [
+          "top"
+        ]
+      },
+      "targetEngines": [
+        "E_DOT_ANGLE",
+        "E_SHORT_HARAI_TO_HBAR"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "たけかんむりの右下の画を点にするか短い払い・縦画にするかは許容字形。"
+    },
+    {
+      "id": "RAD_AME_KANMURI",
+      "name": "あめかんむり内部4点の角度・2画目の形状",
+      "match": {
+        "kvgElement": [
+          "雨",
+          "⻗"
+        ],
+        "kvgPosition": [
+          "top"
+        ]
+      },
+      "targetEngines": [
+        "E_DOT_ANGLE",
+        "E_STROKE_DETACH"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "あめかんむり内部の点が水平か斜めか、2画目が左払いか縦画かは許容字形。"
+    },
+    {
+      "id": "RAD_TOP_DOT",
+      "name": "うかんむり・なべぶた・立・言の1画目角度と接筆",
+      "match": {
+        "kvgElement": [
+          "宀",
+          "亠",
+          "立",
+          "言",
+          "音",
+          "辛",
+          "主",
+          "文",
+          "方",
+          "六",
+          "市",
+          "夜",
+          "高",
+          "京"
+        ]
+      },
+      "targetEngines": [
+        "E_DOT_ANGLE",
+        "E_STROKE_DETACH"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "頂部の1画目が縦点か斜め点か、2画目の横画と接するか離れるかは許容字形。"
+    },
+    {
+      "id": "RAD_TARE_DOT",
+      "name": "まだれ・がんだれの1画目角度と湾曲",
+      "match": {
+        "kvgElement": [
+          "广",
+          "厂"
+        ]
+      },
+      "targetEngines": [
+        "E_DOT_ANGLE",
+        "E_STROKE_CURVE_WAVE"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "まだれ1画目の点の角度や左払いの曲がり具合は許容字形。",
+      "safeguardNote": "まだれ（点あり）とがんだれ（点なし）の点有無混同はブロックしない。"
+    },
+    {
+      "id": "RAD_TSUKI_INNER",
+      "name": "つき・にくづき内部横画の右端接筆",
+      "match": {
+        "kvgElement": [
+          "月"
+        ]
+      },
+      "targetEngines": [
+        "E_STROKE_DETACH"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "「月」内部の2本の横画が右側の縦はね画に接するか離れるかは許容字形。"
+    },
+    {
+      "id": "RAD_VERTICAL_HANE",
+      "name": "りっとう・てへん・小・水・こざとへん等の縦画はね有無",
+      "match": {
+        "kvgElement": [
+          "刂",
+          "刀",
+          "扌",
+          "手",
+          "小",
+          "水",
+          "氵",
+          "阝",
+          "寸",
+          "寺",
+          "村",
+          "守",
+          "事",
+          "求"
+        ]
+      },
+      "targetEngines": [
+        "E_HANE_TOME"
+      ],
+      "tierOverride": "TIER_2_CALLIGRAPHY",
+      "reason": "縦画終筆のはね有無は文化庁指針では許容だが、小学校書写指導基準のためTier 2に隔離。"
+    },
+    {
+      "id": "RAD_SANZUI_ANGLE",
+      "name": "さんずい・にすいの点の角度と払い上げ角度",
+      "match": {
+        "kvgElement": [
+          "氵",
+          "冫"
+        ],
+        "kvgPosition": [
+          "left"
+        ]
+      },
+      "targetEngines": [
+        "E_DOT_ANGLE",
+        "E_HEN_HARAIAGE_FLAT"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "さんずい・にすいの点の傾きや3画目払い上げ角度の微差は許容字形。"
+    },
+    {
+      "id": "RAD_GYONINBEN_DOT",
+      "name": "ぎょうにんべん2画目の角度・接筆",
+      "match": {
+        "kvgElement": [
+          "彳"
+        ],
+        "kvgPosition": [
+          "left"
+        ]
+      },
+      "targetEngines": [
+        "E_DOT_ANGLE",
+        "E_STROKE_DETACH"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "ぎょうにんべんの2画目の傾きや3画目との接し方は許容字形。",
+      "safeguardNote": "画数の増減や別部首化はブロックしない。"
+    },
+    {
+      "id": "RAD_KOROMO_HEN_DOT",
+      "name": "ころもへん1画目の角度",
+      "match": {
+        "kvgElement": [
+          "衤",
+          "衣"
+        ],
+        "kvgPosition": [
+          "left"
+        ]
+      },
+      "targetEngines": [
+        "E_DOT_ANGLE"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "ころもへん1画目の点の向きは許容字形。",
+      "safeguardNote": "ころもへん（5画）をしめすへん（4画）にする画数減はブロックしない（E_RADICAL_ONE_STROKE_DIFFは対象外）。"
+    },
+    {
+      "id": "RAD_NINBEN_HARAI",
+      "name": "にんべん2画目の縦画終筆・接筆",
+      "match": {
+        "kvgElement": [
+          "亻",
+          "人"
+        ],
+        "kvgPosition": [
+          "left"
+        ]
+      },
+      "targetEngines": [
+        "E_HANE_TOME",
+        "E_STROKE_DETACH"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "にんべんの縦画終筆の止め・はねと左払いとの接し方は許容字形。"
+    },
+    {
+      "id": "RAD_TE_HEN_DOT",
+      "name": "てへん1・2画目の角度と払い上げ",
+      "match": {
+        "kvgElement": [
+          "扌",
+          "手"
+        ],
+        "kvgPosition": [
+          "left"
+        ]
+      },
+      "targetEngines": [
+        "E_DOT_ANGLE"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "てへんの横画の傾きや払い上げ角度の微差は許容字形。払い上げの完全な真横化（E_HEN_HARAIAGE_FLAT）は対象外。"
+    },
+    {
+      "id": "RAD_KANE_HEN_DOTS",
+      "name": "かねへん内部の点・横画の接筆",
+      "match": {
+        "kvgElement": [
+          "金",
+          "釒"
+        ],
+        "kvgPosition": [
+          "left"
+        ]
+      },
+      "targetEngines": [
+        "E_STROKE_DETACH",
+        "E_DOT_ANGLE"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "かねへん内部の点の向きや横画の接し方は明朝体と教科書体で異なる許容字形。"
+    },
+    {
+      "id": "RAD_MON_KAMAE",
+      "name": "もんがまえ内部横画の接筆",
+      "match": {
+        "kvgElement": [
+          "門"
+        ],
+        "kvgPosition": [
+          "top"
+        ]
+      },
+      "targetEngines": [
+        "E_STROKE_DETACH"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "もんがまえの左右の縦画と内部要素の接し方は許容字形。"
+    }
+  ],
+  "characterRules": [
+    {
+      "id": "CHR_TEN_HBAR",
+      "name": "「天」の1画目・2画目の横画長短逆転",
+      "match": {
+        "chars": [
+          "天"
+        ]
+      },
+      "targetEngines": [
+        "E_HBAR_LENGTH_SWAP",
+        "E_HBAR_EQUALIZE"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "『天』は上が長い形・下が長い形のどちらも正字として許容されるため完全除外。",
+      "safeguardNote": "『末↔未』『土↔士』は別字となるため絶対に除外しない。"
+    },
+    {
+      "id": "CHR_HARU_HARAI",
+      "name": "「春・奏・奉・棒」の右払い開始交点",
+      "match": {
+        "chars": [
+          "春",
+          "奏",
+          "奉",
+          "棒",
+          "夫",
+          "失",
+          "美"
+        ]
+      },
+      "targetEngines": [
+        "E_RIGHT_HARAI_ORIGIN"
+      ],
+      "tierOverride": "TIER_2_CALLIGRAPHY",
+      "reason": "2本目交点・2〜3本目間・3本目交点の差は一般字体では許容だが、教科書体チェック問題として出題。"
+    },
+    {
+      "id": "CHR_REI_BOTTOM",
+      "name": "「令・冷・鈴・零・領」の下部（マ形 vs 卩形）",
+      "match": {
+        "chars": [
+          "令",
+          "冷",
+          "鈴",
+          "零",
+          "領"
+        ]
+      },
+      "targetEngines": [
+        "E_HANE_TOME",
+        "E_STROKE_CURVE_WAVE",
+        "E_DOT_ANGLE"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "下部2画を『マ』と書く形（教科書体）と『卩』と書く形（明朝体）はどちらも許容。"
+    },
+    {
+      "id": "CHR_HACHI_HEAD",
+      "name": "「八・入・人・公・父・分・谷・空・穴」頂部の接筆",
+      "match": {
+        "chars": [
+          "八",
+          "入",
+          "人",
+          "公",
+          "父",
+          "分",
+          "谷",
+          "空",
+          "穴",
+          "松",
+          "沿",
+          "船",
+          "鉛"
+        ]
+      },
+      "targetEngines": [
+        "E_STROKE_DETACH"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "ハ・人パーツの頭頂部が離れる・接する・わずかに交差する違いは許容字形。"
+    },
+    {
+      "id": "CHR_KAKOI_CORNER",
+      "name": "「口・日・目・田」等の右下角の微小な突き出し",
+      "match": {
+        "chars": [
+          "口",
+          "日",
+          "目",
+          "田",
+          "白",
+          "自",
+          "百",
+          "四",
+          "西",
+          "回",
+          "国",
+          "園",
+          "図"
+        ]
+      },
+      "targetEngines": [
+        "E_HBAR_PIERCE_CLOSE"
+      ],
+      "paramsCondition": {
+        "pierceAmountMax": 4.0
+      },
+      "tierOverride": "EXEMPT",
+      "reason": "明朝体特有の右下横画の微小な突き出しはデザイン差のため許容（大きな突き抜けのみTier 1）。"
+    },
+    {
+      "id": "CHR_CHOKU_L_GAP",
+      "name": "「直・真・植・置・値・徳」内部横画と左L字の接筆",
+      "match": {
+        "chars": [
+          "直",
+          "真",
+          "植",
+          "置",
+          "値",
+          "徳"
+        ]
+      },
+      "targetEngines": [
+        "E_STROKE_DETACH"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "内部の横画3本が左の縦折れ線に接するか離れるかは許容字形。"
+    },
+    {
+      "id": "CHR_HAHA_DOTS",
+      "name": "「母・毎・海・毒」内部の点配列と貫通",
+      "match": {
+        "chars": [
+          "母",
+          "毎",
+          "海",
+          "毒",
+          "梅"
+        ]
+      },
+      "targetEngines": [
+        "E_DOT_ANGLE",
+        "E_VERTICAL_SPLIT"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "内部の2点が縦並びか横並びか、また貫通する縦画の有無は許容字形。"
+    },
+    {
+      "id": "CHR_KA_HI_STROKE",
+      "name": "「化・花・貨」右側『ヒ』の1画目形状と交差",
+      "match": {
+        "chars": [
+          "化",
+          "花",
+          "貨"
+        ]
+      },
+      "targetEngines": [
+        "E_SHORT_HARAI_TO_HBAR",
+        "E_CROSS_SHIFT"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "『ヒ』の1画目が左払いか横画か、縦曲がりと交差するか接するかは許容字形。"
+    },
+    {
+      "id": "CHR_HAN_SHORT_HARAI",
+      "name": "「反・坂・板・飯・返」の1画目（短い左払い vs 横画）",
+      "match": {
+        "chars": [
+          "反",
+          "坂",
+          "板",
+          "飯",
+          "返",
+          "仮"
+        ]
+      },
+      "targetEngines": [
+        "E_SHORT_HARAI_TO_HBAR"
+      ],
+      "tierOverride": "TIER_2_CALLIGRAPHY",
+      "reason": "一般字体では横画も許容されるが、小学校では短い左払いとして指導するため書写モードに隔離。"
+    },
+    {
+      "id": "CHR_MATSURI_DOTS",
+      "name": "「祭・察・際」左上『夕』内部の点の個数",
+      "match": {
+        "chars": [
+          "祭",
+          "察",
+          "際"
+        ]
+      },
+      "targetEngines": [
+        "E_DOT_COUNT",
+        "E_DOT_ADD_REMOVE"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "標準は2点だが古活字等で1点の字形も存在し、問題化すると正誤が紛らわしいため出題除外。"
+    },
+    {
+      "id": "CHR_KITAYAMA_HANE",
+      "name": "「北・比・衣・長・良・民・以」の縦折れ・左縦画のはね有無",
+      "match": {
+        "chars": [
+          "北",
+          "比",
+          "衣",
+          "長",
+          "良",
+          "民",
+          "以",
+          "背",
+          "皆",
+          "混",
+          "昆",
+          "食",
+          "娘",
+          "浪"
+        ]
+      },
+      "targetEngines": [
+        "E_HANE_TOME"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "これら特定字の縦画終筆のはね有無は文化庁指針で代表的な許容例とされているため除外。"
+    },
+    {
+      "id": "CHR_SO_HACHI_TOP",
+      "name": "「半・平・羊・洋・様・着・差・美・前・首・道」上部のソ・八の開き",
+      "match": {
+        "chars": [
+          "半",
+          "平",
+          "羊",
+          "洋",
+          "様",
+          "着",
+          "差",
+          "美",
+          "前",
+          "首",
+          "道",
+          "判",
+          "伴",
+          "鮮",
+          "善",
+          "義"
+        ]
+      },
+      "targetEngines": [
+        "E_DOT_ANGLE"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "上部2画の点が内向き（ソ）か外向き（八）かの微差は許容字形。"
+    },
+    {
+      "id": "CHR_KOKORO_DOTS",
+      "name": "「心・必・志・思」点の位置と角度",
+      "match": {
+        "chars": [
+          "心",
+          "必",
+          "志",
+          "思",
+          "念",
+          "急",
+          "意",
+          "想",
+          "感",
+          "愛"
+        ]
+      },
+      "targetEngines": [
+        "E_DOT_ANGLE",
+        "E_CROSS_SHIFT"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "心・したごころの点の位置や傾きの微差は許容字形。点の欠落（E_DOT_ADD_REMOVE）は対象外。"
+    },
+    {
+      "id": "CHR_TO_DOT",
+      "name": "「戸・所・房・戻」1画目の角度と接筆",
+      "match": {
+        "chars": [
+          "戸",
+          "所",
+          "房",
+          "戻",
+          "肩",
+          "扇"
+        ]
+      },
+      "targetEngines": [
+        "E_DOT_ANGLE",
+        "E_STROKE_DETACH"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "戸の1画目が縦点か斜め点か、横画と接するかは許容字形。"
+    },
+    {
+      "id": "CHR_KAKUSHI_GAMAE",
+      "name": "「区・医・匹・巨」かくしがまえの折れ形状",
+      "match": {
+        "chars": [
+          "区",
+          "医",
+          "匹",
+          "巨"
+        ]
+      },
+      "targetEngines": [
+        "E_STROKE_CURVE_WAVE",
+        "E_STROKE_DETACH"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "かくしがまえの折れの曲がり具合や内部との接し方は許容字形。"
+    },
+    {
+      "id": "CHR_SHIN_BODY",
+      "name": "「身・射・謝」左縦画のはねと横画接筆",
+      "match": {
+        "chars": [
+          "身",
+          "射",
+          "謝"
+        ]
+      },
+      "targetEngines": [
+        "E_HANE_TOME",
+        "E_STROKE_DETACH"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "身の左縦画終筆のはね有無や横画の接し方は許容字形。"
+    },
+    {
+      "id": "CHR_HONE_TOP",
+      "name": "「骨・滑」上部パーツの形状",
+      "match": {
+        "chars": [
+          "骨",
+          "滑"
+        ]
+      },
+      "targetEngines": [
+        "E_STROKE_CURVE_WAVE",
+        "E_DOT_ANGLE"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "骨の上部の折れ・曲がりの形状差は明朝体と教科書体で異なる許容字形。"
+    },
+    {
+      "id": "CHR_KANE_YELLOW",
+      "name": "「黄・横・広」共・黄パーツの横画接筆",
+      "match": {
+        "chars": [
+          "黄",
+          "横"
+        ]
+      },
+      "targetEngines": [
+        "E_STROKE_DETACH"
+      ],
+      "tierOverride": "EXEMPT",
+      "reason": "黄の下部横画と縦画の接し方は許容字形。",
+      "safeguardNote": "広（まだれ）と原（がんだれ）の混同はブロックしない。"
+    },
+    {
+      "id": "CHR_TSUJI_0DOT_NOTE",
+      "name": "「建・延・庭・廷」えんにょうへの点追加は誤字（明示）",
+      "match": {
+        "chars": [
+          "建",
+          "延",
+          "庭",
+          "廷"
+        ]
+      },
+      "targetEngines": [
+        "E_DOT_ADD_REMOVE"
+      ],
+      "tierOverride": "TIER_1_TYPO",
+      "reason": "えんにょうに点を打つのは明確な誤字。しんにょうの2点化（TIER_2）と混同しないための明示ルール。",
+      "safeguardNote": "このルールは格下げではなくTIER_1の確認用。判定優先順位では他のEXEMPT/TIER_2ルールより弱い。"
+    }
+  ]
+}

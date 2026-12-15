@@ -1,0 +1,31 @@
+# データのライセンスと帰属表示
+
+## KanjiVG（筆画SVGデータ）
+
+- 著作権：Copyright (C) Ulrich Apel and KanjiVG contributors
+- プロジェクト：https://kanjivg.tagaini.net
+- ライセンス：Creative Commons Attribution-Share Alike 3.0（CC BY-SA 3.0）
+  http://creativecommons.org/licenses/by-sa/3.0/
+- 取得元：公式GitHubリポジトリ KanjiVG/kanjivg のリリース r20260714
+  （`kanjivg-20260714-main.zip`）から、小学校配当漢字1,026字分を抽出して
+  `data/kanjivg/` に配置した。各ファイルのハッシュは `data/kanjivg_manifest.json`。
+
+## 継承の扱い
+
+- `data/kanjivg/*.svg` は KanjiVG の配布物そのもので、CC BY-SA 3.0 で再配布する。
+- 誤字生成で変形した筆画パスを含むレシピJSON（`data/sample_recipes_v1.json`、
+  Phase 2以降の学年別レシピ等）と、それを内蔵した配布HTMLのデータ部分は
+  KanjiVG の改変物（派生物）であり、CC BY-SA 3.0 の条件が継承される：
+  1. 帰属表示（KanjiVGの使用とリンク）を入れる
+  2. 改変した旨を明示する
+  3. 同一または互換ライセンスで配布する
+- 配布HTML（スタジオ・児童向けアプリ）には、上記の帰属表示を画面内または
+  クレジット欄に必ず入れること。
+- プログラムコード自体のライセンスは未定。データ部分のShareAlike義務とは
+  切り分けて、Phase 4の配布形態決定時に確定する。
+
+## 学年別漢字配当表
+
+`data/grade_kanji_1026.json` の字種・学年割り当ては、文部科学省
+「小学校学習指導要領（平成29年告示）」別表「学年別漢字配当表」に基づく
+事実データ（1年80字・2年160字・3年200字・4年202字・5年193字・6年191字）。
