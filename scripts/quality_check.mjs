@@ -191,6 +191,11 @@ function autoReview(recipe, metrics, geo) {
     }
     case 'E_HEN_TSUKURI_SWAP': {
       const s = geo.swap;
+      // slotGapが大きく負（弱-34等）は偏・つくりの実bboxが深く重なり、
+      // 入替で形状が崩壊するため要検品にする（敵対的レビュー指摘）。
+      if ((params.slotGap ?? 0) < -12) {
+        return { verified: false, fail: '入替前の部品の重なりが大きい（slotGap）' };
+      }
       if (s && s.leftCount && s.rightCount && s.inverted && s.overlapW <= 18) {
         return { verified: true, rule: '左右重心が反転し部品の重なり18px以下' };
       }

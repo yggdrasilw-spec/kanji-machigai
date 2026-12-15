@@ -341,6 +341,18 @@
       "key": "絵|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
+      "char": "間",
+      "grade": 2,
+      "engineId": "E_STROKE_DETACH",
+      "label": "3画目の接筆を離す",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "RAD_MON_KAMAE"
+      ],
+      "key": "間|E_STROKE_DETACH|2|{\"gap\":6}"
+    },
+    {
       "char": "記",
       "grade": 2,
       "engineId": "E_STROKE_DETACH",
@@ -691,6 +703,18 @@
       "key": "電|E_STROKE_DETACH|3|{\"gap\":6}"
     },
     {
+      "char": "聞",
+      "grade": 2,
+      "engineId": "E_STROKE_DETACH",
+      "label": "3画目の接筆を離す",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "RAD_MON_KAMAE"
+      ],
+      "key": "聞|E_STROKE_DETACH|2|{\"gap\":6}"
+    },
+    {
       "char": "方",
       "grade": 2,
       "engineId": "E_STROKE_DETACH",
@@ -713,6 +737,18 @@
         "CHR_KITAYAMA_HANE"
       ],
       "key": "北|E_HANE_TOME|4|{\"direction\":\"remove_hane\"}"
+    },
+    {
+      "char": "門",
+      "grade": 2,
+      "engineId": "E_STROKE_DETACH",
+      "label": "3画目の接筆を離す",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "RAD_MON_KAMAE"
+      ],
+      "key": "門|E_STROKE_DETACH|2|{\"gap\":6}"
     },
     {
       "char": "夜",
@@ -818,6 +854,18 @@
         "CHR_KA_HI_STROKE"
       ],
       "key": "化|E_SHORT_HARAI_TO_HBAR|2|{\"lengthRatio\":1}"
+    },
+    {
+      "char": "開",
+      "grade": 3,
+      "engineId": "E_STROKE_DETACH",
+      "label": "3画目の接筆を離す",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "RAD_MON_KAMAE"
+      ],
+      "key": "開|E_STROKE_DETACH|2|{\"gap\":6}"
     },
     {
       "char": "感",
@@ -1247,6 +1295,18 @@
       "key": "放|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
+      "char": "問",
+      "grade": 3,
+      "engineId": "E_STROKE_DETACH",
+      "label": "3画目の接筆を離す",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "RAD_MON_KAMAE"
+      ],
+      "key": "問|E_STROKE_DETACH|2|{\"gap\":6}"
+    },
+    {
       "char": "役",
       "grade": 3,
       "engineId": "E_STROKE_DETACH",
@@ -1472,6 +1532,18 @@
         "RAD_TOP_DOT"
       ],
       "key": "管|E_STROKE_DETACH|6|{\"gap\":6}"
+    },
+    {
+      "char": "関",
+      "grade": 4,
+      "engineId": "E_STROKE_DETACH",
+      "label": "3画目の接筆を離す",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "RAD_MON_KAMAE"
+      ],
+      "key": "関|E_STROKE_DETACH|2|{\"gap\":6}"
     },
     {
       "char": "泣",
@@ -1983,6 +2055,18 @@
       "key": "効|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
+      "char": "鉱",
+      "grade": 5,
+      "engineId": "E_STROKE_DETACH",
+      "label": "5画目の接筆を離す",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "RAD_KANE_HEN_DOTS"
+      ],
+      "key": "鉱|E_STROKE_DETACH|4|{\"gap\":6}"
+    },
+    {
       "char": "混",
       "grade": 5,
       "engineId": "E_HANE_TOME",
@@ -2404,6 +2488,30 @@
       "tier": "TIER_1_TYPO",
       "reason": "心の点の位置ずれは許容字形",
       "key": "恩|E_CROSS_SHIFT|6|{\"shift\":6}"
+    },
+    {
+      "char": "閣",
+      "grade": 6,
+      "engineId": "E_STROKE_DETACH",
+      "label": "3画目の接筆を離す",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "RAD_MON_KAMAE"
+      ],
+      "key": "閣|E_STROKE_DETACH|2|{\"gap\":6}"
+    },
+    {
+      "char": "簡",
+      "grade": 6,
+      "engineId": "E_STROKE_DETACH",
+      "label": "9画目の接筆を離す",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "RAD_MON_KAMAE"
+      ],
+      "key": "簡|E_STROKE_DETACH|8|{\"gap\":6}"
     },
     {
       "char": "胸",
@@ -2893,6 +3001,18 @@
         "RAD_TSUKI_INNER"
       ],
       "key": "腹|E_STROKE_DETACH|2|{\"gap\":6}"
+    },
+    {
+      "char": "閉",
+      "grade": 6,
+      "engineId": "E_STROKE_DETACH",
+      "label": "3画目の接筆を離す",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "RAD_MON_KAMAE"
+      ],
+      "key": "閉|E_STROKE_DETACH|2|{\"gap\":6}"
     },
     {
       "char": "宝",

@@ -237,7 +237,7 @@
     state.recipe = state.queue[state.qIndex];
     state.morph = 1; state.solved = false; state.revealed = false;
     state.hintLevel = 0; state.wrongTouches = 0; state.attempts = 0;
-    state.dragging = false; state.glowIndex = -1; state.peek = false;
+    state.dragging = false; state.glowIndex = -1; state.peek = false; state.peeked = false;
     state.handle = null; state.overlay = null;
     cardEl.className = '';
     stampEl.className = '';
@@ -278,7 +278,7 @@
   });
   peekBtn.addEventListener('click', function () {
     if (!state.recipe || state.solved || state.peek) return;
-    state.peek = true;
+    state.peek = true; state.peeked = true;
     draw();
     setTimeout(function () { state.peek = false; draw(); }, 800);
   });
@@ -290,12 +290,12 @@
     state.dragging = false;
     giveupBtn.disabled = true; hintBtn.disabled = true; peekBtn.disabled = true;
     var firstTry = !auto && state.hintLevel === 0 && state.wrongTouches === 0 &&
-      state.attempts === 0 && !state.revealed;
+      state.attempts === 0 && !state.revealed && !state.peeked;
     if (firstTry) { state.combo++; state.firstTryCount++; }
     else state.combo = 0;
     state.bestCombo = Math.max(state.bestCombo, state.combo);
     state.results.push(firstTry);
-    store.recordResult(state.recipe.id, { correct: firstTry, firstTry: firstTry });
+    store.recordResult(state.recipe.id, { correct: !auto, firstTry: firstTry });
     cardEl.className = 'correct';
     patientEl.textContent = patientLine();
     msgEl.textContent = (firstTry ? 'かんち！ ' : 'なおったね！ ') +

@@ -21,17 +21,17 @@
   #timer { font-size: 38px; font-weight: bold; font-variant-numeric: tabular-nums;
            color: #1565c0; min-width: 150px; text-align: right; }
   #timer.low { color: #e53935; }
-  #scoreBox { font-size: 21px; font-weight: bold; color: #ef6c00;
+  #scoreBox { font-size: 21px; font-weight: bold; color: #bf360c;
               min-width: 210px; text-align: right; white-space: nowrap; }
   #tierBadge { font-size: 16px; font-weight: bold; padding: 6px 14px; border-radius: 999px;
-               background: #e53935; color: #fff; white-space: nowrap; }
+               background: #c62828; color: #fff; white-space: nowrap; }
   #tierBadge.tier2 { background: #6a1b9a; }
   main { flex: 1; display: flex; gap: 18px; min-height: 0; }
   #stageWrap { flex: 1; display: flex; flex-direction: column; align-items: center;
                position: relative; min-width: 0; }
   #questionLine { height: 46px; flex: none; display: flex; align-items: center; gap: 16px;
                   font-size: 26px; font-weight: bold; }
-  #qProgress { font-size: 19px; color: #ef6c00; }
+  #qProgress { font-size: 19px; color: #bf360c; }
   #gridWrap { height: 560px; flex: none; width: 100%;
               display: flex; align-items: center; justify-content: center; }
   #grid { display: grid; }
@@ -63,7 +63,7 @@
   .cell .badge { position: absolute; top: 3px; right: 7px; font-size: 21px;
                  font-weight: bold; pointer-events: none; }
   .cell.missed .badge { color: #43a047; }
-  .cell.found .badge { color: #ef6c00; }
+  .cell.found .badge { color: #bf360c; }
   #message { height: 52px; flex: none; width: 820px; max-width: 100%;
              display: flex; align-items: center; justify-content: center; text-align: center;
              font-size: 22px; font-weight: bold; line-height: 1.3; padding: 2px 10px; }
@@ -77,7 +77,7 @@
            border: 3px solid #90a4ae; background: #fff; color: #37474f;
            border-radius: 999px; padding: 6px 12px; }
   button:active { transform: scale(.96); }
-  button.on { background: #42a5f5; border-color: #1e88e5; color: #fff; }
+  button.on { background: #1565c0; border-color: #1e88e5; color: #fff; }
   button:disabled { opacity: .45; cursor: default; transform: none; }
   #gridRow button { flex: 1; font-size: 16px; padding: 6px 2px; white-space: nowrap; }
   #formatRow button { flex: 1; font-size: 15px; padding: 6px 2px; white-space: nowrap; }
@@ -94,7 +94,8 @@
   .toolRow button { font-size: 15px; padding: 6px 11px; }
   #finishBtn { background: #fff3e0; border-color: #ffb74d; }
   footer { height: 28px; flex: none; display: flex; align-items: center;
-           font-size: 13px; color: #78909c; gap: 16px; }
+           font-size: 11.5px; color: #546e7a; gap: 16px; white-space: nowrap; }
+  footer > span:first-child { overflow: hidden; text-overflow: ellipsis; }
   /* 正解比較オーバーレイ（グリッド領域の上。タイマーは止まる） */
   #compareOverlay { position: absolute; top: 46px; left: 0; right: 0; bottom: 0;
                     display: none; align-items: center; justify-content: center;
@@ -103,7 +104,7 @@
   #compareCard { background: #fff; border-radius: 24px; border: 5px solid #66bb6a;
                  padding: 16px 30px 18px; text-align: center; width: 760px; }
   #compareCard h2 { font-size: 30px; margin-bottom: 4px; }
-  #compareMeta { font-size: 18px; font-weight: bold; color: #ef6c00; height: 26px; }
+  #compareMeta { font-size: 18px; font-weight: bold; color: #bf360c; height: 26px; }
   #comparePair { display: flex; align-items: center; justify-content: center; gap: 26px;
                  margin: 4px 0 8px; }
   .compareSide { display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -117,7 +118,7 @@
   #compareVs { font-size: 30px; font-weight: bold; color: #90a4ae; }
   #compareText { font-size: 21px; line-height: 1.45; min-height: 62px;
                  display: flex; align-items: center; justify-content: center; }
-  #compareNextBtn { background: #66bb6a; border-color: #43a047; color: #fff;
+  #compareNextBtn { background: #2e7d32; border-color: #1b5e20; color: #fff;
                     font-size: 23px; padding: 10px 42px; margin-top: 6px; }
   /* リザルト「今回のニセモノ図鑑」 */
   #resultOverlay { position: absolute; inset: 0; display: none;
@@ -130,7 +131,7 @@
   #resultCard h2 { font-size: 34px; text-align: center; }
   #resultStats { font-size: 22px; font-weight: bold; text-align: center;
                  line-height: 1.5; margin: 4px 0 8px; }
-  #resultStats .rank { color: #ef6c00; font-size: 30px; }
+  #resultStats .rank { color: #bf360c; font-size: 30px; }
   #zukanTitle { font-size: 19px; font-weight: bold; color: #455a64; margin-bottom: 6px; }
   #zukan { flex: 1; overflow-y: auto; min-height: 0; padding-right: 6px; }
   .zukanCard { display: flex; align-items: center; gap: 14px;
@@ -150,13 +151,14 @@
   .zukanInfo { flex: 1; min-width: 0; }
   .zukanHead { font-size: 19px; font-weight: bold; }
   .zukanText { font-size: 17px; line-height: 1.4; }
-  #againBtn { background: #66bb6a; border-color: #43a047; color: #fff;
+  #againBtn { background: #2e7d32; border-color: #1b5e20; color: #fff;
               font-size: 24px; padding: 11px 44px; align-self: center; margin-top: 10px; }
   #dropHint { position: absolute; inset: 10px; border: 5px dashed #42a5f5; border-radius: 24px;
               display: none; align-items: center; justify-content: center; z-index: 20;
               background: rgba(227,242,253,.85); font-size: 32px; font-weight: bold; color: #1565c0;
               pointer-events: none; }
   #dropHint.show { display: flex; }
+  button:focus-visible, input:focus-visible { outline: 4px solid #1565c0; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -241,7 +243,7 @@
     </aside>
   </main>
   <footer>
-    <span>筆画データ：KanjiVG（CC BY-SA 3.0）を改変して誤字を生成しています。コード：MIT License。解説表示中はタイマーが止まります。</span>
+    <span>筆画データ：KanjiVG © Ulrich Apel and contributors（<a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">kanjivg.tagaini.net</a>）を改変、<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>。コード：MIT License © 2026 篠崎 (Shota)。解説表示中はタイマーが止まります。</span>
     <span id="progressInfo"></span>
   </footer>
   <div id="resultOverlay">
@@ -263,6 +265,15 @@
 </script>
 <script>
 /*__APP_JS__*/
+</script>
+
+<script>
+/* 1366×768基準ステージを画面に合わせて均一縮小（単体版でもボタンが切れない） */
+(function(){var app=document.getElementById('app');if(!app)return;
+function fit(){var sc=Math.min(window.innerWidth/1366,window.innerHeight/768);
+app.style.transform='translate(-50%,-50%) scale('+sc+')';}
+app.style.position='absolute';app.style.left='50%';app.style.top='50%';app.style.margin='0';
+window.addEventListener('resize',fit);fit();})();
 </script>
 </body>
 </html>

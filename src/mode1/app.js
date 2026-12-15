@@ -37,7 +37,9 @@
   /* ---------- 出題プール ---------- */
   function pool() {
     return store.recipes.filter(function (r) {
-      if (r._qualityLevel === 'review') return false;   /* 要検品は出さない */
+      if (r._qualityLevel === 'review') return false;
+      // 左右入替は全画が対象になり「どの画を押しても正解」になるため画タップ系では出さない
+      if (r.engineId === 'E_HEN_TSUKURI_SWAP') return false;   /* 要検品は出さない */
       if (state.grade && r.grade !== state.grade) return false;
       if (state.mode === 'tier1') return r.tier === 'TIER_1_TYPO';
       if (state.mode === 'tier2') return r.tier === 'TIER_2_CALLIGRAPHY';
@@ -104,6 +106,7 @@
   /* ---------- 出題 ---------- */
   function startSession() {
     clearTimeout(state.autoTimer);
+    if (state.anim) { state.anim.cancel(); state.anim = null; }
     state.queue = buildQueue();
     state.qIndex = 0; state.combo = 0; state.bestCombo = 0;
     state.firstTryCount = 0; state.results = [];
@@ -123,6 +126,7 @@
   }
   function nextQuestion() {
     clearTimeout(state.autoTimer);
+    if (state.anim) { state.anim.cancel(); state.anim = null; }
     state.recipe = state.queue[state.qIndex];
     state.misses = 0; state.revealed = false; state.solved = false; state.morph = 1;
     state.handle = null;
@@ -169,13 +173,13 @@
     else state.combo = 0;
     state.bestCombo = Math.max(state.bestCombo, state.combo);
     state.results.push(firstTry);
-    store.recordResult(state.recipe.id, { correct: firstTry, firstTry: firstTry });
+    store.recordResult(state.recipe.id, { correct: !state.revealed, firstTry: firstTry });
     cardEl.className = 'correct';
     draw(targets(), '#43a047');
     msgEl.textContent = (firstTry ? 'せいかい！ ' : 'そう、そこだね！ ') +
       (state.recipe.shortExplanation || '');
     hintEl.textContent = '「' + state.recipe.char + '」の 正しい形に なおったよ。';
-    Core.animateMorph(1, 0, 500, function (ratio) {
+    state.anim = Core.animateMorph(1, 0, 500, function (ratio) {
       state.morph = ratio;
       draw(targets(), '#43a047');
     }, function () {

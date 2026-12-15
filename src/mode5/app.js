@@ -57,6 +57,8 @@
   function pool() {
     return store.recipes.filter(function (r) {
       if (r._qualityLevel === 'review') return false;
+      // 左右入替は全画が対象になり「どの画を押しても正解」になるため画タップ系では出さない
+      if (r.engineId === 'E_HEN_TSUKURI_SWAP') return false;
       if (state.grade && r.grade !== state.grade) return false;
       if (state.mode === 'tier1') return r.tier === 'TIER_1_TYPO';
       return r.tier === 'TIER_2_CALLIGRAPHY';
@@ -73,8 +75,10 @@
 
   /* ---------- ベスト記録（平均STOP変形率の低さ） ---------- */
   function loadBest() {
-    try { return JSON.parse(localStorage.getItem(BEST_KEY) || '{}'); }
-    catch (e) { return {}; }
+    try {
+      var parsed = JSON.parse(localStorage.getItem(BEST_KEY) || '{}');
+      return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+    } catch (e) { return {}; }
   }
   function bestKey() {
     return [state.speedMs, state.mode, state.grade].join('|');
@@ -541,6 +545,7 @@
     if (state.pingpong) stopPingpong(); else startPingpong();
   });
   $('bbExplainBtn').addEventListener('click', function () {
+    if (!state.recipe) return;
     state.bbExplain = !state.bbExplain;
     renderBbButtons();
     setMessage(state.bbExplain
@@ -552,6 +557,7 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.code === 'Space') {
+      if (e.target && e.target.tagName === 'BUTTON' && state.phase !== 'morph' && state.play !== 'bb') return;
       e.preventDefault();
       if (state.play === 'bb') bbTogglePlay();
       else if (state.phase === 'morph') stopMorph(false);

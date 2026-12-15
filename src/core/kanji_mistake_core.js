@@ -237,17 +237,57 @@
         svg.appendChild(c);
         hits.push(c);
       }
-      hits.forEach(function (h) {
-        h.addEventListener('pointerdown', function (ev) {
+      // 当たり判定は「最前面の画」ではなく最近傍の画で決める。
+      // 透明ヒットパスを重ねると、交点付近で対象画を正確に押しても
+      // 後から描かれた別画に吸われて誤判定になる（敵対的レビュー実測29%）。
+      hits.forEach(function (h) { h.setAttribute('pointer-events', 'none'); });
+      svg.style.cursor = 'pointer';
+      svg.addEventListener('pointerdown', function (ev) {
+        // 座標なしの合成イベント（検証・支援技術）は対象画のdata-indexを使う
+        if (!ev.clientX && !ev.clientY && ev.target && ev.target.getAttribute &&
+            ev.target.getAttribute('data-index') != null) {
+          var synthIdx = parseInt(ev.target.getAttribute('data-index'), 10);
           ev.preventDefault();
-          var idx = parseInt(h.getAttribute('data-index'), 10);
-          if (options.onStrokePointerDown) options.onStrokePointerDown(idx, ev);
-          if (options.onStrokeClick) options.onStrokeClick(idx, ev);
+          if (options.onStrokePointerDown) options.onStrokePointerDown(synthIdx, ev);
+          if (options.onStrokeClick) options.onStrokeClick(synthIdx, ev);
+          return;
+        }
+        var rect = svg.getBoundingClientRect();
+        if (!rect.width) return;
+        var px = (ev.clientX - rect.left) / rect.width * 109;
+        var py = (ev.clientY - rect.top) / rect.height * 109;
+        var bestIdx = null, bestD = Infinity;
+        strokes.forEach(function (st) {
+          if (strokeOpacity(st, currentRatio) < 0.5 && st.kind) {
+            // 存在しない側の追加/除去画は、点忘れ円でのみ拾う
+            if (!(hitArea && (recipe.targetStrokeIndices || []).indexOf(st.index) >= 0)) return;
+          }
+          var pts = samplePath(morphD(recipe, st, currentRatio), 40);
+          if (!pts) return;
+          for (var i = 0; i < pts.length - 1; i++) {
+            var ax = pts[i][0], ay = pts[i][1], bx = pts[i + 1][0], by = pts[i + 1][1];
+            var dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+            var t = L ? clamp(((px - ax) * dx + (py - ay) * dy) / L, 0, 1) : 0;
+            var d = Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
+            if (d < bestD) { bestD = d; bestIdx = st.index; }
+          }
         });
+        if (hitArea && options.missingDotHitArea !== false) {
+          var dc = Math.hypot(px - hitArea.cx, py - hitArea.cy);
+          if (dc <= Math.max(hitArea.r || 9, 9) && dc < bestD) {
+            bestD = dc; bestIdx = (recipe.targetStrokeIndices || [])[0];
+          }
+        }
+        if (bestIdx == null || bestD > 11) return;
+        ev.preventDefault();
+        if (options.onStrokePointerDown) options.onStrokePointerDown(bestIdx, ev);
+        if (options.onStrokeClick) options.onStrokeClick(bestIdx, ev);
       });
     }
 
+    var currentRatio = morphRatio;
     function update(ratio, opts) {
+      currentRatio = ratio;
       opts = opts || options;
       var hl = {};
       (opts.highlightIndices || []).forEach(function (i) { hl[i] = true; });
@@ -294,13 +334,20 @@
   var PROGRESS_KEY = 'kanji_machigai_progress_v1';
 
   function isRecipe(r) {
-    return r && typeof r.char === 'string' && Array.isArray(r.baseStrokes) &&
-      Array.isArray(r.mistakeStrokes) && Array.isArray(r.targetStrokeIndices);
+    if (!r || typeof r.char !== 'string' || !r.char ||
+        !Array.isArray(r.baseStrokes) || !r.baseStrokes.length ||
+        !Array.isArray(r.mistakeStrokes) || !r.mistakeStrokes.length ||
+        !Array.isArray(r.targetStrokeIndices) || !r.targetStrokeIndices.length) return false;
+    var strokeOk = function (s) { return s && typeof s.d === 'string' && /^M/.test(s.d); };
+    if (!r.baseStrokes.every(strokeOk) || !r.mistakeStrokes.every(strokeOk)) return false;
+    if (!r.targetStrokeIndices.every(function (i) { return Number.isInteger(i) && i >= 0; })) return false;
+    if (r.grade != null && !(r.grade >= 1 && r.grade <= 6)) return false;
+    return true;
   }
 
   /* 安全ガード（ランタイム最終防衛）: EXEMPT（許容字形）は
    * 外部JSONに紛れ込んでいても絶対に出題プールへ入れない。 */
-  function isPlayableTier(r) { return r && r.tier !== 'EXEMPT'; }
+  function isPlayableTier(r) { return r && (r.tier === 'TIER_1_TYPO' || r.tier === 'TIER_2_CALLIGRAPHY'); }
 
   /* Phase 2 学年別形式 {meta, recipes, quality} / 配列 / 単体レシピ を受け付ける。
    * quality がある場合は各レシピに _qualityLevel を付ける（要検品の出し分け用）。 */
@@ -347,7 +394,8 @@
   RecipeStore.prototype._loadProgress = function () {
     try {
       var raw = global.localStorage && global.localStorage.getItem(PROGRESS_KEY);
-      return raw ? JSON.parse(raw) : {};
+      var parsed = raw ? JSON.parse(raw) : {};
+      return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
     } catch (e) { return {}; }
   };
   RecipeStore.prototype._saveProgress = function () {
@@ -356,7 +404,11 @@
   /* result: {correct:boolean, firstTry:boolean} */
   RecipeStore.prototype.recordResult = function (recipeId, result) {
     if (!recipeId) return;
-    var p = this.progress[recipeId] || { correct: 0, miss: 0, attempts: 0, firstTryCorrect: 0, weak: false };
+    var p = this.progress[recipeId];
+    if (!p || typeof p !== 'object') p = { correct: 0, miss: 0, attempts: 0, firstTryCorrect: 0, weak: false };
+    ['correct', 'miss', 'attempts', 'firstTryCorrect'].forEach(function (k) {
+      if (typeof p[k] !== 'number' || !isFinite(p[k])) p[k] = 0;
+    });
     p.attempts++;
     if (result.correct) p.correct++; else p.miss++;
     if (result.firstTry) p.firstTryCorrect++;
@@ -380,7 +432,8 @@
   function loadModeRecords() {
     try {
       var raw = global.localStorage && global.localStorage.getItem(MODE_RECORDS_KEY);
-      return raw ? JSON.parse(raw) : {};
+      var parsed = raw ? JSON.parse(raw) : {};
+      return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
     } catch (e) { return {}; }
   }
   function saveModeRecord(modeKey, record) {

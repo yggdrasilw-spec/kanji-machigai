@@ -419,8 +419,7 @@
 </main>
 
 <footer>
-  <span>筆画データ: <b>KanjiVG</b> (Copyright © Ulrich Apel and contributors, https://kanjivg.tagaini.net) を
-    <b>CC BY-SA 3.0</b> で利用し、誤字生成のため改変しています。派生レシピJSONの筆画パスにも同ライセンスが継承されます。プログラムコードは MIT License です。</span>
+  <span>筆画データ: <b>KanjiVG</b> © Ulrich Apel and contributors（<a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">kanjivg.tagaini.net</a>）を改変、<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>。コード: MIT License © 2026 篠崎 (Shota)。</span>
   <span style="flex:1"></span>
   <span>検品状態はこの端末のlocalStorage（匿名）のみに保存</span>
   <button id="btnResetStorage">保存状態をリセット</button>
@@ -430,5 +429,14 @@
 <script>const EMBEDDED = /*__EMBEDDED_JSON__*/;</script>
 <script>/*__CORE_JS__*/</script>
 <script>/*__APP_JS__*/</script>
+
+<script>
+/* 1366×768基準ステージを画面に合わせて均一縮小（スマホでも全体が見える） */
+(function(){function fit(){var sc=Math.min(window.innerWidth/1366,window.innerHeight/768);
+document.body.style.transform='translate(-50%,-50%) scale('+sc+')';}
+document.body.style.width='1366px';document.body.style.height='768px';
+document.body.style.position='absolute';document.body.style.left='50%';document.body.style.top='50%';
+window.addEventListener('resize',fit);fit();})();
+</script>
 </body>
 </html>

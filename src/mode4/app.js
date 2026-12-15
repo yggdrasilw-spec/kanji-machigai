@@ -62,13 +62,18 @@
   }
 
   /* ---------- 出題プール ---------- */
+  var poolCache = { key: null, list: null };
   function pool() {
-    return store.recipes.filter(function (r) {
+    var key = [state.grade, state.mode, store.recipes.length].join('|');
+    if (poolCache.key === key) return poolCache.list;
+    var list = store.recipes.filter(function (r) {
       if (r._qualityLevel === 'review') return false;
       if (state.grade && r.grade !== state.grade) return false;
       if (state.mode === 'tier1') return r.tier === 'TIER_1_TYPO';
       return r.tier === 'TIER_2_CALLIGRAPHY';
     });
+    poolCache = { key: key, list: list };
+    return list;
   }
   function shuffle(a) {
     a = a.slice();
@@ -88,8 +93,10 @@
 
   /* ---------- ベスト記録（localStorage匿名保存） ---------- */
   function loadBest() {
-    try { return JSON.parse(localStorage.getItem(BEST_KEY) || '{}'); }
-    catch (e) { return {}; }
+    try {
+      var parsed = JSON.parse(localStorage.getItem(BEST_KEY) || '{}');
+      return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+    } catch (e) { return {}; }
   }
   function bestKey() {
     return [state.format, state.grid, state.mode, state.grade].join('|');
@@ -141,7 +148,7 @@
       timerEl.className = '';
     }
     var p = pool();
-    poolInfoEl.textContent = '出題できる漢字：' + p.length + '字' +
+    poolInfoEl.textContent = '出題できる問題：' + p.length + '問' +
       (state.grade ? '（' + state.grade + '年生）' : '（全部の学年）');
     var n = Object.keys(store.progress).length;
     progressInfoEl.textContent = n ? 'これまでに 探した問題：' + n + '問' : '';

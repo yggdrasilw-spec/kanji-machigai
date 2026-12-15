@@ -130,16 +130,16 @@ try {
   })()`);
 
   /* 内蔵データ */
-  check(await evaluate(`window.__mode5.store.recipes.length === 4940 &&
+  check(await evaluate(`window.__mode5.store.recipes.length === 4912 &&
     window.__mode5.store.recipes.every(r => r._qualityLevel === 'ok')`),
-    '内蔵4,940件（品質ok全件）・要検品なし');
+    '内蔵4,912件（品質ok全件）・要検品なし');
   check(await evaluate(`(() => {
       const rs = window.__mode5.store.recipes;
       const curated = ['春','作','林','好','黒','考','博'];
       return curated.every(c => rs.some(r => r.char === c)) &&
-        rs.filter(r => r.tier === 'TIER_1_TYPO').length === 3805 &&
-        rs.filter(r => r.tier === 'TIER_2_CALLIGRAPHY').length === 1135;
-    })()`), 'curated定番入り・Tier内訳3,805/1,135');
+        rs.filter(r => r.tier === 'TIER_1_TYPO').length === 3783 &&
+        rs.filter(r => r.tier === 'TIER_2_CALLIGRAPHY').length === 1129;
+    })()`), 'curated定番入り・Tier内訳3,783/1,129');
 
   /* じわじわ変形→SpaceでSTOP→画タップ */
   check(await evaluate(`window.__mode5.state.phase === 'morph'`), '開始直後は変形フェーズ');

@@ -20,27 +20,27 @@
   #ratioBox { margin-left: auto; display: flex; align-items: baseline; gap: 14px; }
   #ratio { font-size: 38px; font-weight: bold; font-variant-numeric: tabular-nums;
            color: #1565c0; min-width: 150px; text-align: right; }
-  #titleBox { font-size: 21px; font-weight: bold; color: #ef6c00;
+  #titleBox { font-size: 21px; font-weight: bold; color: #bf360c;
               min-width: 230px; text-align: right; white-space: nowrap; }
   #tierBadge { font-size: 16px; font-weight: bold; padding: 6px 14px; border-radius: 999px;
-               background: #e53935; color: #fff; white-space: nowrap; }
+               background: #c62828; color: #fff; white-space: nowrap; }
   #tierBadge.tier2 { background: #6a1b9a; }
   main { flex: 1; display: flex; gap: 18px; min-height: 0; }
   #stageWrap { flex: 1; display: flex; flex-direction: column; align-items: center;
                position: relative; min-width: 0; }
   #questionLine { height: 46px; flex: none; display: flex; align-items: center; gap: 16px;
                   font-size: 26px; font-weight: bold; }
-  #qProgress { font-size: 19px; color: #ef6c00; }
-  #kanjiWrap { height: 472px; flex: none; width: 100%;
+  #qProgress { font-size: 19px; color: #bf360c; }
+  #kanjiWrap { height: 458px; flex: none; width: 100%;
                display: flex; align-items: center; justify-content: center; }
-  #kanjiBox { width: 472px; height: 472px; background: #fff; border: 5px solid #b0bec5;
+  #kanjiBox { width: 458px; height: 458px; background: #fff; border: 5px solid #b0bec5;
               border-radius: 24px; padding: 10px; }
   #kanjiBox svg { width: 100%; height: 100%; }
   #kanjiBox.pop { animation: kanjiPop .45s ease-out; }
   @keyframes kanjiPop {
     0% { transform: scale(1); } 40% { transform: scale(1.03); } 100% { transform: scale(1); }
   }
-  #message { height: 46px; flex: none; width: 860px; max-width: 100%;
+  #message { height: 60px; flex: none; width: 860px; max-width: 100%;
              display: flex; align-items: center; justify-content: center; text-align: center;
              font-size: 22px; font-weight: bold; line-height: 1.3; padding: 2px 10px; }
   #controlsArea { height: 84px; flex: none; width: 900px; max-width: 100%;
@@ -60,13 +60,13 @@
              cursor: pointer; border: 3px solid #90a4ae; background: #fff; color: #37474f;
              border-radius: 999px; padding: 10px 24px; white-space: nowrap; }
   #pingpongBtn.on { background: #42a5f5; border-color: #1e88e5; color: #fff; }
-  #nextBtn { background: #66bb6a; border-color: #43a047; color: #fff; }
+  #nextBtn { background: #2e7d32; border-color: #1b5e20; color: #fff; }
   #bbControls { display: none; align-items: center; gap: 10px; flex-wrap: wrap;
                 justify-content: center; }
   #bbControls button { font-family: inherit; font-size: 22px; font-weight: bold;
              cursor: pointer; border: 3px solid #90a4ae; background: #fff; color: #37474f;
              border-radius: 999px; padding: 10px 22px; white-space: nowrap; }
-  #bbControls button.on { background: #42a5f5; border-color: #1e88e5; color: #fff; }
+  #bbControls button.on { background: #1565c0; border-color: #1e88e5; color: #fff; }
   #bbPlayBtn { background: #e53935; border-color: #b71c1c; color: #fff; font-size: 26px; }
   aside { width: 392px; flex: none; display: flex; flex-direction: column; gap: 8px; }
   .panel { background: rgba(255,255,255,.88); border: 3px solid #cfd8dc;
@@ -78,7 +78,7 @@
            border: 3px solid #90a4ae; background: #fff; color: #37474f;
            border-radius: 999px; padding: 6px 12px; }
   button:active { transform: scale(.96); }
-  button.on { background: #42a5f5; border-color: #1e88e5; color: #fff; }
+  button.on { background: #1565c0; border-color: #1e88e5; color: #fff; }
   button:disabled { opacity: .45; cursor: default; transform: none; }
   #playRow button, #speedRow button, #courseRow button, #ratioRow button {
     flex: 1; font-size: 16px; padding: 6px 2px; white-space: nowrap; }
@@ -94,7 +94,8 @@
   .toolRow button { font-size: 15px; padding: 6px 11px; }
   #finishBtn { background: #fff3e0; border-color: #ffb74d; }
   footer { height: 28px; flex: none; display: flex; align-items: center;
-           font-size: 13px; color: #78909c; gap: 16px; }
+           font-size: 11.5px; color: #546e7a; gap: 16px; white-space: nowrap; }
+  footer > span:first-child { overflow: hidden; text-overflow: ellipsis; }
   /* リザルト */
   #resultOverlay { position: absolute; inset: 0; display: none;
                    align-items: center; justify-content: center;
@@ -106,7 +107,7 @@
   #resultCard h2 { font-size: 34px; text-align: center; }
   #resultStats { font-size: 23px; font-weight: bold; text-align: center;
                  line-height: 1.55; margin: 6px 0 10px; }
-  #resultStats .rank { color: #ef6c00; font-size: 30px; }
+  #resultStats .rank { color: #bf360c; font-size: 30px; }
   #resultList { flex: 1; overflow-y: auto; min-height: 0; padding-right: 6px; }
   .resultRow { display: flex; align-items: center; gap: 16px;
                border: 3px solid #cfd8dc; border-radius: 16px;
@@ -114,8 +115,8 @@
                font-size: 20px; font-weight: bold; }
   .resultRow .rChar { font-size: 34px; }
   .resultRow .rRatio { color: #1565c0; min-width: 130px; }
-  .resultRow .rTitle { color: #ef6c00; }
-  #againBtn { background: #66bb6a; border-color: #43a047; color: #fff;
+  .resultRow .rTitle { color: #bf360c; }
+  #againBtn { background: #2e7d32; border-color: #1b5e20; color: #fff;
               font-size: 24px; padding: 11px 44px; align-self: center; margin-top: 10px; }
   #dropHint { position: absolute; inset: 10px; border: 5px dashed #42a5f5; border-radius: 24px;
               display: none; align-items: center; justify-content: center; z-index: 20;
@@ -135,6 +136,7 @@
   body.bb #message { height: 42px; font-size: 26px; color: #fff; }
   body.bb #controlsArea { height: 78px; width: 1240px; }
   body.bb #ratio { color: #ffd54f; }
+  button:focus-visible, input:focus-visible { outline: 4px solid #1565c0; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -217,7 +219,7 @@
     </aside>
   </main>
   <footer>
-    <span>筆画データ：KanjiVG（CC BY-SA 3.0）を改変して誤字を生成しています。コード：MIT License。Spaceキーでも STOP できるよ。</span>
+    <span>筆画データ：KanjiVG © Ulrich Apel and contributors（<a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">kanjivg.tagaini.net</a>）を改変、<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>。コード：MIT License © 2026 篠崎 (Shota)。Spaceキーでも STOP できるよ。</span>
     <span id="progressInfo"></span>
   </footer>
   <div id="resultOverlay">
@@ -238,6 +240,15 @@
 </script>
 <script>
 /*__APP_JS__*/
+</script>
+
+<script>
+/* 1366×768基準ステージを画面に合わせて均一縮小（単体版でもボタンが切れない） */
+(function(){var app=document.getElementById('app');if(!app)return;
+function fit(){var sc=Math.min(window.innerWidth/1366,window.innerHeight/768);
+app.style.transform='translate(-50%,-50%) scale('+sc+')';}
+app.style.position='absolute';app.style.left='50%';app.style.top='50%';app.style.margin='0';
+window.addEventListener('resize',fit);fit();})();
 </script>
 </body>
 </html>

@@ -57,7 +57,8 @@
   .modeCard.c3 { border-color: #f48fb1; } .modeCard.c4 { border-color: #90caf9; }
   .modeCard.c5 { border-color: #ce93d8; }
   footer { height: 30px; flex: none; display: flex; align-items: center; gap: 16px;
-           font-size: 13px; color: #78909c; }
+           font-size: 11.5px; color: #546e7a; white-space: nowrap; }
+  footer > span:first-child { overflow: hidden; text-overflow: ellipsis; }
   footer .right { margin-left: auto; }
 
   /* モード表示 */
@@ -135,7 +136,7 @@
     </div>
     <main id="cardArea"></main>
     <footer>
-      <span>筆画データ: KanjiVG（CC BY-SA 3.0）を改変して使用しています。コード: MIT License。</span>
+      <span>筆画データ：KanjiVG © Ulrich Apel and contributors（<a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">kanjivg.tagaini.net</a>）を改変、<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>。コード：MIT License © 2026 篠崎 (Shota)。</span>
       <span class="right" id="dataInfo"></span>
     </footer>
   </div>

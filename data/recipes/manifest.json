@@ -11,24 +11,24 @@
     "guardVersion": "2.0.0",
     "candidateCapPerChar": 8
   },
-  "totalRecipes": 5428,
+  "totalRecipes": 5405,
   "charsWithRecipes": 1014,
   "tierCount": {
-    "TIER_1_TYPO": 4165,
-    "TIER_2_CALLIGRAPHY": 1263
+    "TIER_1_TYPO": 4147,
+    "TIER_2_CALLIGRAPHY": 1258
   },
   "engineCount": {
-    "E_HBAR_PIERCE_CLOSE": 1619,
-    "E_STROKE_DETACH": 504,
-    "E_VBAR_PIERCE_CLOSE": 496,
+    "E_HBAR_PIERCE_CLOSE": 1620,
+    "E_STROKE_DETACH": 499,
+    "E_VBAR_PIERCE_CLOSE": 497,
     "E_HEN_HARAIAGE_FLAT": 210,
-    "E_HBAR_LENGTH_SWAP": 293,
-    "E_VERTICAL_BALANCE": 240,
+    "E_HBAR_LENGTH_SWAP": 294,
+    "E_VERTICAL_BALANCE": 243,
     "E_DOT_ADD_REMOVE": 634,
     "E_HANE_TOME": 224,
     "E_HEN_TSUKURI_SWAP": 464,
-    "E_KIHEN_LONG_HARAI": 36,
-    "E_RADICAL_ONE_STROKE_DIFF": 118,
+    "E_KIHEN_LONG_HARAI": 32,
+    "E_RADICAL_ONE_STROKE_DIFF": 98,
     "E_RIGHT_HARAI_ORIGIN": 120,
     "E_VERTICAL_SPLIT": 70,
     "E_SHORT_HARAI_TO_HBAR": 176,
@@ -38,27 +38,28 @@
     "E_CROSS_SHIFT": 5
   },
   "qualityCount": {
-    "ok": 4940,
-    "review": 488
+    "ok": 4912,
+    "review": 493
   },
   "qualityReasonCount": {
     "真横化の角度変化が小さい": 95,
     "変形量が小さい": 86,
     "お医者さん操作のドラッグ距離が短い": 96,
-    "縦画のずれが中心寄り／小さい": 159,
-    "検出スコアが低い": 192,
-    "入替後の部品の重なりが大きい": 181,
-    "変形量が大きい": 182,
-    "接筆の間隔が小さい／別画に近い": 26,
+    "縦画のずれが中心寄り／小さい": 162,
+    "検出スコアが低い": 196,
+    "入替後の部品の重なりが大きい": 180,
+    "変形量が大きい": 183,
+    "接筆の間隔が小さい／別画に近い": 27,
     "突き抜け先が幾何で確認できない": 8,
+    "入替前の部品の重なりが大きい（slotGap）": 2,
     "長左払いの変形量が小さい": 11,
     "向きの変化が小さい": 6,
     "閉じ込みが幾何で確認できない": 1,
     "右払い曲線の交差増加が大きい": 1
   },
-  "excludedCount": 254,
+  "excludedCount": 264,
   "excludedByReason": {
-    "例外ガードEXEMPT（許容字形）": 232,
+    "例外ガードEXEMPT（許容字形）": 242,
     "同一要素の左右入替": 2,
     "心の点の位置ずれは許容字形": 20
   },
@@ -127,8 +128,8 @@
   "grades": {
     "1": {
       "file": "grade1.json",
-      "bytes": 1118699,
-      "sha256": "8c98675d7d91af80a626c516a9d2fde1bfe62fdb043906da1050bdadad09a16c",
+      "bytes": 1107783,
+      "sha256": "495aba72be7a9ec01cb9945a1ab286ce24a102d4619ee92b1acf6a78ff87380a",
       "recipeCount": 250,
       "charCount": 73,
       "tierCount": {
@@ -159,16 +160,16 @@
     },
     "2": {
       "file": "grade2.json",
-      "bytes": 4313680,
-      "sha256": "555dc4b4d3e10d98f0ea21c15de70b1d6906ddea4c5e12bd6878b074b6c41ed2",
-      "recipeCount": 744,
+      "bytes": 4254763,
+      "sha256": "91b9585e77a95275d4a054786406ad968f362168aa1624805068af821bc3f193",
+      "recipeCount": 739,
       "charCount": 159,
       "tierCount": {
-        "TIER_2_CALLIGRAPHY": 178,
-        "TIER_1_TYPO": 566
+        "TIER_2_CALLIGRAPHY": 175,
+        "TIER_1_TYPO": 564
       },
       "engineCount": {
-        "E_STROKE_DETACH": 82,
+        "E_STROKE_DETACH": 79,
         "E_DOT_ADD_REMOVE": 82,
         "E_HBAR_PIERCE_CLOSE": 222,
         "E_HBAR_LENGTH_SWAP": 46,
@@ -177,7 +178,7 @@
         "E_DOT_COUNT": 16,
         "E_HEN_TSUKURI_SWAP": 51,
         "E_HANE_TOME": 26,
-        "E_RADICAL_ONE_STROKE_DIFF": 9,
+        "E_RADICAL_ONE_STROKE_DIFF": 7,
         "E_SHORT_HARAI_TO_HBAR": 21,
         "E_TSUKURI_ONE_POINT": 14,
         "E_RIGHT_HARAI_ORIGIN": 13,
@@ -187,26 +188,26 @@
         "E_CROSS_SHIFT": 2
       },
       "qualityCount": {
-        "ok": 684,
-        "review": 60
+        "ok": 678,
+        "review": 61
       }
     },
     "3": {
       "file": "grade3.json",
-      "bytes": 6486295,
-      "sha256": "80bf3b536d1d9fcef3484a5ff93fd2a038d5bd8afbf78c48ddec08205c055d79",
-      "recipeCount": 1073,
+      "bytes": 6394826,
+      "sha256": "98bad29feb3889535978fbe833ae796394e86dd45fe185f63717cebca90d882f",
+      "recipeCount": 1066,
       "charCount": 199,
       "tierCount": {
-        "TIER_1_TYPO": 837,
-        "TIER_2_CALLIGRAPHY": 236
+        "TIER_1_TYPO": 831,
+        "TIER_2_CALLIGRAPHY": 235
       },
       "engineCount": {
         "E_HBAR_PIERCE_CLOSE": 340,
         "E_VBAR_PIERCE_CLOSE": 105,
         "E_HBAR_LENGTH_SWAP": 62,
-        "E_VERTICAL_BALANCE": 46,
-        "E_STROKE_DETACH": 105,
+        "E_VERTICAL_BALANCE": 47,
+        "E_STROKE_DETACH": 104,
         "E_DOT_ADD_REMOVE": 114,
         "E_TSUKURI_ONE_POINT": 6,
         "E_HEN_TSUKURI_SWAP": 88,
@@ -215,25 +216,25 @@
         "E_HANE_TOME": 38,
         "E_DOT_COUNT": 15,
         "E_RIGHT_HARAI_ORIGIN": 28,
-        "E_KIHEN_LONG_HARAI": 10,
-        "E_RADICAL_ONE_STROKE_DIFF": 28,
+        "E_KIHEN_LONG_HARAI": 8,
+        "E_RADICAL_ONE_STROKE_DIFF": 23,
         "E_HEN_HARAIAGE_FLAT": 31,
         "E_VERTICAL_SPLIT": 17
       },
       "qualityCount": {
-        "ok": 989,
-        "review": 84
+        "ok": 980,
+        "review": 86
       }
     },
     "4": {
       "file": "grade4.json",
-      "bytes": 7143025,
-      "sha256": "fa1e2c66aa70a72d2fedf369e56a2d41eb127e7d4e33fefa33b417e7d0b7d0d4",
-      "recipeCount": 1118,
+      "bytes": 7062220,
+      "sha256": "1462416bce6bab28d845cccb2d98fecbec07c154a9956ed6e5272dc286cd307b",
+      "recipeCount": 1113,
       "charCount": 201,
       "tierCount": {
-        "TIER_1_TYPO": 859,
-        "TIER_2_CALLIGRAPHY": 259
+        "TIER_1_TYPO": 855,
+        "TIER_2_CALLIGRAPHY": 258
       },
       "engineCount": {
         "E_DOT_ADD_REMOVE": 137,
@@ -242,73 +243,73 @@
         "E_RIGHT_HARAI_ORIGIN": 22,
         "E_HEN_HARAIAGE_FLAT": 43,
         "E_HBAR_LENGTH_SWAP": 61,
-        "E_VERTICAL_BALANCE": 38,
+        "E_VERTICAL_BALANCE": 39,
         "E_HEN_TSUKURI_SWAP": 104,
-        "E_STROKE_DETACH": 100,
+        "E_STROKE_DETACH": 99,
         "E_TSUKURI_ONE_POINT": 25,
         "E_VBAR_PIERCE_CLOSE": 95,
         "E_VERTICAL_SPLIT": 17,
         "E_HANE_TOME": 53,
         "E_KIHEN_LONG_HARAI": 9,
-        "E_RADICAL_ONE_STROKE_DIFF": 29,
+        "E_RADICAL_ONE_STROKE_DIFF": 24,
         "E_DOT_COUNT": 16,
         "E_LONG_HARAI_CROSS_SHIFT": 10,
         "E_CROSS_SHIFT": 2
       },
       "qualityCount": {
-        "ok": 1016,
-        "review": 102
+        "ok": 1010,
+        "review": 103
       }
     },
     "5": {
       "file": "grade5.json",
-      "bytes": 7629758,
-      "sha256": "f0bdd8cef9ecef9e47a1ec8fd365d7e1e5adb804563ff3f66418849523084c44",
-      "recipeCount": 1151,
+      "bytes": 7564378,
+      "sha256": "94d79fc1f2e47b9c9ce46137c64ee329f0a769faca774407927ef5a0d70a5653",
+      "recipeCount": 1149,
       "charCount": 192,
       "tierCount": {
-        "TIER_1_TYPO": 877,
-        "TIER_2_CALLIGRAPHY": 274
+        "TIER_1_TYPO": 874,
+        "TIER_2_CALLIGRAPHY": 275
       },
       "engineCount": {
-        "E_RADICAL_ONE_STROKE_DIFF": 24,
-        "E_HBAR_PIERCE_CLOSE": 332,
-        "E_VBAR_PIERCE_CLOSE": 100,
+        "E_RADICAL_ONE_STROKE_DIFF": 20,
+        "E_HBAR_PIERCE_CLOSE": 333,
+        "E_VBAR_PIERCE_CLOSE": 101,
         "E_HBAR_LENGTH_SWAP": 48,
-        "E_VERTICAL_BALANCE": 50,
+        "E_VERTICAL_BALANCE": 51,
         "E_VERTICAL_SPLIT": 10,
         "E_HEN_TSUKURI_SWAP": 115,
         "E_DOT_ADD_REMOVE": 144,
-        "E_STROKE_DETACH": 101,
+        "E_STROKE_DETACH": 102,
         "E_SHORT_HARAI_TO_HBAR": 46,
         "E_TSUKURI_ONE_POINT": 36,
         "E_HANE_TOME": 47,
-        "E_KIHEN_LONG_HARAI": 7,
+        "E_KIHEN_LONG_HARAI": 5,
         "E_HEN_HARAIAGE_FLAT": 50,
         "E_DOT_COUNT": 15,
         "E_RIGHT_HARAI_ORIGIN": 23,
         "E_LONG_HARAI_CROSS_SHIFT": 3
       },
       "qualityCount": {
-        "ok": 1034,
-        "review": 117
+        "ok": 1031,
+        "review": 118
       }
     },
     "6": {
       "file": "grade6.json",
-      "bytes": 7137063,
-      "sha256": "1ec8e2bc5db32ecc008ae342467319ab0b91ad75e35cc6061a54d8e0d083a3e0",
-      "recipeCount": 1092,
+      "bytes": 7062007,
+      "sha256": "a8266e9beeff7b306eb45568c319a504a75569d4883286a6ff3b90cf255da11f",
+      "recipeCount": 1088,
       "charCount": 190,
       "tierCount": {
-        "TIER_1_TYPO": 838,
-        "TIER_2_CALLIGRAPHY": 254
+        "TIER_1_TYPO": 835,
+        "TIER_2_CALLIGRAPHY": 253
       },
       "engineCount": {
         "E_HBAR_PIERCE_CLOSE": 334,
         "E_VBAR_PIERCE_CLOSE": 93,
-        "E_STROKE_DETACH": 91,
-        "E_HBAR_LENGTH_SWAP": 58,
+        "E_STROKE_DETACH": 90,
+        "E_HBAR_LENGTH_SWAP": 59,
         "E_DOT_COUNT": 6,
         "E_DOT_ADD_REMOVE": 134,
         "E_SHORT_HARAI_TO_HBAR": 41,
@@ -316,7 +317,7 @@
         "E_HEN_TSUKURI_SWAP": 100,
         "E_HANE_TOME": 49,
         "E_VERTICAL_BALANCE": 36,
-        "E_RADICAL_ONE_STROKE_DIFF": 25,
+        "E_RADICAL_ONE_STROKE_DIFF": 21,
         "E_VERTICAL_SPLIT": 8,
         "E_RIGHT_HARAI_ORIGIN": 30,
         "E_KIHEN_LONG_HARAI": 7,
@@ -325,7 +326,7 @@
         "E_CROSS_SHIFT": 1
       },
       "qualityCount": {
-        "ok": 1000,
+        "ok": 996,
         "review": 92
       }
     }

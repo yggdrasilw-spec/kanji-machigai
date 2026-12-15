@@ -67,7 +67,7 @@ ADDITIONS_RADICAL = [
     {
         "id": "RAD_MON_KAMAE",
         "name": "もんがまえ内部横画の接筆",
-        "match": {"kvgElement": ["門"], "kvgPosition": ["top"]},
+        "match": {"kvgElement": ["門"], "kvgPosition": ["top", "left"]},
         "targetEngines": ["E_STROKE_DETACH"],
         "tierOverride": "EXEMPT",
         "reason": "もんがまえの左右の縦画と内部要素の接し方は許容字形。",

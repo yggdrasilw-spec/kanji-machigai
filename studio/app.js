@@ -334,9 +334,28 @@ function initStudio() {
 /* ================= タブ2: バッチ検品 ================= */
 const STATUS_KEY = 'kanjiStudioV3.status.v1';
 let statusMap = {};
-try { statusMap = JSON.parse(localStorage.getItem(STATUS_KEY) || '{}'); } catch (e) { statusMap = {}; }
+try {
+  const parsed = JSON.parse(localStorage.getItem(STATUS_KEY) || '{}');
+  statusMap = (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+} catch (e) { statusMap = {}; }
+let statusSaveWarned = false;
 function saveStatus() {
-  try { localStorage.setItem(STATUS_KEY, JSON.stringify(statusMap)); } catch (e) { /* 保存不可でも続行 */ }
+  try { localStorage.setItem(STATUS_KEY, JSON.stringify(statusMap)); }
+  catch (e) {
+    if (!statusSaveWarned) {
+      statusSaveWarned = true;
+      toast('検品状態を端末に保存できませんでした。途中保存JSONで書き出してください');
+    }
+  }
+}
+function sanitizeStatus(val) {
+  if (!val || typeof val !== 'object' || Array.isArray(val)) return null;
+  const out = {};
+  if (val.status === 'ok' || val.status === 'ng') out.status = val.status;
+  if (val.tierOverride === 'TIER_1_TYPO' || val.tierOverride === 'TIER_2_CALLIGRAPHY') {
+    out.tierOverride = val.tierOverride;
+  }
+  return Object.keys(out).length ? out : null;
 }
 const batch = {
   items: [],        // [{char, grade, cand}]
@@ -512,9 +531,14 @@ function setItemStatus(status) {
   statusMap[key] = Object.assign({}, statusMap[key], { status });
   saveStatus();
   $('batchMsg').textContent = '';
-  // 次の未検品へ進む
-  if (batch.index < batch.filtered.length - 1) batch.index++;
   applyBatchFilters();
+  // フィルタで現在項目が消えた場合は同じindexが次の未検品を指す。
+  // 残っている場合だけ次へ進める（1件飛ばし防止）。
+  const cur = currentItem();
+  if (cur && cur.cand.key() === key && batch.index < batch.filtered.length - 1) {
+    batch.index++;
+    renderBatchList(); renderBatchDetail();
+  }
 }
 function toggleItemTier() {
   const it = currentItem();
@@ -547,17 +571,37 @@ function adoptedRecipes() {
     const imp = itemImported(it);
     if (imp && imp.recipe) {
       const recipe = JSON.parse(JSON.stringify(imp.recipe));
-      recipe.id = Core.recipeId(it.char, seqByChar[it.char]);
       const tierOverride = itemStatus(it).tierOverride;
-      if (tierOverride && tierOverride !== recipe.tier) {
+      if (tierOverride && tierOverride !== recipe.tier &&
+          (tierOverride === 'TIER_1_TYPO' || tierOverride === 'TIER_2_CALLIGRAPHY')) {
         recipe.tier = tierOverride;
-        recipe.guardCheck.status = tierOverride === 'TIER_2_CALLIGRAPHY' ? 'TIER_2_ISOLATED' : 'PASSED';
+        if (recipe.guardCheck) {
+          recipe.guardCheck.status = tierOverride === 'TIER_2_CALLIGRAPHY' ? 'TIER_2_ISOLATED' : 'PASSED';
+        }
       }
+      // 最終防衛: EXEMPT・不正tierは書き出さない
+      if (recipe.tier !== 'TIER_1_TYPO' && recipe.tier !== 'TIER_2_CALLIGRAPHY') continue;
+      if (!recipe.id) recipe.id = Core.recipeId(it.char, seqByChar[it.char]);
       recipes.push(recipe);
       continue;
     }
     const res = Core.buildRecipe(K, it.cand, {
       seq: seqByChar[it.char], tierOverride: itemStatus(it).tierOverride,
+      guardVersion: GUARD.meta.version,
+    });
+    if (res.recipe) recipes.push(res.recipe);
+  }
+  // 現在の解析スコープ外で採用済みの分も書き出す（学年を切り替えて検品を
+  // 続けると前学年分が黙って消える欠陥の修正）。候補はキーで再生成する。
+  const inScope = new Set(batch.items.map((it) => it.cand.key()));
+  for (const [key, val] of Object.entries(statusMap)) {
+    if (inScope.has(key) || !val || val.status !== 'ok') continue;
+    const char = key.split('|')[0];
+    const cand = getCandidates(char).find((c) => c.key() === key);
+    if (!cand || cand.tier === 'EXEMPT') continue;
+    seqByChar[char] = (seqByChar[char] || 0) + 1;
+    const res = Core.buildRecipe(getKanji(char), cand, {
+      seq: seqByChar[char], tierOverride: val.tierOverride,
       guardVersion: GUARD.meta.version,
     });
     if (res.recipe) recipes.push(res.recipe);
@@ -641,8 +685,12 @@ function initBatch() {
           await new Promise((res) => entry.file((f) => { files.push(f); res(); }, res));
         } else if (entry.isDirectory) {
           const reader = entry.createReader();
-          const list = await new Promise((res) => reader.readEntries(res, () => res([])));
-          for (const en of list) await walk(en);
+          // readEntriesは分割返却されるため空になるまで繰り返す
+          for (;;) {
+            const list = await new Promise((res) => reader.readEntries(res, () => res([])));
+            if (!list.length) break;
+            for (const en of list) await walk(en);
+          }
         }
       };
       for (const en of entries) await walk(en);
@@ -652,7 +700,7 @@ function initBatch() {
     importSvgFiles(files);
   });
   document.addEventListener('keydown', (e) => {
-    if (activeTab !== 'batch') return;
+    if (activeTab !== 'batch' || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
     const k = e.key.toLowerCase();
@@ -678,9 +726,11 @@ async function resumeFromData(data) {
   let applied = 0;
   if (data && data.type === 'kanji-studio-v3-progress' && data.status) {
     for (const [key, val] of Object.entries(data.status)) {
+      const clean = sanitizeStatus(val);
+      if (!clean) continue;
       const parts = key.split('|');
       if (parts.length >= 2) parts[1] = Core.normalizeEngineId(parts[1]);
-      statusMap[parts.join('|')] = val;
+      statusMap[parts.join('|')] = clean;
       applied++;
     }
     saveStatus();
@@ -717,12 +767,15 @@ async function resumeFromData(data) {
   for (const r of recipes) {
     if (!r.char || !r.engineId) continue;
     // 現在の候補と照合して採用状態を復元
+    if (r.tier !== 'TIER_1_TYPO' && r.tier !== 'TIER_2_CALLIGRAPHY') continue;
     const cand = getCandidates(r.char).find((c) =>
-      c.engineId === r.engineId &&
-      JSON.stringify(c.targetIndices) === JSON.stringify(r.targetStrokeIndices || []));
+      c.engineId === r.engineId && c.tier !== 'EXEMPT' &&
+      JSON.stringify(c.targetIndices) === JSON.stringify(r.targetStrokeIndices || []) &&
+      (!r.engineParams || canonicalJson(c.params) === canonicalJson(r.engineParams)));
     if (cand) {
       statusMap[cand.key()] = Object.assign({}, statusMap[cand.key()],
-        { status: 'ok', tierOverride: r.tier && r.tier !== cand.tier ? r.tier : undefined });
+        { status: 'ok', tierOverride: r.tier !== cand.tier ? r.tier : undefined });
+      if (!statusMap[cand.key()].tierOverride) delete statusMap[cand.key()].tierOverride;
       applied++;
     }
   }

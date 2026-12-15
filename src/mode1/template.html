@@ -23,10 +23,10 @@
   .dot.done { background: #66bb6a; border-color: #43a047; }
   .dot.missed { background: #ffb74d; border-color: #fb8c00; }
   .dot.now { border-color: #e53935; transform: scale(1.25); }
-  #combo { margin-left: auto; font-size: 22px; font-weight: bold; color: #ef6c00;
+  #combo { margin-left: auto; font-size: 22px; font-weight: bold; color: #bf360c;
            min-width: 170px; text-align: right; }
   #tierBadge { font-size: 17px; font-weight: bold; padding: 6px 14px; border-radius: 999px;
-               background: #e53935; color: #fff; white-space: nowrap; }
+               background: #c62828; color: #fff; white-space: nowrap; }
   #tierBadge.tier2 { background: #6a1b9a; }
   main { flex: 1; display: flex; gap: 22px; min-height: 0; }
   #stageWrap { flex: 1; display: flex; flex-direction: column; align-items: center; }
@@ -52,7 +52,7 @@
            border: 3px solid #90a4ae; background: #fff; color: #37474f;
            border-radius: 999px; padding: 7px 14px; }
   button:active { transform: scale(.96); }
-  button.on { background: #42a5f5; border-color: #1e88e5; color: #fff; }
+  button.on { background: #1565c0; border-color: #1e88e5; color: #fff; }
   button:disabled { opacity: .45; cursor: default; transform: none; }
   #gradeRow button { width: 35px; font-size: 14px; padding: 7px 0; text-align: center; }
   #hintPanel { height: 132px; flex: none; }
@@ -60,7 +60,7 @@
   #hintText b { color: #c62828; }
   #actionRow { display: flex; gap: 10px; }
   #giveupBtn { flex: 1; background: #fff3e0; border-color: #ffb74d; }
-  #nextBtn { flex: 1; background: #66bb6a; border-color: #43a047; color: #fff;
+  #nextBtn { flex: 1; background: #2e7d32; border-color: #1b5e20; color: #fff;
              font-size: 22px; padding: 12px 0; }
   .small { font-size: 15px; color: #607d8b; line-height: 1.45; }
   .toolRow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -68,7 +68,8 @@
   label.toggle { font-size: 16px; font-weight: bold; display: flex; gap: 6px; align-items: center; }
   label.toggle input { width: 20px; height: 20px; }
   footer { height: 30px; flex: none; display: flex; align-items: center;
-           font-size: 13px; color: #78909c; gap: 16px; }
+           font-size: 11.5px; color: #546e7a; gap: 16px; white-space: nowrap; }
+  footer > span:first-child { overflow: hidden; text-overflow: ellipsis; }
   #resultOverlay { position: absolute; inset: 0; display: none;
                    align-items: center; justify-content: center;
                    background: rgba(38,50,56,.45); z-index: 10; }
@@ -77,13 +78,14 @@
                 padding: 34px 54px; text-align: center; }
   #resultCard h2 { font-size: 40px; margin-bottom: 12px; }
   #resultCard p { font-size: 24px; margin-bottom: 20px; line-height: 1.5; }
-  #againBtn { background: #66bb6a; border-color: #43a047; color: #fff;
+  #againBtn { background: #2e7d32; border-color: #1b5e20; color: #fff;
               font-size: 24px; padding: 12px 36px; }
   #dropHint { position: absolute; inset: 10px; border: 5px dashed #42a5f5; border-radius: 24px;
               display: none; align-items: center; justify-content: center; z-index: 20;
               background: rgba(227,242,253,.85); font-size: 32px; font-weight: bold; color: #1565c0;
               pointer-events: none; }
   #dropHint.show { display: flex; }
+  button:focus-visible, input:focus-visible { outline: 4px solid #1565c0; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -133,7 +135,7 @@
     </aside>
   </main>
   <footer>
-    <span>筆画データ：KanjiVG（CC BY-SA 3.0）を改変して誤字を生成しています。コード：MIT License。</span>
+    <span>筆画データ：KanjiVG © Ulrich Apel and contributors（<a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">kanjivg.tagaini.net</a>）を改変、<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>。コード：MIT License © 2026 篠崎 (Shota)。</span>
     <span id="progressInfo"></span>
   </footer>
   <div id="resultOverlay">
@@ -153,6 +155,15 @@
 </script>
 <script>
 /*__APP_JS__*/
+</script>
+
+<script>
+/* 1366×768基準ステージを画面に合わせて均一縮小（単体版でもボタンが切れない） */
+(function(){var app=document.getElementById('app');if(!app)return;
+function fit(){var sc=Math.min(window.innerWidth/1366,window.innerHeight/768);
+app.style.transform='translate(-50%,-50%) scale('+sc+')';}
+app.style.position='absolute';app.style.left='50%';app.style.top='50%';app.style.margin='0';
+window.addEventListener('resize',fit);fit();})();
 </script>
 </body>
 </html>

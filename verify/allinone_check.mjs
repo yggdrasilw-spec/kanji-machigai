@@ -138,13 +138,13 @@ try {
     'ホームに5モードカード');
   check(await evaluate(`(() => {
       const rs = window.__allInOne.expandRecipes();
-      return rs.length === 4940 &&
-        rs.filter(r => r.tier === 'TIER_1_TYPO').length === 3805 &&
-        rs.filter(r => r.tier === 'TIER_2_CALLIGRAPHY').length === 1135 &&
+      return rs.length === 4912 &&
+        rs.filter(r => r.tier === 'TIER_1_TYPO').length === 3783 &&
+        rs.filter(r => r.tier === 'TIER_2_CALLIGRAPHY').length === 1129 &&
         rs.every(r => r.tier !== 'EXEMPT' && r._qualityLevel !== 'review') &&
         rs.every(r => r.baseStrokes.length && r.mistakeStrokes.length &&
           r.modeData.strokeTap && r.modeData.doctor && r.modeData.redPen);
-    })()`), '内蔵プール4,940問（Tier1 3,805／Tier2 1,135、EXEMPT・要検品なし、全モード用メタデータ完備）');
+    })()`), '内蔵プール4,912問（Tier1 3,783／Tier2 1,129、EXEMPT・要検品なし、全モード用メタデータ完備）');
   check(await evaluate(`window.__allInOne.getActivePool().sets.length === 24`),
     '赤ペン先生の短文セット24冊内蔵');
   check(await evaluate(`document.documentElement.scrollHeight <= 768 &&
@@ -298,11 +298,11 @@ try {
         }
         return window.__allInOne.importFiles(files);
       })()`);
-    check(fullResult.files === 6 && fullResult.added === 4940 && fullResult.review === 488 &&
+    check(fullResult.files === 6 && fullResult.added + fullResult.replaced === 4912 && fullResult.review === 493 &&
       fullResult.exempt === 0,
-      '学年別JSON全6ファイル（5,428件）インポート：品質ok4,940件採用・要検品488件除外',
+      '学年別JSON全6ファイル（5,405件）インポート：品質ok4,912件採用・要検品493件除外',
       JSON.stringify(fullResult));
-    check(await evaluate(`window.__allInOne.expandRecipes().length >= 4940 &&
+    check(await evaluate(`window.__allInOne.expandRecipes().length >= 4912 &&
         window.__allInOne.expandRecipes().every(r => r.tier !== 'EXEMPT' && r._qualityLevel !== 'review')`),
       'フルインポート後のプール（EXEMPT・要検品なし）');
     await evaluate(`document.querySelector('[data-close="teacherModal"]').click()`);
@@ -316,14 +316,14 @@ try {
       'フルプール書き出しHTML生成', Math.round(fullExport.length / 1024) + 'KB');
     const exportedFull = await openPage('file:///tmp/kanji_export_full_test.html');
     check(await exportedFull.evaluate(`!!window.__allInOne &&
-        window.__allInOne.expandRecipes().length >= 4940`),
+        window.__allInOne.expandRecipes().length >= 4912`),
       'フルプール書き出しHTML単体で起動・プール保持');
     await evaluate(`document.getElementById('teacherBtn').click();
       document.getElementById('clearImportBtn').click();`);
     await sleep(600);
-    check(await evaluate(`window.__allInOne.expandRecipes().length === 4940 &&
+    check(await evaluate(`window.__allInOne.expandRecipes().length === 4912 &&
         !window.__allInOne.getImportedPool()`),
-      'インポート消去で内蔵4,940問へ復帰');
+      'インポート消去で内蔵4,912問へ復帰');
     await evaluate(`document.querySelector('[data-close="teacherModal"]').click()`);
   } finally {
     server.close();

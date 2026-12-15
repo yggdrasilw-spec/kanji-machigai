@@ -41,10 +41,22 @@ function targetInfo(recipe) {
   const pos = base ? base.kvgPosition : null;
   const element = base ? base.kvgElement : null;
   let positionHint = pos && POSITION_LABEL[pos] ? POSITION_LABEL[pos] : null;
-  if (!positionHint && base) {
-    const pts = pathPoints(base.d);
-    const c = Core.centroid(pts);
-    positionHint = c[0] < 36 ? '左がわ' : c[0] > 73 ? '右がわ' : c[1] < 36 ? '上' : c[1] > 73 ? '下' : 'まん中';
+  if (recipe.engineId === 'E_RADICAL_ONE_STROKE_DIFF') {
+    const from = recipe.engineParams?.fromRadical;
+    positionHint = ['厂', '广'].includes(from) ? '左上（たれ）' : '左がわ（へん）';
+  }
+  if (!positionHint) {
+    // 追加画のみのレシピ（部首混同・余分な点等）は追加画の重心で位置を決める。
+    // 以前は一律「まん中」になり、左下のしんにょう等で助言が事実と食い違っていた。
+    const added = recipe.mistakeStrokes.find((m) => m.index >= recipe.strokeCount);
+    const src = base || added;
+    if (src) {
+      const c = Core.centroid(pathPoints(src.d));
+      const horiz = c[0] < 36 ? '左' : c[0] > 73 ? '右' : '';
+      const vert = c[1] < 36 ? '上' : c[1] > 73 ? '下' : '';
+      positionHint = horiz && vert ? `${horiz}${vert}` :
+        horiz ? `${horiz}がわ` : vert || 'まん中';
+    }
   }
   if (element && element !== recipe.char) positionHint += `・「${element}」の部分`;
   return {
@@ -145,10 +157,11 @@ function adviceSet(recipe, info) {
       `${s}と もう1本の よこ画、どちらが 長いか 教科書の字で たしかめよう。`,
       ['よこ画は 全部 同じ長さに しよう。', 'よこ画を ふやそう。', '短い方を もっと 短くしよう。'],
     ],
-    E_HANE_TOME: [
-      `${s}の はね・とめは、教科書の字のとおりに しよう。`,
-      ['はねは いつも つけよう。', 'はねは いつも なくそう。', `${s}を なくそう。`],
-    ],
+    E_HANE_TOME: p.direction === 'remove_hane'
+      ? [`${s}は、はねを つけて 書こう。`,
+         ['はねは いらないよ。', `${s}は 真横に 止めよう。`, `${s}を なくそう。`]]
+      : [`${s}は、はねないで 止めよう。`,
+         ['はねを つけよう。', `${s}を なくそう。`, 'はねは いつも つけよう。']],
     E_STROKE_DETACH: [
       `${s}は、となりの線に くっつけて 書こう。`,
       [`${s}は、はなして 書こう。`, '線を ふやそう。', `${s}を 短くしよう。`],
@@ -163,7 +176,7 @@ function adviceSet(recipe, info) {
     ],
     E_VERTICAL_BALANCE: [
       `${s}の たて画は、決まった位置に 下ろそう。`,
-      ['たて画は いつも まん中に 置こう。', 'たて画を なくそう。', 'たて画を はしに よせよう。'],
+      ['たて画は どこに 置いても よいよ。', 'たて画を なくそう。', 'たて画を はしに よせよう。'],
     ],
   };
   const [correct, pool] = sets[recipe.engineId] || [
@@ -280,6 +293,13 @@ export function enrichRecipe(recipe, ctx = {}) {
   };
   if (out.modeData?.strokeTap?.missingDotHitArea) {
     strokeTap.missingDotHitArea = out.modeData.strokeTap.missingDotHitArea;
+  } else {
+    // れっか3点化など、消えた画（opacity 0）の位置を点忘れヒットエリアにする
+    const faded = out.mistakeStrokes.find((m) => (m.opacity ?? 1) < 0.5 && m.index < out.strokeCount);
+    if (faded && (out.engineId === 'E_DOT_COUNT' || out.engineId === 'E_DOT_ADD_REMOVE')) {
+      const c = Core.centroid(pathPoints(faded.d));
+      strokeTap.missingDotHitArea = { cx: Core.r2(c[0]), cy: Core.r2(c[1]), r: 9 };
+    }
   }
   out.modeData = {
     strokeTap,
@@ -291,9 +311,18 @@ export function enrichRecipe(recipe, ctx = {}) {
     },
   };
   const meta = Core.ENGINE_META[out.engineId];
-  const explanation = ctx.label
-    ? `「${out.char}」の${ctx.label}：${meta ? meta.explanation : '字の形が ちがうよ。'}`
-    : `${info.positionHint}の${info.strokeLabel}で、${meta ? meta.explanation : '字の形が ちがうよ。'}`;
+  // 児童向け解説は、その問題の方向・有無を特定した一文にする。
+  // 以前は「つきぬけている／とじこもっている」の両論併記＋技術的ラベル前置きで、
+  // 半分が当てはまらない文を提示していた（敵対的レビュー指摘）。
+  const prm = out.engineParams || {};
+  let body = meta ? meta.explanation : '字の形が ちがうよ。';
+  if (out.engineId === 'E_VBAR_PIERCE_CLOSE')
+    body = prm.pierceAmount < 0 ? 'たて画が よこ画まで とどいていないよ。' : 'たて画が よこ画を つきぬけているよ。';
+  else if (out.engineId === 'E_HBAR_PIERCE_CLOSE')
+    body = prm.pierceAmount < 0 ? 'よこ画が わくの中に とじこもっているよ。' : 'よこ画が わくを つきぬけているよ。';
+  else if (out.engineId === 'E_DOT_ADD_REMOVE')
+    body = prm.addedDots > 0 ? 'よけいな点が あるよ。' : '点が たりないよ。';
+  const explanation = `「${out.char}」の字は、${body}`;
   out.shortExplanation = explanation.slice(0, 80);
   return out;
 }

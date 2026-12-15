@@ -429,8 +429,18 @@
     state.firstTryCount = 0;
     $('resultOverlay').className = '';
     if (!state.queue.length) {
+      // 前のノート・操作状態を残さない（空状態でも添削できてしまう欠陥の修正）
+      if (state.anim) state.anim.cancel();
+      if (state.autoTimer) clearTimeout(state.autoTimer);
+      state.set = null; state.targets = []; state.active = null;
+      state.pageDone = false; state.gaveUp = false;
+      innerEl.innerHTML = ''; bigBoxEl.innerHTML = '';
+      adviceEl.innerHTML = ''; foundEl.textContent = '';
+      stampEl.className = '';
+      nextBtn.disabled = true; giveupBtn.disabled = true; hintBtn.disabled = true;
+      setReaction('ノートが ないよ。');
       setHint('この学年・モードで 添削できるノートが ないよ。学年やモードを かえてみてね。');
-      renderHeader();
+      renderDots(); renderHeader();
       return;
     }
     startPage();

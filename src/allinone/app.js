@@ -52,7 +52,7 @@
       else recipes.push(r);
       byId[r.id] = r;
     });
-    var baseStrokes = Object.assign({}, base.baseStrokes, extra.baseStrokes || {});
+    var baseStrokes = Object.assign({}, extra.baseStrokes || {}, base.baseStrokes);
     var strokes = Object.assign({}, base.strokes);
     Object.keys(baseStrokes).forEach(function (c) {
       if (!strokes[c]) strokes[c] = baseStrokes[c];
@@ -75,7 +75,7 @@
   function expandRecipes() {
     if (expandedCache) return expandedCache;
     expandedCache = activePool.recipes.map(function (r) {
-      var base = (activePool.baseStrokes[r.char] || []).map(function (d) { return { d: d }; });
+      var base = (r.ownBase || activePool.baseStrokes[r.char] || []).map(function (d) { return { d: d }; });
       var mist = [];
       var len = r.mistakeLen || base.length;
       for (var i = 0; i < len; i++) {
@@ -94,16 +94,18 @@
       };
       if (r.virtualStrokes) out.virtualStrokes = r.virtualStrokes;
       return out;
-    }).filter(function (r) { return r.tier !== 'EXEMPT' && r._qualityLevel !== 'review'; });
+    }).filter(function (r) { return (r.tier === 'TIER_1_TYPO' || r.tier === 'TIER_2_CALLIGRAPHY') && r._qualityLevel !== 'review' && r.baseStrokes.length && r.mistakeStrokes.length; });
     return expandedCache;
   }
 
   /* 通常レシピ → 圧縮形式（インポート時） */
+  var importSeq = 0;
   function compactRecipe(r, baseStrokes) {
-    if (!baseStrokes[r.char]) {
-      baseStrokes[r.char] = (r.baseStrokes || []).map(function (s) { return s.d; });
-    }
+    var own = (r.baseStrokes || []).map(function (s) { return s.d; });
+    if (!baseStrokes[r.char]) baseStrokes[r.char] = own;
     var base = baseStrokes[r.char];
+    var ownBase = JSON.stringify(base) !== JSON.stringify(own) ? own : null;
+    if (ownBase) base = own;
     var diff = {};
     var mist = r.mistakeStrokes || [];
     for (var i = 0; i < mist.length; i++) {
@@ -115,8 +117,10 @@
       engineId: r.engineId, targetStrokeIndices: r.targetStrokeIndices,
       mistakeDiff: diff, mistakeLen: mist.length,
       modeData: r.modeData || {}, shortExplanation: r.shortExplanation || '',
-      _qualityLevel: 'ok'
+      _qualityLevel: r._qualityLevel || 'ok'
     };
+    if (ownBase) out.ownBase = ownBase;
+    if (!out.id) out.id = 'IMPORTED_' + (++importSeq) + '_' + r.char.codePointAt(0).toString(16);
     if (r.virtualStrokes) out.virtualStrokes = r.virtualStrokes;
     return out;
   }
@@ -154,6 +158,11 @@
     });
   }
   function persistImported() {
+    // localStorage側の古いコピーが残ると、消したはずのインポートが復活する
+    try {
+      if (importedPool) localStorage.setItem('kanji_machigai_imported_pool_v1', JSON.stringify(importedPool));
+      else localStorage.removeItem('kanji_machigai_imported_pool_v1');
+    } catch (e) {}
     return idbSet(importedPool).catch(function () {
       try {
         if (importedPool) localStorage.setItem('kanji_machigai_imported_pool_v1', JSON.stringify(importedPool));
@@ -165,11 +174,22 @@
   function loadImported() {
     /* 書き出し配布版は埋め込みプールが正（端末の保持分で上書きしない） */
     if (embeddedPool.meta && embeddedPool.meta.exported) return Promise.resolve(null);
+    var validPool = function (v) {
+      if (!v || !Array.isArray(v.recipes)) return null;
+      v.recipes = v.recipes.filter(function (r) {
+        return r && r.id && r.char &&
+          (r.tier === 'TIER_1_TYPO' || r.tier === 'TIER_2_CALLIGRAPHY') &&
+          r._qualityLevel !== 'review' && Array.isArray(r.targetStrokeIndices) &&
+          r.targetStrokeIndices.length;
+      });
+      return v.recipes.length ? v : null;
+    };
     return idbGet().catch(function () { return null; }).then(function (v) {
+      v = validPool(v);
       if (v) return v;
       try {
         var raw = localStorage.getItem('kanji_machigai_imported_pool_v1');
-        return raw ? JSON.parse(raw) : null;
+        return raw ? validPool(JSON.parse(raw)) : null;
       } catch (e) { return null; }
     });
   }
@@ -187,6 +207,7 @@
   }
 
   var gradeRow = $('gradeRow');
+  gradeRow.innerHTML = '';
   [0, 1, 2, 3, 4, 5, 6].forEach(function (g) {
     var b = document.createElement('button');
     b.textContent = g === 0 ? '全学年' : g + '年';
@@ -285,7 +306,7 @@
   function buildModeHTML(modeKey) {
     var src = modeSources[modeKey];
     if (!src) return '';
-    /* プールは親画面の展開済みキャッシュを参照渡しする（4,940件を
+    /* プールは親画面の展開済みキャッシュを参照渡しする（4,912件を
      * srcdocへ直列化して再解析させると起動が約0.7秒かかるため）。
      * モード側はレシピオブジェクトを書き換えない（RecipeStoreは自前の
      * 配列に参照を入れるだけ）ので共有して安全。 */
@@ -437,7 +458,7 @@
     list.forEach(function (r) { if (r && r.tier === 'EXEMPT') counts.exempt++; });
   }
   function importFiles(files) {
-    var counts = { files: 0, added: 0, review: 0, exempt: 0, failed: 0 };
+    var counts = { files: 0, added: 0, replaced: 0, review: 0, exempt: 0, failed: 0 };
     var baseStrokes = Object.assign({}, importedPool ? importedPool.baseStrokes : {});
     var byId = {};
     var recipes = importedPool ? importedPool.recipes.slice() : [];
@@ -452,10 +473,11 @@
           Core.extractRecipes(json).forEach(function (r) {
             if (r._qualityLevel === 'review') { counts.review++; return; }
             var compact = compactRecipe(r, baseStrokes);
-            if (byId[compact.id]) recipes[recipes.indexOf(byId[compact.id])] = compact;
-            else recipes.push(compact);
+            if (byId[compact.id]) {
+              recipes[recipes.indexOf(byId[compact.id])] = compact;
+              counts.replaced++;
+            } else { recipes.push(compact); counts.added++; }
             byId[compact.id] = compact;
-            counts.added++;
           });
         }).catch(function () { counts.failed++; });
       });
@@ -466,10 +488,13 @@
       return persistImported().then(function (persisted) {
         $('teacherStatus').textContent =
           counts.files + 'ファイルから ' + counts.added + '問をインポートしました' +
+          (counts.replaced ? '（同じIDの' + counts.replaced + '問は置き換え）' : '') +
           '（要検品' + counts.review + '問・EXEMPT' + counts.exempt + '問は安全ガードで除外' +
           (counts.failed ? '／読めなかったファイル' + counts.failed + '件' : '') + '）。' +
           '現在のプールは' + expandRecipes().length + '問です。' +
-          (persisted ? 'この端末に保持しました。' : '端末への保持に失敗したため、今回の起動中のみ有効です。');
+          ((embeddedPool.meta && embeddedPool.meta.exported)
+            ? '書き出し配布版では保持されないため、今回の起動中のみ有効です。'
+            : persisted ? 'この端末に保持しました。' : '端末への保持に失敗したため、今回の起動中のみ有効です。');
         return counts;
       });
     });
@@ -514,6 +539,10 @@
     doc.getElementById('teacherModal').classList.add('hidden');
     var stageEl = doc.getElementById('stage');
     stageEl.removeAttribute('style');
+    ['gradeRow', 'zukanBody', 'cardArea'].forEach(function (id) {
+      var elx = doc.getElementById(id);
+      if (elx) elx.innerHTML = '';
+    });
     var statusEl = doc.getElementById('teacherStatus');
     if (statusEl) statusEl.textContent = '';
     var exportEl = doc.getElementById('exportStatus');

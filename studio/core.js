@@ -423,17 +423,26 @@ const ENGINE_META = {
     explanation: '線と線の 交わる場所が ずれているよ。',
     advice: '線が 交わる場所を 教科書の字で たしかめよう。', distractors: ['交わる場所は どこでも よいよ。', '線を 短くしよう。'] },
   E_VERTICAL_SPLIT: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_slide', category: '線のつながり',
-    explanation: 'まん中の たて画が とちゅうで ずれているよ。',
+    explanation: 'たて画が とちゅうで ずれているよ。',
     advice: 'まん中の たて画は まっすぐ 一本で 下ろそう。', distractors: ['たて画は とちゅうで ずらそう。', 'たて画を 2本に しよう。'] },
   E_VERTICAL_BALANCE: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_slide', category: '線の位置・バランス',
     explanation: 'たて画の 位置の バランスが くずれているよ。',
-    advice: 'たて画は 決まった位置に 下ろそう。', distractors: ['たて画は まん中に 置こう。', 'たて画を なくそう。'] },
+    advice: 'たて画は 決まった位置に 下ろそう。', distractors: ['たて画は どこに 置いても よいよ。', 'たて画を なくそう。'] },
 };
 const ENGINE_IDS = Object.keys(ENGINE_META);
 
 /* 候補オブジェクト生成。apply(scale) は誤字側の画を返す:
  * { strokes: {index:{pts,opacity}}, extra:[{pts,opacity,role}], virtual:[{index,pts,role}] }
  * strokesに無い画は正字のまま。extraは正字に無い追加画（index=画数以降）。 */
+function directionExplanation(engineId, params, meta) {
+  if (engineId === 'E_VBAR_PIERCE_CLOSE')
+    return params.pierceAmount < 0 ? 'たて画が よこ画まで とどいていないよ。' : 'たて画が よこ画を つきぬけているよ。';
+  if (engineId === 'E_HBAR_PIERCE_CLOSE')
+    return params.pierceAmount < 0 ? 'よこ画が わくの中に とじこもっているよ。' : 'よこ画が わくを つきぬけているよ。';
+  if (engineId === 'E_DOT_ADD_REMOVE')
+    return params.addedDots > 0 ? 'よけいな点が あるよ。' : '点が たりないよ。';
+  return meta.explanation;
+}
 function makeCandidate(K, guard, spec) {
   const meta = ENGINE_META[spec.engineId];
   const elements = spec.guardElements || [...new Set(spec.targetIndices.flatMap((i) => K.elementsOfStroke(i)))];
@@ -450,7 +459,7 @@ function makeCandidate(K, guard, spec) {
     defaultTier: spec.defaultTier || meta.defaultTier,
     guardElements: elements,
     guardPosition: position,
-    explanation: spec.explanation || meta.explanation,
+    explanation: spec.explanation || directionExplanation(spec.engineId, spec.params || {}, meta),
     missingDot: spec.missingDot || null,
     scaleKeys: spec.scaleKeys || [],
     _apply: spec.apply,
@@ -871,7 +880,7 @@ function detectLongHaraiCrossShift(K, guard) {
 function detectKihenLongHarai(K, guard) {
   const out = [];
   for (const g of K.groups) {
-    if (g.element !== '木' || g.position !== 'left' || g.indices.length < 4) continue;
+    if (g.element !== '木' || g.position !== 'left' || g.depth !== 1 || g.indices.length < 4) continue;
     const s = K.strokes[g.indices[3]];
     const haraiLength = 24;
     const from = s.start;
@@ -1073,22 +1082,24 @@ function detectRadicalOneStrokeDiff(K, guard) {
       }),
     });
   };
+  const nestedIn = (g, el) => K.groups.some((o) => o !== g && o.element === el &&
+    g.indices.every((i) => o.indices.includes(i)) && o.indices.length > g.indices.length);
   for (const g of K.groups) {
     const bb = g.bbox;
-    if (g.element === '礻' && g.position === 'left') {
+    if (g.element === '礻' && g.position === 'left' && !nestedIn(g, '衤')) {
       out.push(addStrokeCand(g, [bb.x1 - 2, bb.y0 + bb.h * 0.3], [bb.x1 - 10, bb.y0 + bb.h * 0.42],
         '礻', '衤', 90, 'しめすへん（ネ）をころもへん（衤）にする'));
     } else if (g.element === '衤' && g.position === 'left' && g.indices.length >= 5) {
       out.push(removeStrokeCand(g, g.indices[3], '衤', '礻', 90, 'ころもへん（衤）をしめすへん（ネ）にする'));
     } else if (g.element === '禾' && g.position === 'left') {
       out.push(removeStrokeCand(g, g.indices[0], '禾', '木', 88, 'のぎへん（禾）をきへん（木）にする'));
-    } else if (g.element === '木' && g.position === 'left') {
+    } else if (g.element === '木' && g.position === 'left' && g.depth === 1 && !nestedIn(g, '禾')) {
       const from = [bb.cx + bb.w * 0.28, Math.max(4, bb.y0 - 6)];
       const to = [bb.x0 + 3, bb.y0 + bb.h * 0.22];
       out.push(addStrokeCand(g, from, to, '木', '禾', 80, 'きへん（木）をのぎへん（禾）にする'));
     } else if (g.element === '广' && (g.position === 'tare' || !g.position)) {
       out.push(removeStrokeCand(g, g.indices[0], '广', '厂', 88, 'まだれ（广）をがんだれ（厂）にする'));
-    } else if (g.element === '厂' && (g.position === 'tare' || !g.position)) {
+    } else if (g.element === '厂' && (g.position === 'tare' || !g.position) && !nestedIn(g, '广')) {
       const from = [bb.x0 + bb.w * 0.42, Math.max(4, bb.y0 - 11)];
       const to = [from[0] + 5, from[1] + 8];
       out.push(addStrokeCand(g, from, to, '厂', '广', 86, 'がんだれ（厂）をまだれ（广）にする'));
@@ -1594,8 +1605,12 @@ function buildRecipe(K, cand, opts) {
   const grade = opts.grade || K.grade;
   if (!grade || grade < 1 || grade > 6) return { error: '学年が未設定です（1〜6を指定してください）' };
   const guardRes = cand.guardAt(scale);
-  const tier = opts.tierOverride ||
-    (TIER_RANK[guardRes.tier] >= TIER_RANK[cand.defaultTier] ? guardRes.tier : cand.defaultTier);
+  const guardTier = TIER_RANK[guardRes.tier] >= TIER_RANK[cand.defaultTier] ? guardRes.tier : cand.defaultTier;
+  // EXEMPT（許容字形）は手動上書きでも越えられない。tierOverrideは
+  // TIER_1/TIER_2間の検品判断のみ許可する。
+  const override = ['TIER_1_TYPO', 'TIER_2_CALLIGRAPHY'].includes(opts.tierOverride)
+    ? opts.tierOverride : null;
+  const tier = guardTier === 'EXEMPT' ? 'EXEMPT' : (override || guardTier);
   if (tier === 'EXEMPT') {
     return { error: 'EXEMPT（許容字形）のため出題レシピには書き出せません', guard: guardRes, tier };
   }
@@ -1633,8 +1648,8 @@ function buildRecipe(K, cand, opts) {
     virtualStrokes.some((v) => v.role === 'removed_stroke_marker');
   const isAddition = params.addedDots > 0 || (params.dotCount !== undefined && params.baseDotCount !== undefined && params.dotCount > params.baseDotCount) ||
     virtualStrokes.some((v) => v.role === 'added_stroke');
-  if (isRemoval) doctorType = 'tap_remove_dot';
-  else if (isAddition) doctorType = 'tap_add_dot';
+  if (isRemoval) doctorType = 'tap_add_dot';
+  else if (isAddition) doctorType = 'tap_remove_dot';
   const ti = cand.targetIndices.find((i) => i < K.strokes.length);
   let handleStart, handleEnd;
   if (cand.missingDot) {
