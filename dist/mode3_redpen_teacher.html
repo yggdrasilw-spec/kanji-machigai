@@ -231,7 +231,7 @@
     </section>
   </main>
   <footer>
-    <span>筆画データ：KanjiVG（CC BY-SA 3.0）を改変して誤字を生成しています。</span>
+    <span>筆画データ：KanjiVG（CC BY-SA 3.0）を改変して誤字を生成しています。コード：MIT License。</span>
     <span id="poolInfo"></span><span id="progressInfo"></span>
   </footer>
   <div id="resultOverlay">
@@ -376,22 +376,45 @@ window.__KANJI_STROKES__ = {"雨":["M25.75,22.37c1.87,0.4,4.47,0.62,6.32,0.4c11.
   }
 
   /* レシピの画対応を正規化する。
-   * 返り値: [{index, baseD, mistakeD, changed}]（index は mistake 側の画番号）
-   *  - 追加画（extra_dot / added_stroke）: base 側は重心の点に縮退させる
-   *  - 点忘れ等: mistake 側が縮退パス、base 側が本来の画（virtualStrokes と同形） */
+   * 返り値: [{index, baseD, mistakeD, changed, kind}]（index は mistake 側の画番号）
+   *  - kind='added'（余分な点・部首1画違いの追加画等）: base 側は重心の点に縮退。
+   *    正字（ratio=0）では存在しない画なので、描画側で不透明度を ratio に比例させる。
+   *    これをしないと縮退点が丸い線端で小さなドットとして正字に残る（社の衤化等）。
+   *  - kind='removed'（点忘れ・画の除去）: mistake 側が縮退パス（本来の画の約3割）。
+   *    誤字（ratio=1）では存在しない画なので、不透明度を 1-ratio に比例させる。
+   *    これをしないと点忘れのはずの誤字に小さなドットが残る。 */
   function normalizedStrokes(recipe) {
     var base = recipe.baseStrokes || [], mist = recipe.mistakeStrokes || [];
     var targets = {};
     (recipe.targetStrokeIndices || []).forEach(function (i) { targets[i] = true; });
+    var virtualRole = {};
+    (recipe.virtualStrokes || []).forEach(function (v) { virtualRole[v.index] = v.role; });
     var out = [], n = Math.max(base.length, mist.length);
     for (var i = 0; i < n; i++) {
       var b = base[i] ? base[i].d : null;
       var m = mist[i] ? mist[i].d : null;
+      var kind = null;
       if (b && !m) m = b;
-      if (m && !b) { var c = centroidOf(m); b = 'M' + r2(c[0]) + ',' + r2(c[1]) + 'L' + r2(c[0] + 0.01) + ',' + r2(c[1]); }
-      out.push({ index: i, baseD: b, mistakeD: m, changed: b !== m, target: !!targets[i] });
+      if (m && !b) {
+        var c = centroidOf(m);
+        b = 'M' + r2(c[0]) + ',' + r2(c[1]) + 'L' + r2(c[0] + 0.01) + ',' + r2(c[1]);
+        kind = 'added';
+      } else if (virtualRole[i] === 'missing_dot' || virtualRole[i] === 'removed_stroke_marker') {
+        kind = 'removed';
+      }
+      /* 幾何的な縮退判定はしない: 突き抜けを閉じる・左右入替などで
+       * 正当に短くなる画まで「除去」と誤判定して消してしまうため。
+       * 追加／除去は画数差と virtualStrokes の role だけで決める。 */
+      out.push({ index: i, baseD: b, mistakeD: m, changed: b !== m, target: !!targets[i], kind: kind });
     }
     return out;
+  }
+
+  /* 追加画・除去画の不透明度。存在しない側の端点では0（完全に見えない） */
+  function strokeOpacity(stroke, ratio) {
+    if (stroke.kind === 'added') return clamp(ratio, 0, 1);
+    if (stroke.kind === 'removed') return clamp(1 - ratio, 0, 1);
+    return 1;
   }
 
   var morphCache = new WeakMap();
@@ -487,7 +510,8 @@ window.__KANJI_STROKES__ = {"雨":["M25.75,22.37c1.87,0.4,4.47,0.62,6.32,0.4c11.
         visible[i].setAttribute('stroke', hl[s.index] ? (opts.highlightColor || '#e53935')
           : dim[s.index] ? '#bdbdbd' : (opts.strokeColor || '#263238'));
         visible[i].setAttribute('stroke-width', hl[s.index] ? 5.2 : (opts.strokeWidth || 4.4));
-        visible[i].setAttribute('opacity', dim[s.index] ? 0.55 : 1);
+        visible[i].setAttribute('opacity',
+          (dim[s.index] ? 0.55 : 1) * strokeOpacity(s, ratio));
         if (hits[i]) hits[i].setAttribute('d', d);
       });
     }
@@ -640,6 +664,7 @@ window.__KANJI_STROKES__ = {"雨":["M25.75,22.37c1.87,0.4,4.47,0.62,6.32,0.4c11.
     saveModeRecord: saveModeRecord,
     resetModeRecords: resetModeRecords,
     normalizedStrokes: normalizedStrokes,
+    strokeOpacity: strokeOpacity,
     morphD: morphD,
     parsePath: parsePath,
     VERSION: '1.1.0'

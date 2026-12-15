@@ -148,7 +148,8 @@
         ov.appendChild(svgEl('path', {
           d: Core.morphD(state.recipe, st, state.morph), fill: 'none',
           stroke: '#43a047', 'stroke-width': 7.5, 'stroke-linecap': 'round',
-          'stroke-linejoin': 'round', opacity: 0.85, 'pointer-events': 'none',
+          'stroke-linejoin': 'round',
+          opacity: 0.85 * Core.strokeOpacity(st, state.morph), 'pointer-events': 'none',
           style: 'filter: drop-shadow(0 0 4px #66bb6a)'
         }));
       }
