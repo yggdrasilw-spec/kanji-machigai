@@ -37,13 +37,13 @@
 - `verify/` 検証スクリプト（Node数値検証・headless Chromium操作検証）とスクリーンショット・書き出しサンプル
 - `src/core/kanji_mistake_core.js` 児童向け5モード共通コア（SVG描画・morph・ヒットエリア・RecipeStore）
 - `src/mode1/` 工程1「どこが変？ピンポイント画タップ」ソース（template.html＋app.js）
-- `scripts/build_mode1.py` 品質okレシピ全4,912問を圧縮形式（`scripts/pool_compact.py`）で内蔵し単一HTMLを生成
+- `scripts/build_mode1.py` 品質okレシピ全4,797問を圧縮形式（`scripts/pool_compact.py`）で内蔵し単一HTMLを生成
 - `dist/mode1_stroke_tap.html`／`mode1/index.html` 工程1生成物（同一内容、Pages公開は `/mode1/`）
 - `src/mode2/` 工程2「かんじお医者さん」ソース、`scripts/build_mode2.py` ビルド、生成物は `dist/mode2_kanji_doctor.html`／`mode2/index.html`（Pages公開は `/mode2/`）
 - `src/mode3/` 工程3「赤ペン先生になりきり添削」ソース、`scripts/build_mode3.py` ビルド、生成物は `dist/mode3_redpen_teacher.html`／`mode3/index.html`（Pages公開は `/mode3/`）
-- `src/mode4/` 工程4「16マス・ニセモノ探し」ソース、`scripts/build_mode4.py` ビルド、生成物は `dist/mode4_16grid_spot_diff.html`／`mode4/index.html`（Pages公開は `/mode4/`）。3×3/4×4/5×5/スペシャル4×4（ニセモノ3つ）、60秒タイムアタック（お手つき-2秒・コンボ）/10問クリアRTA、正解時の左右比較＋解説（すぐ次へ1.2秒自動／じっくり手動）、10秒で解放されるエリアヒント→部分ヒント、リザルト「今回のニセモノ図鑑」。タイマーは探している間だけ進み、解説表示中は止まる（発見時間を公平に測るため）。内蔵は品質ok全4,912件（Tier1 3,783／Tier2 1,129、要検品は内蔵・出題とも除外）
+- `src/mode4/` 工程4「16マス・ニセモノ探し」ソース、`scripts/build_mode4.py` ビルド、生成物は `dist/mode4_16grid_spot_diff.html`／`mode4/index.html`（Pages公開は `/mode4/`）。3×3/4×4/5×5/スペシャル4×4（ニセモノ3つ）、60秒タイムアタック（お手つき-2秒・コンボ）/10問クリアRTA、正解時の左右比較＋解説（すぐ次へ1.2秒自動／じっくり手動）、10秒で解放されるエリアヒント→部分ヒント、リザルト「今回のニセモノ図鑑」。タイマーは探している間だけ進み、解説表示中は止まる（発見時間を公平に測るため）。内蔵は品質ok全4,797件（Tier1 3,668／Tier2 1,129、要検品は内蔵・出題とも除外）
 - `src/mode5/` 工程5「じわじわアハ体験」ソース、`scripts/build_mode5.py` ビルド、生成物は `dist/mode5_aha_morphing.html`／`mode5/index.html`（Pages公開は `/mode5/`）
-- `src/allinone/` Phase 4統合ランチャー（ホーム・図鑑・先生用設定）ソース、`scripts/build_all_in_one.py` ビルド。品質ok全4,912問（Tier1 3,783／Tier2 1,129、1,008字、圧縮形式で約6.1MB／gzip約1.2MB）＋短文セット24冊＋5モード本体を埋め込み、`dist/kanji_master_all_in_one.html`／ルート`index.html`（Pages公開はルート）を生成。学年別JSONインポート（IndexedDB保持、EXEMPT・要検品は安全ガードで除外）と配布用単一HTMLセルフビルド書き出し付き
+- `src/allinone/` Phase 4統合ランチャー（ホーム・図鑑・先生用設定）ソース、`scripts/build_all_in_one.py` ビルド。品質ok全4,797問（Tier1 3,668／Tier2 1,129、1,007字、圧縮形式で約6.1MB／gzip約1.2MB）＋短文セット24冊＋5モード本体を埋め込み、`dist/kanji_master_all_in_one.html`／ルート`index.html`（Pages公開はルート）を生成。学年別JSONインポート（IndexedDB保持、EXEMPT・要検品は安全ガードで除外）と配布用単一HTMLセルフビルド書き出し付き
 - `REVIEW.md` Phase 4最終品質・教材レビュー（実動作確認／コードレビュー確認を明記）
 
 ビルド：`python3 scripts/build_all.py`（studio→mode1〜5→統合版の依存順に全配布物を生成。統合版は既存スタジオHTMLをコピーするため、単体ビルド後の統合版単独ビルドは古い内容を公開しうる）。個別ビルドは `build_studio.py`／`build_mode1.py`〜`build_mode5.py`／`build_all_in_one.py`

@@ -264,6 +264,7 @@ try {
 
   /* --- リセット --- */
   await evaluate(`document.getElementById('resetBtn').click()`);
+  await evaluate(`document.getElementById('resetBtn').click()`); /* 2段階確認 */
   await sleep(200);
   check(await evaluate(`!localStorage.getItem('kanji_machigai_progress_v1')`), '進捗リセット');
 

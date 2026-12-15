@@ -38,20 +38,22 @@
     "E_CROSS_SHIFT": 5
   },
   "qualityCount": {
-    "ok": 4912,
-    "review": 493
+    "ok": 4797,
+    "review": 608
   },
   "qualityReasonCount": {
     "真横化の角度変化が小さい": 95,
     "変形量が小さい": 86,
+    "縦画バランスはTier2候補として要検品": 243,
+    "検出スコアが低い": 277,
     "お医者さん操作のドラッグ距離が短い": 96,
-    "縦画のずれが中心寄り／小さい": 162,
-    "検出スコアが低い": 196,
     "入替後の部品の重なりが大きい": 180,
-    "変形量が大きい": 183,
+    "変形量が大きい": 191,
     "接筆の間隔が小さい／別画に近い": 27,
+    "追加・伸長部分が他の画に重なってほぼ見えない": 26,
     "突き抜け先が幾何で確認できない": 8,
     "入替前の部品の重なりが大きい（slotGap）": 2,
+    "左右入替の部品幅比が3倍を超える極端な変形": 8,
     "長左払いの変形量が小さい": 11,
     "向きの変化が小さい": 6,
     "閉じ込みが幾何で確認できない": 1,
@@ -128,8 +130,8 @@
   "grades": {
     "1": {
       "file": "grade1.json",
-      "bytes": 1107783,
-      "sha256": "495aba72be7a9ec01cb9945a1ab286ce24a102d4619ee92b1acf6a78ff87380a",
+      "bytes": 1104140,
+      "sha256": "9c659391bc541a7457b52222bf6b90af2b489a321c39876ce8c69c055a0276fc",
       "recipeCount": 250,
       "charCount": 73,
       "tierCount": {
@@ -154,14 +156,14 @@
         "E_TSUKURI_ONE_POINT": 1
       },
       "qualityCount": {
-        "ok": 217,
-        "review": 33
+        "ok": 207,
+        "review": 43
       }
     },
     "2": {
       "file": "grade2.json",
-      "bytes": 4254763,
-      "sha256": "91b9585e77a95275d4a054786406ad968f362168aa1624805068af821bc3f193",
+      "bytes": 4250242,
+      "sha256": "1fa4df11629de27ca7592ea29cc334b9a1678b1564ae7296126c5f98ff03b3ec",
       "recipeCount": 739,
       "charCount": 159,
       "tierCount": {
@@ -188,14 +190,14 @@
         "E_CROSS_SHIFT": 2
       },
       "qualityCount": {
-        "ok": 678,
-        "review": 61
+        "ok": 657,
+        "review": 82
       }
     },
     "3": {
       "file": "grade3.json",
-      "bytes": 6394826,
-      "sha256": "98bad29feb3889535978fbe833ae796394e86dd45fe185f63717cebca90d882f",
+      "bytes": 6388933,
+      "sha256": "0f8ff86bbc739d5970e82ac4d6d6c358755ff9af50f104a97d1463a6adb4ebc4",
       "recipeCount": 1066,
       "charCount": 199,
       "tierCount": {
@@ -222,14 +224,14 @@
         "E_VERTICAL_SPLIT": 17
       },
       "qualityCount": {
-        "ok": 980,
-        "review": 86
+        "ok": 948,
+        "review": 118
       }
     },
     "4": {
       "file": "grade4.json",
-      "bytes": 7062220,
-      "sha256": "1462416bce6bab28d845cccb2d98fecbec07c154a9956ed6e5272dc286cd307b",
+      "bytes": 7052694,
+      "sha256": "a23caa94d8d0b8edbdf038c98dbcd38543796296d3bc6b030977cb9143b492ec",
       "recipeCount": 1113,
       "charCount": 201,
       "tierCount": {
@@ -257,14 +259,14 @@
         "E_CROSS_SHIFT": 2
       },
       "qualityCount": {
-        "ok": 1010,
-        "review": 103
+        "ok": 989,
+        "review": 124
       }
     },
     "5": {
       "file": "grade5.json",
-      "bytes": 7564378,
-      "sha256": "94d79fc1f2e47b9c9ce46137c64ee329f0a769faca774407927ef5a0d70a5653",
+      "bytes": 7558257,
+      "sha256": "6d1d81d6227aedc532d6425ea6ee391036b2156806ea52f127cbdeb7d7684e33",
       "recipeCount": 1149,
       "charCount": 192,
       "tierCount": {
@@ -291,14 +293,14 @@
         "E_LONG_HARAI_CROSS_SHIFT": 3
       },
       "qualityCount": {
-        "ok": 1031,
-        "review": 118
+        "ok": 1019,
+        "review": 130
       }
     },
     "6": {
       "file": "grade6.json",
-      "bytes": 7062007,
-      "sha256": "a8266e9beeff7b306eb45568c319a504a75569d4883286a6ff3b90cf255da11f",
+      "bytes": 7057999,
+      "sha256": "74dcd19f65f06a0e47380f80b3f7daf1271799e033e62bae3d2059ce0182f5c1",
       "recipeCount": 1088,
       "charCount": 190,
       "tierCount": {
@@ -326,8 +328,8 @@
         "E_CROSS_SHIFT": 1
       },
       "qualityCount": {
-        "ok": 996,
-        "review": 92
+        "ok": 977,
+        "review": 111
       }
     }
   }

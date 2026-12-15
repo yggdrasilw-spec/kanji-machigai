@@ -16,7 +16,8 @@
   var Core = window.KanjiMistakeCore;
   var store = new Core.RecipeStore(window.__EMBEDDED_RECIPES__ || []);
   var BEST_KEY = 'kanji_machigai_mode5_best_v1';
-  var SESSION_QUESTIONS = 10;
+  var SESSION_QUESTIONS = 10; /* 最大問数。プールが少ないときは重複出題せず短くする */
+  var sessionLen = SESSION_QUESTIONS;
   var PINGPONG_MS = 2600; /* 片道 */
 
   var state = {
@@ -198,11 +199,8 @@
     $('resultOverlay').className = '';
     var p = shuffle(pool());
     if (!p.length) { showEmpty(); return; }
-    state.queue = [];
-    while (state.queue.length < SESSION_QUESTIONS) {
-      state.queue = state.queue.concat(shuffle(p));
-    }
-    state.queue = state.queue.slice(0, SESSION_QUESTIONS);
+    sessionLen = Math.min(SESSION_QUESTIONS, p.length);
+    state.queue = shuffle(p).slice(0, sessionLen);
     if (state.queue.length > 1 && state.queue[0].id === state.lastRecipeId) {
       var t = state.queue[0]; state.queue[0] = state.queue[1]; state.queue[1] = t;
     }
@@ -230,7 +228,7 @@
     state.qMisses = 0; state.qHintStage = 0; state.revealed = false;
     titleEl.textContent = '';
     qTextEl.textContent = 'どこが かわるか よく見てね！';
-    qProgressEl.textContent = (state.qIndex + 1) + ' / ' + SESSION_QUESTIONS + '問';
+    qProgressEl.textContent = (state.qIndex + 1) + ' / ' + sessionLen + '問';
     setMessage('漢字が じわじわ 変わっていくよ。気づいたら STOP！');
     setHint('変わったと 思ったら STOP！ そのあと 変わった画を タップしてね。');
     hintBtn.disabled = false;
@@ -513,7 +511,7 @@
   });
   $('nextBtn').addEventListener('click', function () {
     stopPingpong();
-    if (state.qIndex + 1 >= SESSION_QUESTIONS) finishSession();
+    if (state.qIndex + 1 >= sessionLen) finishSession();
     else { state.qIndex++; nextQuestion(); }
   });
   $('againBtn').addEventListener('click', startSession);
@@ -521,7 +519,22 @@
     if (state.play === 'solo' && state.history.length) finishSession();
     else restart();
   });
+  var resetArmed = false, resetArmTimer = null;
   $('resetBtn').addEventListener('click', function () {
+    /* 誤タップ対策: 1回目は確認表示、もう一度押して初めて消去する */
+    if (!resetArmed) {
+      resetArmed = true;
+      $('resetBtn').textContent = 'ほんとうに消す？もう一度押してね';
+      clearTimeout(resetArmTimer);
+      resetArmTimer = setTimeout(function () {
+        resetArmed = false;
+        $('resetBtn').textContent = 'きろくリセット';
+      }, 4000);
+      return;
+    }
+    resetArmed = false;
+    clearTimeout(resetArmTimer);
+    $('resetBtn').textContent = 'きろくリセット';
     store.resetProgress();
     try { localStorage.removeItem(BEST_KEY); } catch (e) {}
     renderHeader();

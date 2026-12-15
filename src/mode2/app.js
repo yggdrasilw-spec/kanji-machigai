@@ -14,7 +14,8 @@
   var store = new Core.RecipeStore(window.__EMBEDDED_RECIPES__ || []);
   var SVG_NS = 'http://www.w3.org/2000/svg';
 
-  var SESSION_LEN = 10;
+  var SESSION_LEN = 10; /* 最大問数。プールが少ないときは重複出題せず短くする */
+  var sessionLen = sessionLen;
   var state = {
     grade: 0, mode: 'tier1', queue: [], qIndex: 0, recipe: null,
     morph: 1, solved: false, revealed: false, hintLevel: 0,
@@ -69,15 +70,15 @@
     return a;
   }
   function buildQueue() {
-    var p = pool(), q = [];
-    while (p.length && q.length < SESSION_LEN) q = q.concat(shuffle(p));
-    return q.slice(0, SESSION_LEN);
+    var p = pool();
+    sessionLen = Math.min(SESSION_LEN, p.length);
+    return shuffle(p).slice(0, sessionLen);
   }
 
   /* ---------- 表示 ---------- */
   function renderDots() {
     dotsEl.innerHTML = '';
-    for (var i = 0; i < SESSION_LEN; i++) {
+    for (var i = 0; i < sessionLen; i++) {
       var d = document.createElement('div');
       d.className = 'dot' + (i < state.results.length
         ? (state.results[i] ? ' done' : ' missed')
@@ -445,21 +446,36 @@
   }
   function showResult() {
     Core.saveModeRecord('mode2', {
-      rate: SESSION_LEN ? state.firstTryCount / SESSION_LEN : 0,
-      label: '一発かんち ' + state.firstTryCount + '/' + SESSION_LEN + '人',
+      rate: sessionLen ? state.firstTryCount / sessionLen : 0,
+      label: '一発かんち ' + state.firstTryCount + '/' + sessionLen + '人',
       combo: state.bestCombo
     });
     renderDots(); renderHeader();
     $('resultText').innerHTML =
-      SESSION_LEN + '人中 <b>' + state.firstTryCount + '人</b> 一発で かんち！<br>' +
+      sessionLen + '人中 <b>' + state.firstTryCount + '人</b> 一発で かんち！<br>' +
       (state.bestCombo >= 2 ? '最高 ' + state.bestCombo + 'コンボ！<br>' : '') +
-      (state.firstTryCount === SESSION_LEN ? 'パーフェクト！名医だね！'
+      (state.firstTryCount === sessionLen ? 'パーフェクト！名医だね！'
         : state.mode === 'weak' ? 'リベンジ できたね！'
         : 'にがてな漢字は「にがてリベンジ」で 復習できるよ。');
     $('resultOverlay').className = 'show';
   }
   $('againBtn').addEventListener('click', startSession);
+  var resetArmed = false, resetArmTimer = null;
   $('resetBtn').addEventListener('click', function () {
+    /* 誤タップ対策: 1回目は確認表示、もう一度押して初めて消去する */
+    if (!resetArmed) {
+      resetArmed = true;
+      $('resetBtn').textContent = 'ほんとうに消す？もう一度押してね';
+      clearTimeout(resetArmTimer);
+      resetArmTimer = setTimeout(function () {
+        resetArmed = false;
+        $('resetBtn').textContent = 'きろくリセット';
+      }, 4000);
+      return;
+    }
+    resetArmed = false;
+    clearTimeout(resetArmTimer);
+    $('resetBtn').textContent = 'きろくリセット';
     store.resetProgress();
     startSession();
   });

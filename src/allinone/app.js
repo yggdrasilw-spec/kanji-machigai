@@ -253,12 +253,12 @@
     var meta = activePool.meta || {};
     $('dataInfo').textContent = meta.source === 'imported'
       ? '問題プール ' + c.total + '問（内蔵' + meta.embeddedCount + '＋インポート' + meta.importedCount + '）'
-      : '問題プール ' + c.total + '問（品質確認済み全問を内蔵）';
+      : '問題プール ' + c.total + '問（自動検品済みの全問を内蔵）';
     $('teacherPoolInfo').textContent =
       '現在の問題プール：' + c.total + '問' +
       (meta.source === 'imported'
         ? '（内蔵' + meta.embeddedCount + '問＋インポート' + meta.importedCount + '問を合成）'
-        : '（品質確認済み全問を内蔵）') +
+        : '（自動検品済みの全問を内蔵。幾何基準の自動判定を含む）') +
       '／赤ペン先生の短文セット' + (activePool.sets || []).length + '冊';
   }
 

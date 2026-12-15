@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-15T12:57:25.495Z",
-  "htmlBytes": 1390523,
+  "generatedAt": "2026-12-15T13:12:42.082Z",
+  "htmlBytes": 1390609,
   "chars": 1026,
   "strokes": 9662,
   "charsWithCandidates": 998,
@@ -88,5 +88,5 @@
     "TIER_2_CALLIGRAPHY": 23,
     "EXEMPT": 5
   },
-  "elapsedMs": 1351
+  "elapsedMs": 1223
 }

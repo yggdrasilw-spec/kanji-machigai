@@ -18,6 +18,17 @@
  *  - 変形が視認可能（エンジン別の最小移動量・角度・間隔）
  * エンジン別条件は autoReview() のコメント参照。詳細と実測件数は
  * docs/auto-review-report.md。
+ *
+ * 敵対的レビュー判断の反映（2026-12-15 篠崎決定・推奨どおり）:
+ *  - 縦画バランス（E_VERTICAL_BALANCE）は位置・バランス系でTier2寄りのため、
+ *    Tier2候補として全件を要検品へ寄せる（品質okだった81件を含む）。
+ *  - 変形が極端な数件だけ要検品へ: 横画が元の0.4倍未満に縮む長短逆転、
+ *    左右入替で部品幅比が3倍を超えるもの。
+ *  - 追加・伸長部分の可視長（篠崎指摘 2026-12-15）: 点追加（部首1画違い等）と
+ *    画伸長（突き抜け等）で、加えた・伸ばした部分が既存画に重なってほぼ
+ *    見えないものは要検品へ。線幅4.4単位に対し、既存画の中心線から2.0単位
+ *    以上離れた新規部分の長さが3.0単位未満のもの（視・機の追加点、歌の
+ *    縦画伸長など27件が該当し、目視でもほぼ見えないことを確認）。
  */
 import { Core, deformationMetrics, pathPoints, boundsOfPoints } from './lib_dataset.mjs';
 
@@ -93,8 +104,47 @@ export function recipeGeometry(recipe) {
 
   const allBasePts = [...base.values()].flat();
   const kanjiBox = bboxOf(allBasePts);
-  const ti = targets.find((i) => base.has(i));
   const g = { changed, targets, changedEqTargets, kanjiBox };
+  // 追加・伸長部分の可視長。新規部分（追加画、または対象画から離れた伸長部）の
+  // うち、他の既存画の中心線から2.0単位以上離れている長さを測る。
+  {
+    const params = recipe.engineParams || {};
+    let kind = null;
+    if (recipe.engineId === 'E_RADICAL_ONE_STROKE_DIFF' ||
+        (recipe.engineId === 'E_DOT_ADD_REMOVE' && params.addedDots > 0) ||
+        (recipe.engineId === 'E_DOT_COUNT' && params.dotCount > params.baseDotCount)) kind = 'add';
+    else if (((recipe.engineId === 'E_HBAR_PIERCE_CLOSE' ||
+               recipe.engineId === 'E_VBAR_PIERCE_CLOSE') && params.pierceAmount > 0) ||
+             recipe.engineId === 'E_KIHEN_LONG_HARAI') kind = 'extend';
+    if (kind) {
+      let vis = 0, newLen = 0;
+      for (const ti of targets) {
+        const m = mis.get(ti);
+        if (!m || m.opacity < 0.5) continue; // 除去型は対象外（点が消える変化）
+        const pts = [];
+        for (let i = 1; i < m.pts.length; i++) {
+          const a = m.pts[i - 1], b = m.pts[i];
+          const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          const n = Math.max(1, Math.ceil(d / 0.25));
+          for (let k = (i === 1 ? 0 : 1); k <= n; k++) {
+            pts.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+          }
+        }
+        for (let i = 1; i < pts.length; i++) {
+          const seg = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+          const dOwn = base.has(ti) ? distToPoly(pts[i], base.get(ti)) : Infinity;
+          const isNew = kind === 'add' ? (!base.has(ti) || dOwn > 1.0) : dOwn > 0.75;
+          if (!isNew) continue;
+          newLen += seg;
+          const dOther = Math.min(...[...base.entries()].filter(([j]) => j !== ti)
+            .map(([, q]) => distToPoly(pts[i], q)), Infinity);
+          if (dOther > 2.0) vis += seg;
+        }
+      }
+      g.visibleNew = { kind, vis: Math.round(vis * 10) / 10, newLen: Math.round(newLen * 10) / 10 };
+    }
+  }
+  const ti = targets.find((i) => base.has(i));
   if (ti === undefined) return g;
   const bp = base.get(ti), mp = mis.get(ti).pts;
   const others = [...base.entries()].filter(([i]) => i !== ti);
@@ -126,6 +176,9 @@ export function recipeGeometry(recipe) {
   g.misCentroid = centroidOf(mp);
   g.baseBox = bboxOf(bp);
   g.misBox = bboxOf(mp);
+  // 対象画すべての幅比の最小値（横画長短逆転は対象が2画で、片方だけ縮む）
+  g.minTargetWidthRatio = Math.min(...targets.filter((i) => base.has(i) && mis.has(i))
+    .map((i) => bboxOf(mis.get(i).pts).w / Math.max(1, bboxOf(base.get(i)).w)));
   if (recipe.engineId === 'E_HEN_TSUKURI_SWAP') {
     const leftIdx = targets.filter((i) => base.has(i) && centroidOf(base.get(i))[0] < kanjiBox.cx);
     const rightIdx = targets.filter((i) => base.has(i) && centroidOf(base.get(i))[0] >= kanjiBox.cx);
@@ -182,12 +235,16 @@ function autoReview(recipe, metrics, geo) {
       return { verified: false, fail: '接筆の間隔が小さい／別画に近い' };
     }
     case 'E_VERTICAL_BALANCE': {
-      const finalOffset = Math.abs(geo.misCentroid[0] - geo.kanjiBox.cx);
-      const baseOffset = Math.abs(geo.baseCentroid[0] - geo.kanjiBox.cx);
-      if (finalOffset >= 7.5 && finalOffset >= baseOffset) {
-        return { verified: true, rule: '縦画が中心から7.5px以上ずれた位置' };
+      // 2026-12-15判断: 位置・バランス系はTier2寄りのため、幾何基準を
+      // 満たしても自動では品質okにせず、Tier2候補として要検品へ寄せる。
+      return { verified: false, fail: '縦画バランスはTier2候補として要検品' };
+    }
+    case 'E_HBAR_LENGTH_SWAP': {
+      // 極端な変形だけ要検品へ（横画が元の0.4倍未満に縮むと字が崩れすぎる）。
+      if (geo.minTargetWidthRatio < 0.4) {
+        return { verified: false, fail: '横画が元の0.4倍未満に縮む極端な変形' };
       }
-      return { verified: false, fail: '縦画のずれが中心寄り／小さい' };
+      return { verified: true, rule: '従来基準' };
     }
     case 'E_HEN_TSUKURI_SWAP': {
       const s = geo.swap;
@@ -195,6 +252,14 @@ function autoReview(recipe, metrics, geo) {
       // 入替で形状が崩壊するため要検品にする（敵対的レビュー指摘）。
       if ((params.slotGap ?? 0) < -12) {
         return { verified: false, fail: '入替前の部品の重なりが大きい（slotGap）' };
+      }
+      // 極端な変形だけ要検品へ（部品幅比3倍超は入替で字が崩れすぎる）。
+      if (s && s.leftBase && s.rightBase) {
+        const ratio = Math.max(s.leftBase.w, s.rightBase.w) /
+          Math.max(1, Math.min(s.leftBase.w, s.rightBase.w));
+        if (ratio > 3) {
+          return { verified: false, fail: '左右入替の部品幅比が3倍を超える極端な変形' };
+        }
       }
       if (s && s.leftCount && s.rightCount && s.inverted && s.overlapW <= 18) {
         return { verified: true, rule: '左右重心が反転し部品の重なり18px以下' };
@@ -316,6 +381,9 @@ export function assessRecipe(recipe, ctx = {}) {
         (recipe.engineParams.lengthDelta ?? 99) < 6) {
       review('横画の長さ差が小さい');
     }
+  }
+  if (geo.visibleNew && geo.visibleNew.newLen > 2 && geo.visibleNew.vis < 3.0) {
+    review('追加・伸長部分が他の画に重なってほぼ見えない');
   }
   if (ctx.sentenceFallback) review('例文が定型文フォールバック');
 

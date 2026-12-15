@@ -62,7 +62,7 @@
   .adviceCard.correct { background: #e8f5e9; border-color: #43a047; color: #2e7d32;
                         box-shadow: 0 0 0 4px rgba(102,187,106,.45); }
   .adviceCard.reveal { border-color: #43a047; box-shadow: 0 0 0 4px rgba(102,187,106,.45);
-                       animation: revealGlow .55s ease-in-out infinite alternate; }
+                       animation: revealGlow .55s ease-in-out 6 alternate; /* 数回点滅して静止 */ }
   @keyframes revealGlow { from { box-shadow: 0 0 0 2px rgba(102,187,106,.3); }
                           to { box-shadow: 0 0 0 7px rgba(102,187,106,.6); } }
   #advicePlaceholder { flex: 1; display: flex; align-items: center; justify-content: center;

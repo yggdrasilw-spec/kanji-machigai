@@ -14,7 +14,8 @@
   var STROKES = window.__KANJI_STROKES__ || {};
   var SVG_NS = 'http://www.w3.org/2000/svg';
 
-  var SESSION_LEN = 6;
+  var SESSION_LEN = 6; /* 最大冊数。プールが少ないときは重複出題せず短くする */
+  var sessionLen = sessionLen;
   var state = {
     grade: 0, mode: 'tier1', queue: [], qIndex: 0, set: null,
     targets: [],        // [{char, recipe, found, solved, wrongAdvice, el, handle}]
@@ -65,15 +66,15 @@
     });
   }
   function buildQueue() {
-    var p = playableSets(), q = [];
-    while (p.length && q.length < SESSION_LEN) q = q.concat(shuffle(p));
-    return q.slice(0, SESSION_LEN);
+    var p = playableSets();
+    sessionLen = Math.min(SESSION_LEN, p.length);
+    return shuffle(p).slice(0, sessionLen);
   }
 
   /* ---------- 表示ヘルパー ---------- */
   function renderDots() {
     dotsEl.innerHTML = '';
-    for (var i = 0; i < SESSION_LEN; i++) {
+    for (var i = 0; i < sessionLen; i++) {
       var d = document.createElement('div');
       d.className = 'dot' + (i < state.results.length
         ? (state.results[i] ? ' done' : ' missed')
@@ -400,7 +401,7 @@
   function advance() {
     if (state.autoTimer) clearTimeout(state.autoTimer);
     state.qIndex++;
-    if (state.qIndex >= SESSION_LEN || state.qIndex >= state.queue.length) {
+    if (state.qIndex >= sessionLen || state.qIndex >= state.queue.length) {
       showResult();
       return;
     }
@@ -409,12 +410,12 @@
   function showResult() {
     var done = state.results.filter(Boolean).length;
     Core.saveModeRecord('mode3', {
-      rate: SESSION_LEN ? done / SESSION_LEN : 0,
-      label: '添削できたノート ' + done + '/' + SESSION_LEN + '冊',
+      rate: sessionLen ? done / sessionLen : 0,
+      label: '添削できたノート ' + done + '/' + sessionLen + '冊',
       combo: state.bestCombo
     });
     $('resultText').innerHTML =
-      SESSION_LEN + '冊のノートのうち <b>' + done + '冊</b> を 添削できたよ。<br>' +
+      sessionLen + '冊のノートのうち <b>' + done + '冊</b> を 添削できたよ。<br>' +
       '一発で直し方を当てた漢字：<b>' + state.firstTryCount + '字</b>／' +
       '最高コンボ：<b>' + state.bestCombo + '</b>';
     $('resultOverlay').className = 'show';
@@ -532,7 +533,22 @@
 
   nextBtn.addEventListener('click', advance);
   $('againBtn').addEventListener('click', startSession);
+  var resetArmed = false, resetArmTimer = null;
   $('resetBtn').addEventListener('click', function () {
+    /* 誤タップ対策: 1回目は確認表示、もう一度押して初めて消去する */
+    if (!resetArmed) {
+      resetArmed = true;
+      $('resetBtn').textContent = 'ほんとうに消す？もう一度押してね';
+      clearTimeout(resetArmTimer);
+      resetArmTimer = setTimeout(function () {
+        resetArmed = false;
+        $('resetBtn').textContent = 'きろくリセット';
+      }, 4000);
+      return;
+    }
+    resetArmed = false;
+    clearTimeout(resetArmTimer);
+    $('resetBtn').textContent = 'きろくリセット';
     store.resetProgress();
     renderHeader();
     setHint('きろくを リセットしたよ。');

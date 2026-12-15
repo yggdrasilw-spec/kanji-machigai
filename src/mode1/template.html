@@ -38,7 +38,7 @@
   #card.correct { border-color: #66bb6a; }
   #kanjiBox { width: 480px; height: 480px; }
   #kanjiBox svg { width: 480px; height: 480px; touch-action: manipulation; }
-  .pulse path[stroke="#e53935"] { animation: kmcPulse .55s ease-in-out infinite alternate; }
+  .pulse path[stroke="#e53935"] { animation: kmcPulse .55s ease-in-out 6 alternate; /* 数回点滅して静止 */ }
   @keyframes kmcPulse { from { opacity: .45; } to { opacity: 1; } }
   #message { height: 74px; flex: none; width: 760px; max-width: 100%;
              display: flex; align-items: center; justify-content: center; text-align: center;

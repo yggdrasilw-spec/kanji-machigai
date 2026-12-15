@@ -19,6 +19,7 @@
   var store = new Core.RecipeStore(window.__EMBEDDED_RECIPES__ || []);
   var BEST_KEY = 'kanji_machigai_mode4_best_v1';
   var ATTACK_MS = 60000, RTA_QUESTIONS = 10, MISS_PENALTY_MS = 2000;
+  var sessionQuestions = RTA_QUESTIONS; /* プールが少ないときは重複出題せず短くする */
   var HINT_UNLOCK_MS = 10000, AUTO_NEXT_MS = 1200;
   var GRID_BASE_POINTS = { '3': 60, '4': 100, '5': 140, 'special': 200 };
   var GRID_RANK_FACTOR = { '3': 0.8, '4': 1, '5': 1.25, 'special': 1.4 };
@@ -167,7 +168,7 @@
     var remain = fakeCount() - Object.keys(state.found).length;
     qProgressEl.textContent =
       (state.format === 'rta'
-        ? Math.min(solvedCount() + 1, RTA_QUESTIONS) + '/' + RTA_QUESTIONS + '問目'
+        ? Math.min(solvedCount() + 1, sessionQuestions) + '/' + sessionQuestions + '問目'
         : solvedCount() + '問クリア中') +
       (fakeCount() > 1 && state.phase === 'playing' ? '　あと' + remain + 'つ' : '');
   }
@@ -236,6 +237,7 @@
     state.remainingMs = ATTACK_MS; state.newRecord = false;
     $('resultOverlay').className = '';
     $('compareOverlay').className = '';
+    sessionQuestions = Math.min(RTA_QUESTIONS, pool().length);
     if (!pool().length) {
       state.phase = 'empty';
       gridEl.innerHTML = '';
@@ -356,8 +358,10 @@
     clearTimeout(state.autoTimer);
     if (state.phase !== 'compare') return;
     $('compareOverlay').className = '';
-    if (state.format === 'rta' && solvedCount() >= RTA_QUESTIONS) {
+    if (state.format === 'rta' && solvedCount() >= sessionQuestions) {
       finishSession('clear');
+    } else if (state.format === 'attack' && solvedCount() >= pool().length) {
+      finishSession('clear'); /* プールを出し切ったら重複出題せず終了 */
     } else if (state.format === 'attack' && state.remainingMs <= 0) {
       finishSession('timeout');
     } else {
@@ -430,7 +434,7 @@
        * を上限に段階を詰めた。RTA側は平均7秒/問でSとなり妥当なため据え置き。 */
       return eff >= 13 ? 'S' : eff >= 10 ? 'A' : eff >= 8 ? 'B' : eff >= 5 ? 'C' : 'D';
     }
-    if (solvedCount() < RTA_QUESTIONS) return '-';
+    if (solvedCount() < sessionQuestions) return '-';
     var sec = state.sessionPlayMs / 1000 / factor;
     return sec <= 70 ? 'S' : sec <= 100 ? 'A' : sec <= 140 ? 'B' : sec <= 200 ? 'C' : 'D';
   }
@@ -462,8 +466,8 @@
           accuracy: accuracy() });
     var head = state.format === 'attack'
       ? '60秒で <b>' + solved.length + '問</b> みつけた！'
-      : solved.length >= RTA_QUESTIONS
-        ? '10問クリア！タイム <b>' + fmtClock(state.sessionPlayMs) + '</b>'
+      : solved.length >= sessionQuestions
+        ? sessionQuestions + '問クリア！タイム <b>' + fmtClock(state.sessionPlayMs) + '</b>'
         : solved.length + '問クリアで おわり（タイム ' + fmtClock(state.sessionPlayMs) + '）';
     $('resultStats').innerHTML =
       head + '　ランク <span class="rank">' + rankOf() + '</span>' +
@@ -535,7 +539,22 @@
   $('finishBtn').addEventListener('click', function () {
     if (state.phase === 'playing' || state.phase === 'compare') finishSession('manual');
   });
+  var resetArmed = false, resetArmTimer = null;
   $('resetBtn').addEventListener('click', function () {
+    /* 誤タップ対策: 1回目は確認表示、もう一度押して初めて消去する */
+    if (!resetArmed) {
+      resetArmed = true;
+      $('resetBtn').textContent = 'ほんとうに消す？もう一度押してね';
+      clearTimeout(resetArmTimer);
+      resetArmTimer = setTimeout(function () {
+        resetArmed = false;
+        $('resetBtn').textContent = 'きろくリセット';
+      }, 4000);
+      return;
+    }
+    resetArmed = false;
+    clearTimeout(resetArmTimer);
+    $('resetBtn').textContent = 'きろくリセット';
     store.resetProgress();
     try { localStorage.removeItem(BEST_KEY); } catch (e) {}
     startSession();
