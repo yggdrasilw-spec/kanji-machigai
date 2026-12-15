@@ -71,6 +71,7 @@ function main() {
   const { grades, gradeOf, allowedByGrade } = loadGrades();
   const guard = readJson(path.join(ROOT, 'data', 'exception_guard_v2.json'));
   const wordbanks = loadWordbanks();
+  const manualDefs = readJson(path.join(ROOT, 'data', 'manual_recipes.json')).recipes;
 
   let records;
   let missing = [];
@@ -99,6 +100,19 @@ function main() {
   for (const rec of records) {
     const K = Core.makeKanji(rec);
     const candidates = Core.detectCandidates(K, guard, args.cap);
+    // 候補なし字への手作りレシピ（data/manual_recipes.json）を末尾へ追加。
+    // 既存候補の順序・ID採番は変えない。
+    for (const def of manualDefs.filter((d) => d.char === K.char)) {
+      const cand = Core.buildManualCandidate(K, guard, def.engineId, def.targetIdx, def.opts || {});
+      if (!cand) {
+        warnings.push(`手作りレシピ生成不可: ${def.char} ${def.engineId}`);
+        continue;
+      }
+      cand.label = def.label;
+      cand.score = 90;
+      cand._manual = def;
+      candidates.push(cand);
+    }
     if (!candidates.length) {
       noCandidateChars.push({ char: K.char, grade: K.grade, reason: '候補なし' });
       continue;
@@ -120,7 +134,10 @@ function main() {
         continue;
       }
       seenCandidateKeys.add(key);
-      const built = Core.buildRecipe(K, cand, { seq: seq + 1, guardVersion: guard.meta.version });
+      const built = Core.buildRecipe(K, cand, {
+        seq: seq + 1, guardVersion: guard.meta.version,
+        tierOverride: cand._manual?.tierOverride,
+      });
       if (!built.recipe) {
         excluded.push({ char: K.char, grade: K.grade, engineId: cand.engineId, label: cand.label, tier: cand.tier, reason: built.error || 'レシピ生成不可', key });
         continue;
@@ -129,7 +146,10 @@ function main() {
       const recipe = enrichRecipe(built.recipe, {
         label: cand.label, wordbanks, allowedByGrade, warnings,
       });
-      const quality = assessRecipe(recipe, { score: cand.score, label: cand.label, sentenceFallback });
+      const quality = assessRecipe(recipe, {
+        score: cand.score, label: cand.label, sentenceFallback,
+        manual: !!cand._manual,
+      });
       const signature = K.char + '|' + cand.engineId + '|' +
         sha256(canonical(recipe.mistakeStrokes.map((s) => [s.index, s.d, s.opacity ?? 1])));
       if (quality.level !== 'exclude' && seenSignatures.has(signature)) {
@@ -176,7 +196,7 @@ function main() {
         charCount: new Set(recipes.map((r) => r.char)).size,
         tierCount: countBy(recipes, (r) => r.tier),
         qualityCount: countBy(quality, (q) => q.level),
-        note: '未検品データセット。採用可否はスタジオv3のバッチ検品で決める。要検品フラグは manifest.json / quality_report.json 参照。',
+        note: '自動検品済みデータセット（docs/auto-review-report.md）。品質okは児童向け出題可、要検品は出題せずスタジオv3のバッチ検品で判断する。',
       },
       recipes,
       quality,

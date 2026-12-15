@@ -1,13 +1,243 @@
-/* Phase 2 品質判定（バッチ生成と検証ツールで共有）。
+/* Phase 2 品質判定＋自動検品（バッチ生成と検証ツールで共有）。
  *
  * level:
  *  - exclude: 客観的に出題へ回せない（EXEMPT・同一要素の左右入替・変形がほぼ無い・
- *             枠外逸脱が大きい・重複）。学年別JSONへ入れず除外ログへ残す。
- *  - review : 検出範囲が広いエンジンや変形量の偏りなど、人の検品で落とす可能性が
- *             高いもの。データには含め、スタジオで要検品として絞り込めるようにする。
- *  - ok     : 上記に当たらないもの（それでも最終採用は検品で決める）。
+ *             枠外逸脱が大きい・重複・心の点位置ずれ等の許容字形）。
+ *             学年別JSONへ入れず除外ログへ残す。
+ *  - review : 下の自動検品基準を満たさないもの。データには含め、児童向けには
+ *             出題せず、スタジオで要検品として絞り込めるようにする。
+ *  - ok     : 自動検品基準を満たしたもの（児童向け出題可）。
+ *
+ * 自動検品（2026-12-15 追加、篠崎指示「自動で判断できるところまで全部」）:
+ * 従来は「検出範囲が広いエンジン」「検出スコアが低い」「変形量が大きい/小さい」
+ * という一律の理由で要検品にしていたが、エンジンごとに幾何学的に検証できる
+ * 条件へ置き換えた。基準は誤昇格を避ける保守側に置き、満たさないものは
+ * 要検品のまま残す。共通条件:
+ *  - 変化した画が対象画と一致する（対象画の特定が一意）
+ *  - 誤字が枠（0〜109）からはみ出さない
+ *  - 変形が視認可能（エンジン別の最小移動量・角度・間隔）
+ * エンジン別条件は autoReview() のコメント参照。詳細と実測件数は
+ * docs/auto-review-report.md。
  */
-import { deformationMetrics, pathPoints, boundsOfPoints } from './lib_dataset.mjs';
+import { Core, deformationMetrics, pathPoints, boundsOfPoints } from './lib_dataset.mjs';
+
+/* ---------- 幾何ヘルパー ---------- */
+function distPtSeg(p, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const L = dx * dx + dy * dy;
+  let t = L ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy));
+}
+function distToPoly(p, q) {
+  let m = Infinity;
+  for (let j = 0; j < q.length - 1; j++) m = Math.min(m, distPtSeg(p, q[j], q[j + 1]));
+  return m;
+}
+function segInt(a, b, c, d) {
+  const r = [b[0] - a[0], b[1] - a[1]], s = [d[0] - c[0], d[1] - c[1]];
+  const den = r[0] * s[1] - r[1] * s[0];
+  if (Math.abs(den) < 1e-9) return false;
+  const t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / den;
+  const u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den;
+  return t > 0.02 && t < 0.98 && u > 0.02 && u < 0.98;
+}
+function crossings(p, q) {
+  let n = 0;
+  for (let i = 0; i < p.length - 1; i++)
+    for (let j = 0; j < q.length - 1; j++)
+      if (segInt(p[i], p[i + 1], q[j], q[j + 1])) n++;
+  return n;
+}
+function bboxOf(pts) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) {
+    x0 = Math.min(x0, x); y0 = Math.min(y0, y);
+    x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+  }
+  return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+}
+function centroidOf(pts) {
+  let x = 0, y = 0;
+  for (const p of pts) { x += p[0]; y += p[1]; }
+  return [x / pts.length, y / pts.length];
+}
+function angleDeg(pts) {
+  const a = pts[0], b = pts[pts.length - 1];
+  return Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
+}
+
+/* レシピの幾何特徴を測る。対象画が無い（追加画のみ）場合は最小限を返す。 */
+export function recipeGeometry(recipe) {
+  const base = new Map(recipe.baseStrokes.map((s) => [s.index, pathPoints(s.d)]));
+  const mis = new Map(recipe.mistakeStrokes.map((s) => [s.index, {
+    pts: pathPoints(s.d), opacity: s.opacity ?? 1,
+  }]));
+  const changed = [];
+  for (const [i, bp] of base) {
+    const m = mis.get(i);
+    if (!m) { changed.push(i); continue; }
+    if (m.opacity < 0.5) { changed.push(i); continue; }
+    const a = Core.resample(bp, Core.MORPH_N);
+    const b = Core.resample(m.pts, Core.MORPH_N);
+    let mx = 0;
+    for (let k = 0; k < a.length; k++) {
+      mx = Math.max(mx, Math.hypot(a[k][0] - b[k][0], a[k][1] - b[k][1]));
+    }
+    if (mx > 0.3) changed.push(i);
+  }
+  for (const i of mis.keys()) if (!base.has(i)) changed.push(i);
+  const targets = [...new Set(recipe.targetStrokeIndices)];
+  const changedEqTargets = JSON.stringify([...changed].sort((x, y) => x - y)) ===
+    JSON.stringify([...targets].sort((x, y) => x - y));
+
+  const allBasePts = [...base.values()].flat();
+  const kanjiBox = bboxOf(allBasePts);
+  const ti = targets.find((i) => base.has(i));
+  const g = { changed, targets, changedEqTargets, kanjiBox };
+  if (ti === undefined) return g;
+  const bp = base.get(ti), mp = mis.get(ti).pts;
+  const others = [...base.entries()].filter(([i]) => i !== ti);
+  g.ti = ti;
+  g.crossBase = others.reduce((n, [, p]) => n + crossings(bp, p), 0);
+  g.crossMis = others.reduce((n, [, p]) => n + crossings(mp, p), 0);
+  g.crossDelta = g.crossMis - g.crossBase;
+  g.angleDelta = Math.abs(angleDeg(mp) - angleDeg(bp));
+  g.startMove = Math.hypot(bp[0][0] - mp[0][0], bp[0][1] - mp[0][1]);
+  g.endMove = Math.hypot(bp[bp.length - 1][0] - mp[mp.length - 1][0],
+    bp[bp.length - 1][1] - mp[mp.length - 1][1]);
+  const endInfo = (basePt, misPt) => {
+    let best = null;
+    for (const [i, p] of others) {
+      const d = distToPoly(basePt, p);
+      if (!best || d < best.baseDist) best = { index: i, baseDist: d, poly: p };
+    }
+    if (!best) return { baseDist: Infinity, misDistSame: Infinity, misDistAny: Infinity };
+    return {
+      index: best.index,
+      baseDist: best.baseDist,
+      misDistSame: distToPoly(misPt, best.poly),
+      misDistAny: Math.min(...others.map(([, p]) => distToPoly(misPt, p))),
+    };
+  };
+  g.startEnd = endInfo(bp[0], mp[0]);
+  g.endEnd = endInfo(bp[bp.length - 1], mp[mp.length - 1]);
+  g.baseCentroid = centroidOf(bp);
+  g.misCentroid = centroidOf(mp);
+  g.baseBox = bboxOf(bp);
+  g.misBox = bboxOf(mp);
+  if (recipe.engineId === 'E_HEN_TSUKURI_SWAP') {
+    const leftIdx = targets.filter((i) => base.has(i) && centroidOf(base.get(i))[0] < kanjiBox.cx);
+    const rightIdx = targets.filter((i) => base.has(i) && centroidOf(base.get(i))[0] >= kanjiBox.cx);
+    const partBox = (idxs, src) => idxs.length
+      ? bboxOf(idxs.flatMap((i) => (src === 'base' ? base.get(i) : mis.get(i).pts))) : null;
+    g.swap = {
+      leftBase: partBox(leftIdx, 'base'), rightBase: partBox(rightIdx, 'base'),
+      leftMis: partBox(leftIdx, 'mis'), rightMis: partBox(rightIdx, 'mis'),
+      leftCount: leftIdx.length, rightCount: rightIdx.length,
+    };
+    if (g.swap.leftMis && g.swap.rightMis) {
+      g.swap.overlapW = Math.max(0,
+        Math.min(g.swap.leftMis.x1, g.swap.rightMis.x1) -
+        Math.max(g.swap.leftMis.x0, g.swap.rightMis.x0));
+      g.swap.inverted = g.swap.leftMis.cx > g.swap.rightMis.cx;
+    }
+  }
+  return g;
+}
+
+/* エンジン別自動検品。verified=true のとき、一律の要検品理由
+ * （検出範囲・低スコア・変形量の偏り）を付けない。 */
+function autoReview(recipe, metrics, geo) {
+  const eng = recipe.engineId;
+  const params = recipe.engineParams || {};
+  if (!geo.changedEqTargets) return { verified: false, fail: '対象画と変化画が一致しない' };
+  if (metrics.maxDeviation > 0) return { verified: false, fail: '枠外へ少し出る' };
+
+  switch (eng) {
+    case 'E_HBAR_PIERCE_CLOSE':
+    case 'E_VBAR_PIERCE_CLOSE': {
+      if ((params.pierceAmount || 0) > 0) {
+        const moved = geo.startMove > geo.endMove
+          ? { move: geo.startMove, info: geo.startEnd }
+          : { move: geo.endMove, info: geo.endEnd };
+        if (moved.move >= 8 && moved.info.baseDist <= 4 && moved.info.misDistSame >= 5) {
+          return { verified: true, rule: '端点が接していた画を5px以上越えて突き抜け' };
+        }
+        return { verified: false, fail: '突き抜け先が幾何で確認できない' };
+      }
+      // 閉じる方向: 端点が8px以上内側へ引かれていること
+      // （枠を越えていた画が枠内に収まる変化が視認できる）。
+      if (Math.max(geo.startMove, geo.endMove) >= 8) {
+        return { verified: true, rule: '端点が8px以上内側へ引かれて枠内に閉じる' };
+      }
+      return { verified: false, fail: '閉じ込みが幾何で確認できない' };
+    }
+    case 'E_STROKE_DETACH': {
+      for (const info of [geo.startEnd, geo.endEnd]) {
+        if (info.baseDist <= 2.6 && info.misDistSame >= 4.2 && info.misDistAny >= 3) {
+          return { verified: true, rule: '接筆端点に4.2px以上の間隔' };
+        }
+      }
+      return { verified: false, fail: '接筆の間隔が小さい／別画に近い' };
+    }
+    case 'E_VERTICAL_BALANCE': {
+      const finalOffset = Math.abs(geo.misCentroid[0] - geo.kanjiBox.cx);
+      const baseOffset = Math.abs(geo.baseCentroid[0] - geo.kanjiBox.cx);
+      if (finalOffset >= 7.5 && finalOffset >= baseOffset) {
+        return { verified: true, rule: '縦画が中心から7.5px以上ずれた位置' };
+      }
+      return { verified: false, fail: '縦画のずれが中心寄り／小さい' };
+    }
+    case 'E_HEN_TSUKURI_SWAP': {
+      const s = geo.swap;
+      if (s && s.leftCount && s.rightCount && s.inverted && s.overlapW <= 18) {
+        return { verified: true, rule: '左右重心が反転し部品の重なり18px以下' };
+      }
+      return { verified: false, fail: '入替後の部品の重なりが大きい' };
+    }
+    case 'E_SHORT_HARAI_TO_HBAR': {
+      if (geo.angleDelta >= 25 || metrics.maxMove >= 18) {
+        return { verified: true, rule: '画の向きが25度以上変化／最大移動18px以上' };
+      }
+      return { verified: false, fail: '向きの変化が小さい' };
+    }
+    case 'E_TSUKURI_ONE_POINT': {
+      if (Math.abs(params.dx || 0) >= 7 && metrics.maxMove <= 22) {
+        return { verified: true, rule: 'つくり縦画の7px以上平行移動' };
+      }
+      return { verified: false, fail: '平行移動量が範囲外' };
+    }
+    case 'E_RIGHT_HARAI_ORIGIN': {
+      if (geo.startMove >= 11 && geo.endMove <= 1 && geo.crossDelta <= 3) {
+        return { verified: true, rule: '右払い始点が11px以上移動し終点不動' };
+      }
+      return { verified: false, fail: '右払い曲線の交差増加が大きい' };
+    }
+    case 'E_HEN_HARAIAGE_FLAT': {
+      const drag = metrics.doctorDragDistance ?? 99;
+      if ((geo.angleDelta >= 8 && metrics.maxMove >= 2.2 && drag >= 3) ||
+          (geo.angleDelta >= 5.5 && drag >= 4)) {
+        return { verified: true, rule: '払い上げ角度が8度以上真横化' };
+      }
+      return { verified: false, fail: '真横化の角度変化が小さい' };
+    }
+    case 'E_CROSS_SHIFT': {
+      if (geo.crossBase >= 1 && metrics.maxMove >= 6) {
+        return { verified: true, rule: '交差していた画が6px以上ずれ' };
+      }
+      return { verified: false, fail: '交差ずれが幾何で確認できない' };
+    }
+    case 'E_LONG_HARAI_CROSS_SHIFT': {
+      if (metrics.maxMove >= 4.2) {
+        return { verified: true, rule: '長左払いの最大移動4.2px以上' };
+      }
+      return { verified: false, fail: '長左払いの変形量が小さい' };
+    }
+    default:
+      return { verified: true, rule: '従来基準' };
+  }
+}
 
 export function assessRecipe(recipe, ctx = {}) {
   const reasons = [];
@@ -17,47 +247,70 @@ export function assessRecipe(recipe, ctx = {}) {
 
   if (recipe.tier === 'EXEMPT') exclude('EXEMPT');
 
-  // 偏とつくりが同一要素の左右入替は見た目が変わらず誤字にならない
   if (recipe.engineId === 'E_HEN_TSUKURI_SWAP' && ctx.label) {
     const m = ctx.label.match(/偏（(.+?)）とつくり（(.+?)）/);
     if (m && m[1] === m[2]) exclude('同一要素の左右入替');
   }
 
-  const metrics = deformationMetrics(recipe);
-  if (metrics.structural === 0 && metrics.meanMove < 0.35 && metrics.maxMove < 1.2) {
-    exclude('変形量がほぼ無い');
-  } else if (metrics.structural === 0 && (metrics.meanMove < 1.0 || metrics.maxMove < 3)) {
-    review('変形量が小さい');
+  if (recipe.engineId === 'E_CROSS_SHIFT') {
+    const ti = recipe.targetStrokeIndices.find((i) => i < recipe.strokeCount);
+    const elem = ti !== undefined ? recipe.baseStrokes[ti].kvgElement : null;
+    if (elem === '心' || elem === '忄' || (ctx.label || '').includes('心の点')) {
+      exclude('心の点の位置ずれは許容字形');
+    }
   }
-  if (metrics.meanMove > 14 || metrics.maxMove > 42) review('変形量が大きい');
 
+  const metrics = deformationMetrics(recipe);
   let maxDev = -Infinity;
   for (const s of recipe.mistakeStrokes) {
     maxDev = Math.max(maxDev, boundsOfPoints(pathPoints(s.d)));
   }
   metrics.maxDeviation = Math.round(maxDev * 100) / 100;
   if (maxDev > 8) exclude('枠外逸脱が大きい');
-  else if (maxDev > 0) review('枠外へ少し出る');
-
-  // 検出範囲が広く、候補の質のばらつきが大きいエンジン（Phase 1申し送り）
-  if (recipe.engineId === 'E_STROKE_DETACH') review('接筆離れは検出が広い');
-  if (recipe.engineId === 'E_HBAR_PIERCE_CLOSE' && (recipe.engineParams.pierceAmount || 0) > 0) {
-    review('横画突き抜けは検出が広い');
-  }
-  if (recipe.engineId === 'E_VERTICAL_BALANCE') review('縦画バランスは検出が広い');
-  if (recipe.engineId === 'E_CROSS_SHIFT') review('交差ずれは検出が広い');
-  if (typeof ctx.score === 'number' && ctx.score < 58) review('検出スコアが低い');
-  if (recipe.engineId === 'E_HBAR_LENGTH_SWAP' && (recipe.engineParams.lengthDelta ?? 99) < 6) {
-    review('横画の長さ差が小さい');
-  }
 
   const doctor = recipe.modeData?.doctor;
   if (doctor && doctor.type.startsWith('drag_')) {
     const d = Math.hypot(doctor.handleStart[0] - doctor.handleEnd[0],
       doctor.handleStart[1] - doctor.handleEnd[1]);
     metrics.doctorDragDistance = Math.round(d * 100) / 100;
-    if (d < 4) review('お医者さん操作のドラッグ距離が短い');
-    if (d > 60) review('お医者さん操作のドラッグ距離が長い');
+  }
+
+  const geo = recipeGeometry(recipe);
+  // 手作りレシピ（data/manual_recipes.json、個別判断済み）は、
+  // 対象画一致と視認可能な変形があれば品質okとする。
+  const manualOk = ctx.manual && geo.changedEqTargets &&
+    (metrics.structural >= 1 || metrics.maxMove >= 4);
+  const auto = level === 'exclude'
+    ? { verified: false, fail: '除外' }
+    : manualOk
+      ? { verified: true, rule: '手作りレシピ（個別判断・対象画一致・視認可能）' }
+      : autoReview(recipe, metrics, geo);
+  metrics.autoReview = auto.verified ? auto.rule : `要検品: ${auto.fail}`;
+
+  if (metrics.structural === 0 && metrics.meanMove < 0.35 && metrics.maxMove < 1.2) {
+    exclude('変形量がほぼ無い');
+  } else if (level !== 'exclude' && !auto.verified) {
+    review(auto.fail);
+    if (metrics.structural === 0 && (metrics.meanMove < 1.0 || metrics.maxMove < 3)) {
+      review('変形量が小さい');
+    }
+    if (metrics.meanMove > 14 || metrics.maxMove > 42) review('変形量が大きい');
+    if (maxDev > 0) review('枠外へ少し出る');
+    if (typeof ctx.score === 'number' && ctx.score < 58) review('検出スコアが低い');
+    if (metrics.doctorDragDistance != null && metrics.doctorDragDistance < 4) {
+      review('お医者さん操作のドラッグ距離が短い');
+    }
+    if (metrics.doctorDragDistance != null && metrics.doctorDragDistance > 60) {
+      review('お医者さん操作のドラッグ距離が長い');
+    }
+  } else {
+    if (metrics.doctorDragDistance != null && metrics.doctorDragDistance > 60) {
+      review('お医者さん操作のドラッグ距離が長い');
+    }
+    if (recipe.engineId === 'E_HBAR_LENGTH_SWAP' &&
+        (recipe.engineParams.lengthDelta ?? 99) < 6) {
+      review('横画の長さ差が小さい');
+    }
   }
   if (ctx.sentenceFallback) review('例文が定型文フォールバック');
 

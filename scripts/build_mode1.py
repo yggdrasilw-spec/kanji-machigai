@@ -7,8 +7,8 @@ src/mode1/（template.html + app.js）から完全オフライン単一HTMLを�
 
 内蔵方針:
   - 要検品（quality=review）は児童向けに出題しないため内蔵しない。
-    例外: 左右入替（E_HEN_TSUKURI_SWAP）は全件 review のため、目視確認した
-    明（2年）1件だけを curated として内蔵する（工程1仕様の主要パターン網羅）。
+    左右入替は自動検品（2026-12-15）で品質okになった明（2年）を
+    curated として内蔵する（工程1仕様の主要パターン網羅）。
   - 学年ごとに Tier1 24件 + Tier2 6件（1字1件、エンジン回転、スコア順）。
   - 内蔵レシピは画タップに必要なフィールドだけに絞る（容量削減）。
 
@@ -33,8 +33,8 @@ CURATED = [
     ("校", "E_KIHEN_LONG_HARAI"),       # 木偏長はらい
     ("神", "E_RADICAL_ONE_STROKE_DIFF"),  # 部首1画違い
     ("考", "E_LONG_HARAI_CROSS_SHIFT"),  # 長左払い交点ずれ
-    ("反", "E_SHORT_HARAI_TO_HBAR"),    # 短い左払い横画化（Tier2）
-    ("明", "E_HEN_TSUKURI_SWAP"),       # 左右入替（review例外・目視確認済み）
+    ("紙", "E_SHORT_HARAI_TO_HBAR"),    # 短い左払い横画化（Tier2）
+    ("明", "E_HEN_TSUKURI_SWAP"),       # 左右入替（自動検品で品質ok）
     ("道", "E_DOT_COUNT"),              # しんにょう点数（Tier2）
 ]
 PER_GRADE = {"TIER_1_TYPO": 24, "TIER_2_CALLIGRAPHY": 6}

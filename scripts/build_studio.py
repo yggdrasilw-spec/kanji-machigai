@@ -95,6 +95,7 @@ def main():
     grades = json.loads((ROOT / "data/grade_kanji_1026.json").read_text(encoding="utf-8"))
     guard = json.loads((ROOT / "data/exception_guard_v2.json").read_text(encoding="utf-8"))
     registry = json.loads((ROOT / "data/engine_registry_v1.json").read_text(encoding="utf-8"))
+    manual = json.loads((ROOT / "data/manual_recipes.json").read_text(encoding="utf-8"))["recipes"]
     manifest = json.loads((ROOT / "data/kanjivg_manifest.json").read_text(encoding="utf-8"))
 
     grade_of = {}
@@ -132,6 +133,7 @@ def main():
         "grades": grades["grades"],
         "guard": guard,
         "registry": registry,
+        "manual": manual,
         "chars": chars,
     }
     embedded_json = json.dumps(embedded, ensure_ascii=False, separators=(",", ":"))

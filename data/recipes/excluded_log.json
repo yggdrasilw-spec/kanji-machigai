@@ -1,7 +1,7 @@
 {
   "meta": {
     "dataset": "kanji-machigai-phase2",
-    "datasetVersion": "1.0.0",
+    "datasetVersion": "1.1.0",
     "schema": "kanji_recipe_schema_v1",
     "schemaVersion": "1.0.0",
     "license": "CC BY-SA 3.0",
@@ -232,7 +232,7 @@
       "engineId": "E_HEN_TSUKURI_SWAP",
       "label": "偏（木）とつくり（木）を左右入替",
       "tier": "TIER_1_TYPO",
-      "reason": "同一要素の左右入替／変形量が大きい",
+      "reason": "同一要素の左右入替",
       "key": "林|E_HEN_TSUKURI_SWAP|0.1.2.3.4.5.6.7|{\"slotGap\":1}"
     },
     {
@@ -253,7 +253,7 @@
       "engineId": "E_HEN_TSUKURI_SWAP",
       "label": "偏（习）とつくり（习）を左右入替",
       "tier": "TIER_1_TYPO",
-      "reason": "同一要素の左右入替／変形量が大きい",
+      "reason": "同一要素の左右入替",
       "key": "羽|E_HEN_TSUKURI_SWAP|0.1.2.3.4.5|{\"slotGap\":10.99}"
     },
     {
@@ -727,6 +727,15 @@
       "key": "夜|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
+      "char": "悪",
+      "grade": 3,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "悪|E_CROSS_SHIFT|7|{\"shift\":6}"
+    },
+    {
       "char": "安",
       "grade": 3,
       "engineId": "E_STROKE_DETACH",
@@ -1087,6 +1096,15 @@
       "key": "想|E_CROSS_SHIFT|9|{\"shift\":6}"
     },
     {
+      "char": "息",
+      "grade": 3,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "息|E_CROSS_SHIFT|6|{\"shift\":6}"
+    },
+    {
       "char": "族",
       "grade": 3,
       "engineId": "E_STROKE_DETACH",
@@ -1182,6 +1200,15 @@
         "RAD_TOP_DOT"
       ],
       "key": "倍|E_STROKE_DETACH|2|{\"gap\":6}"
+    },
+    {
+      "char": "悲",
+      "grade": 3,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "悲|E_CROSS_SHIFT|8|{\"shift\":6}"
     },
     {
       "char": "部",
@@ -1363,6 +1390,15 @@
         "RAD_TOP_DOT"
       ],
       "key": "位|E_STROKE_DETACH|2|{\"gap\":6}"
+    },
+    {
+      "char": "億",
+      "grade": 4,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "億|E_CROSS_SHIFT|11|{\"shift\":6}"
     },
     {
       "char": "貨",
@@ -1682,6 +1718,15 @@
     {
       "char": "徳",
       "grade": 4,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "徳|E_CROSS_SHIFT|10|{\"shift\":6}"
+    },
+    {
+      "char": "徳",
+      "grade": 4,
       "engineId": "E_STROKE_DETACH",
       "label": "3画目の接筆を離す",
       "tier": "EXEMPT",
@@ -1814,6 +1859,15 @@
       "key": "液|E_STROKE_DETACH|3|{\"gap\":6}"
     },
     {
+      "char": "応",
+      "grade": 5,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "応|E_CROSS_SHIFT|3|{\"shift\":6}"
+    },
+    {
       "char": "往",
       "grade": 5,
       "engineId": "E_STROKE_DETACH",
@@ -1827,6 +1881,15 @@
       "key": "往|E_STROKE_DETACH|2|{\"gap\":6}"
     },
     {
+      "char": "快",
+      "grade": 5,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "快|E_CROSS_SHIFT|0|{\"shift\":6}"
+    },
+    {
       "char": "額",
       "grade": 5,
       "engineId": "E_STROKE_DETACH",
@@ -1837,6 +1900,15 @@
         "RAD_TOP_DOT"
       ],
       "key": "額|E_STROKE_DETACH|0|{\"gap\":6}"
+    },
+    {
+      "char": "慣",
+      "grade": 5,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "慣|E_CROSS_SHIFT|0|{\"shift\":6}"
     },
     {
       "char": "紀",
@@ -2045,6 +2117,15 @@
       "key": "織|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
+      "char": "性",
+      "grade": 5,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "性|E_CROSS_SHIFT|0|{\"shift\":6}"
+    },
+    {
       "char": "接",
       "grade": 5,
       "engineId": "E_STROKE_DETACH",
@@ -2105,6 +2186,15 @@
       "key": "総|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
+      "char": "総",
+      "grade": 5,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "総|E_CROSS_SHIFT|10|{\"shift\":6}"
+    },
+    {
       "char": "率",
       "grade": 5,
       "engineId": "E_STROKE_DETACH",
@@ -2127,6 +2217,15 @@
         "RAD_NINBEN_HARAI"
       ],
       "key": "貸|E_STROKE_DETACH|1|{\"gap\":6}"
+    },
+    {
+      "char": "態",
+      "grade": 5,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "態|E_CROSS_SHIFT|10|{\"shift\":6}"
     },
     {
       "char": "適",
@@ -2298,6 +2397,15 @@
       "key": "沿|E_STROKE_DETACH|7|{\"gap\":6}"
     },
     {
+      "char": "恩",
+      "grade": 6,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "恩|E_CROSS_SHIFT|6|{\"shift\":6}"
+    },
+    {
       "char": "胸",
       "grade": 6,
       "engineId": "E_STROKE_DETACH",
@@ -2357,6 +2465,15 @@
         "RAD_ITO_HEN"
       ],
       "key": "絹|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
+    },
+    {
+      "char": "憲",
+      "grade": 6,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "憲|E_CROSS_SHIFT|12|{\"shift\":6}"
     },
     {
       "char": "憲",
@@ -2429,6 +2546,15 @@
         "RAD_TOP_DOT"
       ],
       "key": "詞|E_STROKE_DETACH|5|{\"gap\":6}"
+    },
+    {
+      "char": "誌",
+      "grade": 6,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "誌|E_CROSS_SHIFT|10|{\"shift\":6}"
     },
     {
       "char": "誌",
@@ -2567,6 +2693,15 @@
     {
       "char": "窓",
       "grade": 6,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "窓|E_CROSS_SHIFT|7|{\"shift\":6}"
+    },
+    {
+      "char": "窓",
+      "grade": 6,
       "engineId": "E_STROKE_DETACH",
       "label": "1画目の接筆を離す",
       "tier": "EXEMPT",
@@ -2625,6 +2760,15 @@
       "key": "宙|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
+      "char": "忠",
+      "grade": 6,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "忠|E_CROSS_SHIFT|4|{\"shift\":6}"
+    },
+    {
       "char": "腸",
       "grade": 6,
       "engineId": "E_STROKE_DETACH",
@@ -2659,6 +2803,15 @@
         "RAD_TOP_DOT"
       ],
       "key": "討|E_STROKE_DETACH|5|{\"gap\":6}"
+    },
+    {
+      "char": "認",
+      "grade": 6,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "認|E_CROSS_SHIFT|10|{\"shift\":6}"
     },
     {
       "char": "認",
@@ -2721,6 +2874,15 @@
       "key": "肺|E_STROKE_DETACH|2|{\"gap\":6}"
     },
     {
+      "char": "秘",
+      "grade": 6,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "秘|E_CROSS_SHIFT|5|{\"shift\":6}"
+    },
+    {
       "char": "腹",
       "grade": 6,
       "engineId": "E_STROKE_DETACH",
@@ -2771,6 +2933,15 @@
     {
       "char": "忘",
       "grade": 6,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "忘|E_CROSS_SHIFT|3|{\"shift\":6}"
+    },
+    {
+      "char": "忘",
+      "grade": 6,
       "engineId": "E_STROKE_DETACH",
       "label": "1画目の接筆を離す",
       "tier": "EXEMPT",
@@ -2779,6 +2950,15 @@
         "RAD_TOP_DOT"
       ],
       "key": "忘|E_STROKE_DETACH|0|{\"gap\":6}"
+    },
+    {
+      "char": "密",
+      "grade": 6,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "心の点の位置ずれ（ガード検証）",
+      "tier": "TIER_1_TYPO",
+      "reason": "心の点の位置ずれは許容字形",
+      "key": "密|E_CROSS_SHIFT|3|{\"shift\":6}"
     },
     {
       "char": "密",
@@ -2847,22 +3027,7 @@
       "reason": "候補なし"
     },
     {
-      "char": "山",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "糸",
-      "grade": 1,
-      "reason": "採用可能な候補なし（EXEMPT・自動除外のみ）"
-    },
-    {
       "char": "七",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "出",
       "grade": 1,
       "reason": "候補なし"
     },
@@ -2872,98 +3037,13 @@
       "reason": "候補なし"
     },
     {
-      "char": "川",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "二",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
       "char": "入",
       "grade": 1,
       "reason": "候補なし"
     },
     {
-      "char": "文",
-      "grade": 1,
-      "reason": "採用可能な候補なし（EXEMPT・自動除外のみ）"
-    },
-    {
       "char": "力",
       "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "丸",
-      "grade": 2,
-      "reason": "候補なし"
-    },
-    {
-      "char": "弓",
-      "grade": 2,
-      "reason": "候補なし"
-    },
-    {
-      "char": "公",
-      "grade": 2,
-      "reason": "候補なし"
-    },
-    {
-      "char": "今",
-      "grade": 2,
-      "reason": "候補なし"
-    },
-    {
-      "char": "市",
-      "grade": 2,
-      "reason": "採用可能な候補なし（EXEMPT・自動除外のみ）"
-    },
-    {
-      "char": "心",
-      "grade": 2,
-      "reason": "採用可能な候補なし（EXEMPT・自動除外のみ）"
-    },
-    {
-      "char": "刀",
-      "grade": 2,
-      "reason": "候補なし"
-    },
-    {
-      "char": "冬",
-      "grade": 2,
-      "reason": "候補なし"
-    },
-    {
-      "char": "内",
-      "grade": 2,
-      "reason": "候補なし"
-    },
-    {
-      "char": "肉",
-      "grade": 2,
-      "reason": "候補なし"
-    },
-    {
-      "char": "父",
-      "grade": 2,
-      "reason": "候補なし"
-    },
-    {
-      "char": "分",
-      "grade": 2,
-      "reason": "候補なし"
-    },
-    {
-      "char": "方",
-      "grade": 2,
-      "reason": "採用可能な候補なし（EXEMPT・自動除外のみ）"
-    },
-    {
-      "char": "万",
-      "grade": 2,
       "reason": "候補なし"
     },
     {
@@ -2977,27 +3057,12 @@
       "reason": "候補なし"
     },
     {
-      "char": "衣",
-      "grade": 4,
-      "reason": "採用可能な候補なし（EXEMPT・自動除外のみ）"
-    },
-    {
       "char": "欠",
       "grade": 4,
       "reason": "候補なし"
     },
     {
-      "char": "必",
-      "grade": 4,
-      "reason": "採用可能な候補なし（EXEMPT・自動除外のみ）"
-    },
-    {
       "char": "久",
-      "grade": 5,
-      "reason": "候補なし"
-    },
-    {
-      "char": "布",
       "grade": 5,
       "reason": "候補なし"
     },

@@ -418,7 +418,10 @@
     var factor = GRID_RANK_FACTOR[state.grid];
     if (state.format === 'attack') {
       var eff = solvedCount() * factor;
-      return eff >= 16 ? 'S' : eff >= 12 ? 'A' : eff >= 9 ? 'B' : eff >= 6 ? 'C' : 'D';
+      /* 2026-12-15 シミュレーションで調整: 旧S=16は発見中央値3.5秒級でないと
+       * ほぼ到達不能だった（4×4で16問=平均3.75秒/問）。S=13（平均約4.6秒/問）
+       * を上限に段階を詰めた。RTA側は平均7秒/問でSとなり妥当なため据え置き。 */
+      return eff >= 13 ? 'S' : eff >= 10 ? 'A' : eff >= 8 ? 'B' : eff >= 5 ? 'C' : 'D';
     }
     if (solvedCount() < RTA_QUESTIONS) return '-';
     var sec = state.sessionPlayMs / 1000 / factor;

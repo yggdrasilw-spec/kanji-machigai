@@ -8,8 +8,8 @@ src/core/kanji_mistake_core.js と src/mode2/（template.html + app.js）から
 
 内蔵方針:
   - 要検品（quality=review）は児童向けに出題しないため内蔵しない。
-    例外: swap_parts（左右入替）は全件 review のため、目視確認した
-    明（2年）1件だけを curated として内蔵する（6種アクション網羅）。
+    swap_parts（左右入替）は自動検品（2026-12-15）で品質okになった
+    明（2年）を curated として内蔵する（6種アクション網羅）。
   - 学年ごとに Tier1 24件 + Tier2 6件（1字1件、アクション回転、スコア順）。
   - 内蔵レシピはお医者さんに必要なフィールドだけに絞る
     （modeData.doctor と、ヒント用の modeData.strokeTap を保持）。
@@ -34,7 +34,7 @@ CURATED = [
     ("建", "E_DOT_ADD_REMOVE"),          # tap_remove_dot 余分な点
     ("好", "E_HEN_HARAIAGE_FLAT"),       # drag_angle 払い上げ（Tier2）
     ("春", "E_RIGHT_HARAI_ORIGIN"),      # drag_slide 右払い交点（Tier2）
-    ("明", "E_HEN_TSUKURI_SWAP"),        # swap_parts 左右入替（review例外）
+    ("明", "E_HEN_TSUKURI_SWAP"),        # swap_parts 左右入替（自動検品で品質ok）
     ("道", "E_DOT_COUNT"),               # tap_remove_dot しんにょう2点（Tier2）
 ]
 PER_GRADE = {"TIER_1_TYPO": 24, "TIER_2_CALLIGRAPHY": 6}

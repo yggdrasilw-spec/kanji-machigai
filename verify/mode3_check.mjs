@@ -132,8 +132,8 @@ try {
       tier2: m.store.recipes.filter(r => r.tier === 'TIER_2_CALLIGRAPHY').length,
       redPen: m.store.recipes.filter(r => r.modeData && r.modeData.redPen).length };
   })()`);
-  check(embedded.sets === 12 && embedded.recipes >= 50 && embedded.redPen === embedded.recipes,
-    '内蔵セット12・レシピにredPenメタデータ', JSON.stringify(embedded));
+  check(embedded.sets === 24 && embedded.recipes >= 50 && embedded.redPen === embedded.recipes,
+    '内蔵セット24・レシピにredPenメタデータ', JSON.stringify(embedded));
   check(embedded.review === 0, '要検品（review）は内蔵されていない');
   check(await evaluate(`getComputedStyle(document.getElementById('notebookInner')).writingMode === 'vertical-rl'`),
     'ノートは縦書き（vertical-rl）');
@@ -223,13 +223,13 @@ try {
   check(await evaluate(`(() => {
     const m = window.__mode3;
     return m.state.targets.every(t => t.recipe.tier === 'TIER_2_CALLIGRAPHY') &&
-      m.playableSets().length === 10;
-  })()`), 'Tier2隔離・成立セット10冊');
+      m.playableSets().length === 20;
+  })()`), 'Tier2隔離・成立セット20冊');
   await evaluate(`document.querySelector('#modeRow button[data-mode="tier1"]').click()`);
   await sleep(200);
   check(await evaluate(`window.__mode3.state.targets.every(t => t.recipe.tier === 'TIER_1_TYPO') &&
-    window.__mode3.playableSets().length === 12`),
-    'Tier1にTier2が混ざらない・成立セット12冊');
+    window.__mode3.playableSets().length === 24`),
+    'Tier1にTier2が混ざらない・成立セット24冊');
   await evaluate(`document.querySelector('#gradeRow button[data-grade="1"]').click()`);
   await sleep(200);
   check(await evaluate(`window.__mode3.playableSets().every(s => s.grade === 1) &&
@@ -259,7 +259,7 @@ try {
              candReview: cands.filter(r => r._qualityLevel === 'review').length,
              sets: m.playableSets().length };
   })()`);
-  check(after.total > before && after.candReview === 0 && after.sets === 2,
+  check(after.total > before && after.candReview === 0 && after.sets === 4,
     '外部JSON読込・要検品は出題除外', JSON.stringify(after));
 
   /* --- リセット --- */

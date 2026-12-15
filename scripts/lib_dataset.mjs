@@ -245,7 +245,7 @@ export function gradeSafeSentence(text, grade, allowedByGrade) {
 
 export const DATASET_META = {
   dataset: 'kanji-machigai-phase2',
-  datasetVersion: '1.0.0',
+  datasetVersion: '1.1.0',
   schema: 'kanji_recipe_schema_v1',
   schemaVersion: '1.0.0',
   license: 'CC BY-SA 3.0',

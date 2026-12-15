@@ -29,7 +29,23 @@ function getKanji(ch) {
 function getCandidates(ch) {
   if (!candCache.has(ch)) {
     const K = getKanji(ch);
-    candCache.set(ch, K ? Core.detectCandidates(K, GUARD, 8) : []);
+    const cands = K ? Core.detectCandidates(K, GUARD, 8) : [];
+    // 候補なし字への手作りレシピ（data/manual_recipes.json）も候補へ含める。
+    // 学年別JSONのレシピとキーで紐付くよう、バッチ生成と同じ生成経路を使う。
+    if (K) {
+      for (const def of (EMBEDDED.manual || []).filter((d) => d.char === ch)) {
+        const cand = Core.buildManualCandidate(K, GUARD, def.engineId, def.targetIdx, def.opts || {});
+        if (!cand) continue;
+        cand.label = def.label;
+        cand.score = 90;
+        if (def.tierOverride) {
+          cand.defaultTier = def.tierOverride;
+          cand.tier = def.tierOverride;
+        }
+        if (!cands.some((c) => c.key() === cand.key())) cands.push(cand);
+      }
+    }
+    candCache.set(ch, cands);
   }
   return candCache.get(ch);
 }

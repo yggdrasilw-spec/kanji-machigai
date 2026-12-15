@@ -1,0 +1,284 @@
+{
+ "meta": {
+  "note": "候補なし35字への手作りレシピ定義（2026-12-15）。batch_generate_1026.mjs が buildManualCandidate で生成し、品質okとして組み込む。tierOverride は長短・接筆の揺れに近いものを Tier2 へ隔離するため。skipped は無理に作らなかった字と理由。",
+  "source": "KanjiVG r20260714 筆画に対する既存エンジン18種の手動指定"
+ },
+ "recipes": [
+  {
+   "char": "山",
+   "engineId": "E_VBAR_PIERCE_CLOSE",
+   "label": "1画目中央縦画を下へ突き抜け",
+   "opts": {
+    "amount": 11
+   },
+   "reason": "中央縦画が下の横画を突き抜ける定番の誤字。検出漏れは下辺が竪折で横画扱いされないため",
+   "targetIdx": 0
+  },
+  {
+   "char": "糸",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "6画目の点を抜く",
+   "opts": {},
+   "reason": "下部「小」の右点忘れ。EXEMPTははね有無のみで点欠落は対象外",
+   "targetIdx": 5
+  },
+  {
+   "char": "出",
+   "engineId": "E_VBAR_PIERCE_CLOSE",
+   "label": "1画目中央縦画が下段に届かない",
+   "opts": {
+    "amount": -28
+   },
+   "reason": "貫通縦画が下段まで届かない誤字",
+   "targetIdx": 0
+  },
+  {
+   "char": "川",
+   "engineId": "E_VBAR_PIERCE_CLOSE",
+   "label": "2画目中画を右画並みに長く",
+   "opts": {
+    "amount": 17
+   },
+   "reason": "長短の揺れに近いためTier2隔離",
+   "targetIdx": 1,
+   "tierOverride": "TIER_2_CALLIGRAPHY"
+  },
+  {
+   "char": "二",
+   "engineId": "E_HBAR_LENGTH_SWAP",
+   "label": "上下横画の長短逆転",
+   "opts": {},
+   "reason": "天と同様に長短は許容寄りのためTier2隔離",
+   "targetIdx": 0,
+   "tierOverride": "TIER_2_CALLIGRAPHY"
+  },
+  {
+   "char": "文",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "1画目の点を抜く",
+   "opts": {
+    "variant": "remove"
+   },
+   "reason": "亠の点忘れ。EXEMPTは接筆離れのみ",
+   "targetIdx": 0
+  },
+  {
+   "char": "丸",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "3画目の点を抜く",
+   "opts": {
+    "variant": "remove"
+   },
+   "reason": "点忘れで九になる別字化",
+   "targetIdx": 2
+  },
+  {
+   "char": "弓",
+   "engineId": "E_HBAR_PIERCE_CLOSE",
+   "label": "2画目中横画を右枠から突き抜け",
+   "opts": {
+    "amount": 12
+   },
+   "reason": "内部横画の突き抜け。12pxで微小突き出し許容と区別",
+   "targetIdx": 1
+  },
+  {
+   "char": "公",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "4画目の点を抜く",
+   "opts": {
+    "variant": "remove"
+   },
+   "reason": "厶の点忘れ",
+   "targetIdx": 3
+  },
+  {
+   "char": "今",
+   "engineId": "E_HBAR_PIERCE_CLOSE",
+   "label": "3画目中横画を長く書きすぎ",
+   "opts": {
+    "amount": 18
+   },
+   "reason": "長短の揺れに近いためTier2隔離",
+   "targetIdx": 2,
+   "tierOverride": "TIER_2_CALLIGRAPHY"
+  },
+  {
+   "char": "市",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "1画目の点を抜く",
+   "opts": {
+    "variant": "remove"
+   },
+   "reason": "亠の点忘れ",
+   "targetIdx": 0
+  },
+  {
+   "char": "心",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "4画目の点を抜く",
+   "opts": {},
+   "reason": "右点忘れ。ガードは位置ずれのみEXEMPTで欠落は対象外と明記",
+   "targetIdx": 3
+  },
+  {
+   "char": "刀",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "余分な点を打つ",
+   "opts": {},
+   "reason": "点追加で刃になる別字化",
+   "targetIdx": 1
+  },
+  {
+   "char": "冬",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "4画目の点を抜く",
+   "opts": {},
+   "reason": "にすいの上点忘れ",
+   "targetIdx": 3
+  },
+  {
+   "char": "内",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "4画目の点を抜く",
+   "opts": {
+    "variant": "remove"
+   },
+   "reason": "人の右点忘れ",
+   "targetIdx": 3
+  },
+  {
+   "char": "肉",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "6画目の点を抜く",
+   "opts": {
+    "variant": "remove"
+   },
+   "reason": "下点忘れ",
+   "targetIdx": 5
+  },
+  {
+   "char": "父",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "2画目の点を抜く",
+   "opts": {
+    "variant": "remove"
+   },
+   "reason": "右上点忘れ",
+   "targetIdx": 1
+  },
+  {
+   "char": "分",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "余分な点を打つ",
+   "opts": {},
+   "reason": "刀部分への点追加",
+   "targetIdx": 3
+  },
+  {
+   "char": "方",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "1画目の点を抜く",
+   "opts": {
+    "variant": "remove"
+   },
+   "reason": "亠の点忘れ",
+   "targetIdx": 0
+  },
+  {
+   "char": "万",
+   "engineId": "E_CROSS_SHIFT",
+   "label": "3画目左払いが下がって横画と離れる",
+   "opts": {},
+   "reason": "接筆の有無は許容寄りのためTier2隔離",
+   "targetIdx": 2,
+   "tierOverride": "TIER_2_CALLIGRAPHY"
+  },
+  {
+   "char": "衣",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "1画目の点を抜く",
+   "opts": {
+    "variant": "remove"
+   },
+   "reason": "亠の点忘れ。はね有無はEXEMPTのため不使用",
+   "targetIdx": 0
+  },
+  {
+   "char": "必",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "1画目の点を抜く",
+   "opts": {},
+   "reason": "上点忘れで心になる別字化",
+   "targetIdx": 0
+  },
+  {
+   "char": "布",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "余分な点を打つ",
+   "opts": {},
+   "reason": "点追加で市と混同する誤字",
+   "targetIdx": 1
+  },
+  {
+   "char": "忘",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "targetIdx": 0,
+   "opts": {
+    "variant": "remove"
+   },
+   "label": "1画目の点を抜く",
+   "reason": "亠の点忘れ。心の点位置ずれレシピを許容字形として除外した結果、候補なしになるため追加"
+  }
+ ],
+ "skipped": [
+  {
+   "char": "一",
+   "reason": "二化には横画追加エンジンがなく、点追加では二にならない。長短のみは許容範囲"
+  },
+  {
+   "char": "気",
+   "reason": "画省略はエンジンの意味論外。はね除去は複合画で形が崩壊する"
+  },
+  {
+   "char": "九",
+   "reason": "丸化の点位置が手動固定配置と合わず、はね除去で形が崩壊する"
+  },
+  {
+   "char": "七",
+   "reason": "はね除去で形が崩壊し、縦画始点の短縮エンジンがない"
+  },
+  {
+   "char": "人",
+   "reason": "入化には右払い始点を頂点へ上げる移動が必要でエンジンにない。接筆離れはEXEMPT"
+  },
+  {
+   "char": "入",
+   "reason": "人化には始点を大きく下げる必要があり固定シフトでは不足。接筆はEXEMPT"
+  },
+  {
+   "char": "力",
+   "reason": "はね除去で下部斜画が消失し、左払い始点を下げる手段がない"
+  },
+  {
+   "char": "友",
+   "reason": "画省略は意味論外、横画左端の突き抜けは手動に始点ストレッチがなく、交差ずれは揺れ範囲"
+  },
+  {
+   "char": "区",
+   "reason": "乂省略は意味論外、かくしがまえの折れ・接筆はEXEMPT、点追加は不自然"
+  },
+  {
+   "char": "欠",
+   "reason": "次との混同は2点追加が必要で手動DOTは1点のみ"
+  },
+  {
+   "char": "久",
+   "reason": "右払い始点・交差ずれは揺れ範囲で、短左払い横画化も傾きが急で不自然"
+  },
+  {
+   "char": "処",
+   "reason": "几のはね除去で形が崩壊し、他は交差・長短の揺れのみ"
+  }
+ ]
+}

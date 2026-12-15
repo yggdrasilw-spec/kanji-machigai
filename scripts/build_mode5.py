@@ -11,7 +11,7 @@ src/core/kanji_mistake_core.js と src/mode5/（template.html + app.js）から
   - 学年ごとに Tier1 24件 + Tier2 6件（curated を含む、1字1件、
     エンジン回転、スコア順）＝合計180件。
   - MD例示のうち舟は配当外、和の左右入替は要検品のため内蔵せず、
-    品質okの定番パターン（犬・校・神・建・道・反）で補う。
+    品質okの定番パターン（犬・校・神・建・道・紙）で補う。
   - 内蔵レシピは工程5に必要なフィールドだけに絞る
     （shortExplanation / targetStrokeIndices / ヒント用 modeData.strokeTap）。
 
@@ -39,7 +39,7 @@ CURATED = [
     ("顔", "E_SHORT_HARAI_TO_HBAR", "TIER_2_CALLIGRAPHY"),  # 短い左払い横画化（2年。新は要検品のため代替）
     ("道", "E_DOT_COUNT", "TIER_2_CALLIGRAPHY"),      # しんにょう2点（2年）
     ("神", "E_RADICAL_ONE_STROKE_DIFF", "TIER_1_TYPO"),  # 部首1画違い（3年）
-    ("反", "E_SHORT_HARAI_TO_HBAR", "TIER_2_CALLIGRAPHY"),  # 短い左払い横画化（3年）
+    ("紙", "E_SHORT_HARAI_TO_HBAR", "TIER_2_CALLIGRAPHY"),  # 短い左払い横画化（2年。反は自動検品で要検品へ降格のため差し替え）
     ("建", "E_DOT_ADD_REMOVE", "TIER_1_TYPO"),        # 余分な点（4年）
     ("好", "E_HEN_HARAIAGE_FLAT", "TIER_2_CALLIGRAPHY"),  # 払い上げ水平化（4年）
     ("博", "E_DOT_ADD_REMOVE", "TIER_1_TYPO"),        # 点消失（4年）
