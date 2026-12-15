@@ -9,7 +9,7 @@
 | 0 | 統一レシピJSONスキーマ＋例外ガード辞書v2＋サンプル3字 | **完了** |
 | 1 | 全エンジン統合スタジオv3（生成・1,026字バッチ検品） | **完了** |
 | 2 | 1,026字バッチ生成＋メタデータ自動付与＋品質チェッカー | **完了** |
-| 3 | 児童向け5モード（画タップ／かんじお医者さん／赤ペン先生／16マス・ニセモノ探し／じわじわアハ） | |
+| 3 | 児童向け5モード（画タップ／かんじお医者さん／赤ペン先生／16マス・ニセモノ探し／じわじわアハ） | 工程1（画タップ）完了 |
 | 4 | 5モード全部のせ統合＋配布用単一HTML書き出し | |
 
 方針の詳細は `prompts/`（00_master_context.md が共通仕様、01〜09が工程別仕様）。画面前提は Chromebook 1366×768 横長・スクロールなし。配布物は完全オフライン単一HTML（外部CDN・フォント・API禁止）、児童の個人情報は保存しない（localStorageの匿名進捗のみ）。
@@ -35,13 +35,17 @@
 - `scripts/build_studio.py` KanjiVG 1,026字・学年表・ガード辞書・エンジン台帳を埋め込み、完全オフライン単一HTMLを生成
 - `dist/kanji_studio_v3.html`／`studio/kanji_studio_v3.html`／ルート`index.html` 生成物（同一内容、Pages公開用はルート）
 - `verify/` 検証スクリプト（Node数値検証・headless Chromium操作検証）とスクリーンショット・書き出しサンプル
-- `src/` Phase 3以降の開発
+- `src/core/kanji_mistake_core.js` 児童向け5モード共通コア（SVG描画・morph・ヒットエリア・RecipeStore）
+- `src/mode1/` 工程1「どこが変？ピンポイント画タップ」ソース（template.html＋app.js）
+- `scripts/build_mode1.py` 品質okレシピ190問を内蔵し単一HTMLを生成
+- `dist/mode1_stroke_tap.html`／`mode1/index.html` 工程1生成物（同一内容、Pages公開は `/mode1/`）
 
-ビルド：`python3 scripts/build_studio.py`
+ビルド：`python3 scripts/build_studio.py`（スタジオ）／`python3 scripts/build_mode1.py`（工程1画タップ）
 Phase 2パイプライン：`node scripts/batch_generate_1026.mjs` → `node scripts/merge_sentences.mjs --write` → `node scripts/validate_dataset.mjs`（詳細は `docs/phase2-dataset.md`）
 検証：`python3 scripts/validate_schema.py`（スキーマ準拠・誤爆テスト・1,026字充足）、
 `node verify/coverage_check.mjs`（全1,026字候補生成・NaN/枠外・カバレッジ）、
-`node verify/browser_check.mjs`（1366×768で3タブ操作・コンソールエラー・1画面収まり）
+`node verify/browser_check.mjs`（1366×768で3タブ操作・コンソールエラー・1画面収まり）、
+`node verify/mode1_check.mjs`（画タップ：3段階ヒント・点忘れ・修復・Tier2隔離・外部JSON読込）
 
 ## ライセンスと帰属
 

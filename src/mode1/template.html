@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>どこが変？ピンポイント画タップ</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", sans-serif;
+    background: linear-gradient(160deg, #fff7e6 0%, #ffeef4 55%, #e8f4ff 100%);
+    color: #263238; user-select: none; -webkit-user-select: none;
+  }
+  #app { width: 1366px; height: 768px; margin: 0 auto; position: relative;
+         display: flex; flex-direction: column; padding: 14px 22px 10px; }
+  header { height: 64px; flex: none; display: flex; align-items: center; gap: 18px; }
+  h1 { font-size: 30px; letter-spacing: 1px; white-space: nowrap; }
+  h1 .accent { color: #e53935; }
+  #dots { display: flex; gap: 7px; margin-left: 8px; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; background: #fff;
+         border: 3px solid #b0bec5; }
+  .dot.done { background: #66bb6a; border-color: #43a047; }
+  .dot.missed { background: #ffb74d; border-color: #fb8c00; }
+  .dot.now { border-color: #e53935; transform: scale(1.25); }
+  #combo { margin-left: auto; font-size: 22px; font-weight: bold; color: #ef6c00;
+           min-width: 170px; text-align: right; }
+  #tierBadge { font-size: 17px; font-weight: bold; padding: 6px 14px; border-radius: 999px;
+               background: #e53935; color: #fff; white-space: nowrap; }
+  #tierBadge.tier2 { background: #6a1b9a; }
+  main { flex: 1; display: flex; gap: 22px; min-height: 0; }
+  #stageWrap { flex: 1; display: flex; flex-direction: column; align-items: center; }
+  #questionLine { height: 52px; flex: none; display: flex; align-items: center;
+                  font-size: 27px; font-weight: bold; }
+  #card { width: 512px; height: 512px; background: #fff; border-radius: 24px;
+          border: 5px solid #90caf9; box-shadow: 0 6px 0 rgba(38,50,56,.12);
+          display: flex; align-items: center; justify-content: center; position: relative; }
+  #card.correct { border-color: #66bb6a; }
+  #kanjiBox { width: 480px; height: 480px; }
+  #kanjiBox svg { width: 480px; height: 480px; touch-action: manipulation; }
+  .pulse path[stroke="#e53935"] { animation: kmcPulse .55s ease-in-out infinite alternate; }
+  @keyframes kmcPulse { from { opacity: .45; } to { opacity: 1; } }
+  #message { height: 74px; flex: none; width: 760px; max-width: 100%;
+             display: flex; align-items: center; justify-content: center; text-align: center;
+             font-size: 23px; line-height: 1.35; padding: 4px 10px; }
+  aside { width: 330px; flex: none; display: flex; flex-direction: column; gap: 10px; }
+  .panel { background: rgba(255,255,255,.88); border: 3px solid #cfd8dc;
+           border-radius: 18px; padding: 10px 14px; }
+  .panel h2 { font-size: 18px; margin-bottom: 9px; color: #455a64; }
+  .btnRow { display: flex; flex-wrap: wrap; gap: 6px; }
+  button { font-family: inherit; font-size: 18px; font-weight: bold; cursor: pointer;
+           border: 3px solid #90a4ae; background: #fff; color: #37474f;
+           border-radius: 999px; padding: 7px 14px; }
+  button:active { transform: scale(.96); }
+  button.on { background: #42a5f5; border-color: #1e88e5; color: #fff; }
+  button:disabled { opacity: .45; cursor: default; transform: none; }
+  #gradeRow button { width: 35px; font-size: 14px; padding: 7px 0; text-align: center; }
+  #hintPanel { height: 132px; flex: none; }
+  #hintText { font-size: 20px; line-height: 1.5; }
+  #hintText b { color: #c62828; }
+  #actionRow { display: flex; gap: 10px; }
+  #giveupBtn { flex: 1; background: #fff3e0; border-color: #ffb74d; }
+  #nextBtn { flex: 1; background: #66bb6a; border-color: #43a047; color: #fff;
+             font-size: 22px; padding: 12px 0; }
+  .small { font-size: 15px; color: #607d8b; line-height: 1.45; }
+  .toolRow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .toolRow button { font-size: 15px; padding: 6px 11px; }
+  label.toggle { font-size: 16px; font-weight: bold; display: flex; gap: 6px; align-items: center; }
+  label.toggle input { width: 20px; height: 20px; }
+  footer { height: 30px; flex: none; display: flex; align-items: center;
+           font-size: 13px; color: #78909c; gap: 16px; }
+  #resultOverlay { position: absolute; inset: 0; display: none;
+                   align-items: center; justify-content: center;
+                   background: rgba(38,50,56,.45); z-index: 10; }
+  #resultOverlay.show { display: flex; }
+  #resultCard { background: #fff; border-radius: 26px; border: 5px solid #66bb6a;
+                padding: 34px 54px; text-align: center; }
+  #resultCard h2 { font-size: 40px; margin-bottom: 12px; }
+  #resultCard p { font-size: 24px; margin-bottom: 20px; line-height: 1.5; }
+  #againBtn { background: #66bb6a; border-color: #43a047; color: #fff;
+              font-size: 24px; padding: 12px 36px; }
+  #dropHint { position: absolute; inset: 10px; border: 5px dashed #42a5f5; border-radius: 24px;
+              display: none; align-items: center; justify-content: center; z-index: 20;
+              background: rgba(227,242,253,.85); font-size: 32px; font-weight: bold; color: #1565c0;
+              pointer-events: none; }
+  #dropHint.show { display: flex; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>どこが<span class="accent">変</span>？ピンポイント画タップ</h1>
+    <div id="dots" aria-label="進捗"></div>
+    <div id="combo"></div>
+    <div id="tierBadge">まちがい漢字</div>
+  </header>
+  <main>
+    <section id="stageWrap">
+      <div id="questionLine">まちがっている画を タップしよう！</div>
+      <div id="card"><div id="kanjiBox"></div></div>
+      <div id="message"></div>
+    </section>
+    <aside>
+      <div class="panel">
+        <h2>学年</h2>
+        <div class="btnRow" id="gradeRow"></div>
+      </div>
+      <div class="panel">
+        <h2>モード</h2>
+        <div class="btnRow" id="modeRow">
+          <button data-mode="tier1" class="on">まちがい漢字</button>
+          <button data-mode="tier2">きれいな字チェック</button>
+          <button data-mode="weak">にがてリベンジ</button>
+        </div>
+      </div>
+      <div class="panel" id="hintPanel">
+        <h2>ヒント</h2>
+        <div id="hintText">まちがいだと 思う画を タップしてね。</div>
+      </div>
+      <div id="actionRow">
+        <button id="giveupBtn">ギブアップ</button>
+        <button id="nextBtn" disabled>つぎへ ▶</button>
+      </div>
+      <div class="panel">
+        <div class="toolRow">
+          <label class="toggle"><input type="checkbox" id="autoNext">じどうで つぎへ</label>
+          <button id="loadBtn">JSON読込</button>
+          <button id="resetBtn">きろくリセット</button>
+          <input type="file" id="fileInput" accept=".json,application/json" multiple hidden>
+        </div>
+        <p class="small" id="poolInfo"></p>
+      </div>
+    </aside>
+  </main>
+  <footer>
+    <span>筆画データ：KanjiVG（CC BY-SA 3.0）を改変して誤字を生成しています。</span>
+    <span id="progressInfo"></span>
+  </footer>
+  <div id="resultOverlay">
+    <div id="resultCard">
+      <h2>おつかれさま！</h2>
+      <p id="resultText"></p>
+      <button id="againBtn">もういちど</button>
+    </div>
+  </div>
+  <div id="dropHint">レシピJSONを ここに ドロップ</div>
+</div>
+<script>
+/*__EMBEDDED_DATA__*/
+</script>
+<script>
+/*__CORE_JS__*/
+</script>
+<script>
+/*__APP_JS__*/
+</script>
+</body>
+</html>
