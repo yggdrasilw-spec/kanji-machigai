@@ -545,7 +545,7 @@ window.__EMBEDDED_RECIPES__ = [{"id":"K_EOAK_01","char":"上","grade":1,"tier":"
       (json.quality || []).forEach(function (q) { if (q && q.id) quality[q.id] = q.level; });
     } else if (isRecipe(json)) list = [json];
     return list.filter(isRecipe).map(function (r) {
-      if (quality[r.id] && !r._qualityLevel) {
+      if (quality[r.id]) {
         r = Object.assign({}, r, { _qualityLevel: quality[r.id] });
       }
       return r;

@@ -535,7 +535,7 @@ window.__KANJI_STROKES__ = {"花":["M17,29.77c3,0.73,6.35,0.54,9.37,0.29c16.22-1
       (json.quality || []).forEach(function (q) { if (q && q.id) quality[q.id] = q.level; });
     } else if (isRecipe(json)) list = [json];
     return list.filter(isRecipe).map(function (r) {
-      if (quality[r.id] && !r._qualityLevel) {
+      if (quality[r.id]) {
         r = Object.assign({}, r, { _qualityLevel: quality[r.id] });
       }
       return r;
