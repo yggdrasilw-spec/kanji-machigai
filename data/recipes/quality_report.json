@@ -1,9 +1,9 @@
 {
   "dataset": "kanji-machigai-phase2",
   "ok": true,
-  "totalRecipes": 5399,
-  "charsWithRecipes": 1014,
-  "coverageRate": 98.8,
+  "totalRecipes": 5648,
+  "charsWithRecipes": 1013,
+  "coverageRate": 98.7,
   "missingChars": [
     {
       "char": "一",
@@ -34,6 +34,10 @@
       "grade": 1
     },
     {
+      "char": "万",
+      "grade": 2
+    },
+    {
       "char": "友",
       "grade": 2
     },
@@ -55,111 +59,109 @@
     }
   ],
   "tierCount": {
-    "TIER_1_TYPO": 4147,
-    "TIER_2_CALLIGRAPHY": 1252
+    "TIER_1_TYPO": 4455,
+    "TIER_2_CALLIGRAPHY": 1193
   },
   "gradeTier": {
     "1": {
-      "TIER_1_TYPO": 188,
+      "TIER_1_TYPO": 222,
       "TIER_2_CALLIGRAPHY": 60
     },
     "2": {
-      "TIER_2_CALLIGRAPHY": 174,
-      "TIER_1_TYPO": 564
+      "TIER_2_CALLIGRAPHY": 163,
+      "TIER_1_TYPO": 611
     },
     "3": {
-      "TIER_1_TYPO": 831,
-      "TIER_2_CALLIGRAPHY": 234
+      "TIER_1_TYPO": 889,
+      "TIER_2_CALLIGRAPHY": 219
     },
     "4": {
-      "TIER_1_TYPO": 855,
-      "TIER_2_CALLIGRAPHY": 258
+      "TIER_1_TYPO": 914,
+      "TIER_2_CALLIGRAPHY": 250
     },
     "5": {
-      "TIER_1_TYPO": 874,
-      "TIER_2_CALLIGRAPHY": 273
+      "TIER_1_TYPO": 931,
+      "TIER_2_CALLIGRAPHY": 260
     },
     "6": {
-      "TIER_1_TYPO": 835,
-      "TIER_2_CALLIGRAPHY": 253
+      "TIER_1_TYPO": 888,
+      "TIER_2_CALLIGRAPHY": 241
     }
   },
   "engineCount": {
-    "E_HBAR_PIERCE_CLOSE": 1620,
-    "E_STROKE_DETACH": 499,
-    "E_VBAR_PIERCE_CLOSE": 497,
+    "E_HBAR_PIERCE_CLOSE": 1572,
+    "E_STROKE_DETACH": 449,
+    "E_VBAR_PIERCE_CLOSE": 455,
     "E_HEN_HARAIAGE_FLAT": 204,
-    "E_HBAR_LENGTH_SWAP": 294,
-    "E_VERTICAL_BALANCE": 243,
-    "E_DOT_ADD_REMOVE": 634,
-    "E_HANE_TOME": 224,
+    "E_DOT_ADD_REMOVE": 635,
+    "E_HBAR_LENGTH_SWAP": 286,
+    "E_VERTICAL_BALANCE": 212,
+    "E_VBAR_COUNT": 83,
+    "E_HANE_TOME": 217,
+    "E_HBAR_COUNT": 395,
     "E_HEN_TSUKURI_SWAP": 464,
     "E_KIHEN_LONG_HARAI": 32,
     "E_RADICAL_ONE_STROKE_DIFF": 98,
     "E_RIGHT_HARAI_ORIGIN": 120,
-    "E_VERTICAL_SPLIT": 70,
-    "E_SHORT_HARAI_TO_HBAR": 176,
+    "E_SHORT_HARAI_TO_HBAR": 175,
+    "E_VERTICAL_SPLIT": 60,
     "E_TSUKURI_ONE_POINT": 105,
-    "E_DOT_COUNT": 68,
-    "E_LONG_HARAI_CROSS_SHIFT": 46,
-    "E_CROSS_SHIFT": 5
+    "E_DOT_COUNT": 86
   },
   "fileStats": {
     "1": {
-      "bytes": 1097645,
-      "recipeCount": 248,
+      "bytes": 1267739,
+      "recipeCount": 282,
       "charCount": 73
     },
     "2": {
-      "bytes": 4248678,
-      "recipeCount": 738,
-      "charCount": 159
+      "bytes": 4494195,
+      "recipeCount": 774,
+      "charCount": 158
     },
     "3": {
-      "bytes": 6385127,
-      "recipeCount": 1065,
+      "bytes": 6693393,
+      "recipeCount": 1108,
       "charCount": 199
     },
     "4": {
-      "bytes": 7052185,
-      "recipeCount": 1113,
+      "bytes": 7416566,
+      "recipeCount": 1164,
       "charCount": 201
     },
     "5": {
-      "bytes": 7546558,
-      "recipeCount": 1147,
+      "bytes": 7868596,
+      "recipeCount": 1191,
       "charCount": 192
     },
     "6": {
-      "bytes": 7057928,
-      "recipeCount": 1088,
+      "bytes": 7380767,
+      "recipeCount": 1129,
       "charCount": 190
     }
   },
-  "exemptExcluded": 242,
-  "autoExcluded": 22,
+  "exemptExcluded": 289,
+  "autoExcluded": 2,
   "autoExcludedByReason": {
-    "同一要素の左右入替": 2,
-    "心の点の位置ずれは許容字形": 20
+    "同一要素の左右入替": 2
   },
-  "reviewCount": 423,
+  "reviewCount": 379,
   "reviewReasons": {
     "寝かせる角度変化が小さい": 98,
-    "変形量が小さい": 92,
-    "お医者さん操作のドラッグ距離が短い": 74,
-    "縦画バランスはTier2候補として要検品": 243,
-    "検出スコアが低い": 277,
-    "接筆の間隔が小さい／別画に近い": 27,
-    "追加・伸長部分が他の画に重なってほぼ見えない": 26,
+    "変形量が小さい": 90,
+    "お医者さん操作のドラッグ距離が短い": 65,
+    "縦画バランスはTier2候補として要検品": 212,
+    "検出スコアが低い": 245,
+    "接筆の間隔が小さい／別画に近い": 26,
+    "追加・伸長部分が他の画に重なってほぼ見えない": 25,
     "突き抜け先が幾何で確認できない": 8,
     "入替前の部品の重なりが大きい（slotGap）": 2,
     "変形量が大きい": 3,
-    "長左払いの変形量が小さい": 11,
     "向きの変化が小さい": 6,
     "閉じ込みが幾何で確認できない": 1,
     "右払い曲線の交差増加が大きい": 1
   },
-  "sentenceTotal": 5399,
+  "sentenceTotal": 5648,
   "fallbackSentences": 0,
   "maxDeviationPx": -1.73,
   "sentenceSets": 24,
@@ -196,5 +198,8 @@
     }
   },
   "errors": [],
-  "warnings": []
+  "warnings": [
+    "エンジン E_LONG_HARAI_CROSS_SHIFT のレシピが0件",
+    "エンジン E_CROSS_SHIFT のレシピが0件"
+  ]
 }

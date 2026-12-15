@@ -92,6 +92,8 @@ function categoryHint(recipe) {
     case 'E_CROSS_SHIFT': return '線の交わる場所';
     case 'E_VERTICAL_SPLIT': return 'たて画のつながり';
     case 'E_VERTICAL_BALANCE': return 'たて画の位置・バランス';
+    case 'E_HBAR_COUNT': return 'よこ画の本数';
+    case 'E_VBAR_COUNT': return 'たて画の本数';
     default: return Core.ENGINE_META[recipe.engineId]?.category || '字の形';
   }
 }
@@ -178,6 +180,16 @@ function adviceSet(recipe, info) {
       `${s}の たて画は、決まった位置に 下ろそう。`,
       ['たて画は どこに 置いても よいよ。', 'たて画を なくそう。', 'たて画を はしに よせよう。'],
     ],
+    E_VBAR_COUNT: p.barCount > p.baseBarCount
+      ? [`${pos}の たて画は ${p.baseBarCount}本だよ。よけいな1本を なくそう。`,
+         [`たて画は ${p.barCount}本で よいよ。`, 'たて画は 多いほど よいよ。', 'たて画を 点に しよう。']]
+      : [`${pos}の たて画は ${p.baseBarCount}本だよ。1本 足りないから 書き足そう。`,
+         [`たて画は ${p.barCount}本で よいよ。`, 'たて画は 少ないほど よいよ。', 'たて画を 点に しよう。']],
+    E_HBAR_COUNT: p.barCount > p.baseBarCount
+      ? [`${pos}の よこ画は ${p.baseBarCount}本だよ。よけいな1本を なくそう。`,
+         [`よこ画は ${p.barCount}本で よいよ。`, 'よこ画は 多いほど よいよ。', 'よこ画を 点に しよう。']]
+      : [`${pos}の よこ画は ${p.baseBarCount}本だよ。1本 足りないから 書き足そう。`,
+         [`よこ画は ${p.barCount}本で よいよ。`, 'よこ画は 少ないほど よいよ。', 'よこ画を 点に しよう。']],
   };
   const [correct, pool] = sets[recipe.engineId] || [
     Core.ENGINE_META[recipe.engineId]?.advice || '教科書の字を よく見て たしかめよう。',
@@ -197,9 +209,11 @@ function doctorAction(recipe, info) {
   const virtual = recipe.virtualStrokes || [];
   const isRemoval = p.removedDots > 0 ||
     (p.dotCount !== undefined && p.baseDotCount !== undefined && p.dotCount < p.baseDotCount) ||
+    (p.barCount !== undefined && p.baseBarCount !== undefined && p.barCount < p.baseBarCount) ||
     virtual.some((v) => v.role === 'removed_stroke_marker');
   const isAddition = p.addedDots > 0 ||
     (p.dotCount !== undefined && p.baseDotCount !== undefined && p.dotCount > p.baseDotCount) ||
+    (p.barCount !== undefined && p.baseBarCount !== undefined && p.barCount > p.baseBarCount) ||
     virtual.some((v) => v.role === 'added_stroke');
   // doctor.type は「治療アクション」: 点が足りない誤字はタップで点を打ち、
   // 余分な点がある誤字はタップで点を消す（Phase 3 工程2仕様）。
@@ -296,7 +310,7 @@ export function enrichRecipe(recipe, ctx = {}) {
   } else {
     // れっか3点化など、消えた画（opacity 0）の位置を点忘れヒットエリアにする
     const faded = out.mistakeStrokes.find((m) => (m.opacity ?? 1) < 0.5 && m.index < out.strokeCount);
-    if (faded && (out.engineId === 'E_DOT_COUNT' || out.engineId === 'E_DOT_ADD_REMOVE')) {
+    if (faded && (out.engineId === 'E_DOT_COUNT' || out.engineId === 'E_DOT_ADD_REMOVE' || out.engineId === 'E_HBAR_COUNT' || out.engineId === 'E_VBAR_COUNT')) {
       const c = Core.centroid(pathPoints(faded.d));
       strokeTap.missingDotHitArea = { cx: Core.r2(c[0]), cy: Core.r2(c[1]), r: 9 };
     }
@@ -322,6 +336,10 @@ export function enrichRecipe(recipe, ctx = {}) {
     body = prm.pierceAmount < 0 ? 'よこ画が わくの中に とじこもっているよ。' : 'よこ画が わくを つきぬけているよ。';
   else if (out.engineId === 'E_DOT_ADD_REMOVE')
     body = prm.addedDots > 0 ? 'よけいな点が あるよ。' : '点が たりないよ。';
+  else if (out.engineId === 'E_HBAR_COUNT')
+    body = prm.barCount > prm.baseBarCount ? 'よこ画が 1本 多いよ。' : 'よこ画が 1本 たりないよ。';
+  else if (out.engineId === 'E_VBAR_COUNT')
+    body = prm.barCount > prm.baseBarCount ? 'たて画が 1本 多いよ。' : 'たて画が 1本 たりないよ。';
   const explanation = `「${out.char}」の字は、${body}`;
   out.shortExplanation = explanation.slice(0, 80);
   return out;

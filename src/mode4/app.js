@@ -85,7 +85,7 @@
     return a;
   }
   function refillQueue() {
-    var p = shuffle(pool());
+    var p = Core.balancedOrder(pool());
     if (p.length > 1 && p[0].id === state.lastRecipeId) {
       var t = p[0]; p[0] = p[1]; p[1] = t;
     }

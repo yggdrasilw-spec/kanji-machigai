@@ -58,7 +58,7 @@
   function buildQueue() {
     var p = pool();
     sessionLen = Math.min(SESSION_LEN, p.length);
-    return shuffle(p).slice(0, sessionLen);
+    return Core.balancedOrder(p).slice(0, sessionLen);
   }
 
   /* ---------- 表示 ---------- */

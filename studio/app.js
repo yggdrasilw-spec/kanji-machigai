@@ -632,6 +632,8 @@ function initBatch() {
   $('btnReject').addEventListener('click', () => setItemStatus('ng'));
   $('btnTierToggle').addEventListener('click', toggleItemTier);
   $('btnToStudio').addEventListener('click', toStudioFromBatch);
+  $('btnBatchPrev').addEventListener('click', () => moveBatch(-1));
+  $('btnBatchNext').addEventListener('click', () => moveBatch(1));
   $('btnExportAll').addEventListener('click', () => {
     const recipes = adoptedRecipes();
     if (!recipes.length) { toast('採用OKの候補がありません（Aキーで採用してください）'); return; }

@@ -377,6 +377,16 @@
       "key": "京|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
+      "char": "教",
+      "grade": 2,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "4画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "教|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossShift\":1}"
+    },
+    {
       "char": "計",
       "grade": 2,
       "engineId": "E_STROKE_DETACH",
@@ -424,6 +434,16 @@
         "RAD_TOP_DOT"
       ],
       "key": "交|E_STROKE_DETACH|0|{\"gap\":6}"
+    },
+    {
+      "char": "考",
+      "grade": 2,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "4画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "考|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossShift\":1}"
     },
     {
       "char": "行",
@@ -487,6 +507,16 @@
       "key": "国|E_HBAR_PIERCE_CLOSE|7|{\"direction\":\"right\",\"pierceAmount\":3}"
     },
     {
+      "char": "才",
+      "grade": 2,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "3画目の交差位置をずらす",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "才|E_CROSS_SHIFT|2|{\"shift\":7.5}"
+    },
+    {
       "char": "細",
       "grade": 2,
       "engineId": "E_HANE_TOME",
@@ -509,6 +539,16 @@
         "RAD_TOP_DOT"
       ],
       "key": "市|E_STROKE_DETACH|0|{\"gap\":6}"
+    },
+    {
+      "char": "矢",
+      "grade": 2,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "4画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "矢|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossShift\":1}"
     },
     {
       "char": "姉",
@@ -583,16 +623,14 @@
       "key": "自|E_HBAR_PIERCE_CLOSE|5|{\"direction\":\"right\",\"pierceAmount\":3}"
     },
     {
-      "char": "室",
+      "char": "春",
       "grade": 2,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "4画目長左払いを1つ上の交点へ",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "室|E_STROKE_DETACH|0|{\"gap\":6}"
+      "matchedRules": [],
+      "key": "春|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossShift\":1}"
     },
     {
       "char": "心",
@@ -679,6 +717,16 @@
       "key": "組|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
+      "char": "知",
+      "grade": 2,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "4画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "知|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossShift\":1}"
+    },
+    {
       "char": "直",
       "grade": 2,
       "engineId": "E_STROKE_DETACH",
@@ -739,6 +787,16 @@
       "key": "北|E_HANE_TOME|4|{\"direction\":\"remove_hane\"}"
     },
     {
+      "char": "万",
+      "grade": 2,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "3画目左払いが下がって横画と離れる",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "万|E_CROSS_SHIFT|2|{\"shift\":7.5}"
+    },
+    {
       "char": "門",
       "grade": 2,
       "engineId": "E_STROKE_DETACH",
@@ -767,8 +825,9 @@
       "grade": 3,
       "engineId": "E_CROSS_SHIFT",
       "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
       "key": "悪|E_CROSS_SHIFT|7|{\"shift\":6}"
     },
     {
@@ -782,6 +841,16 @@
         "RAD_TOP_DOT"
       ],
       "key": "安|E_STROKE_DETACH|0|{\"gap\":6}"
+    },
+    {
+      "char": "医",
+      "grade": 3,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "5画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "医|E_LONG_HARAI_CROSS_SHIFT|4|{\"crossShift\":1}"
     },
     {
       "char": "意",
@@ -880,6 +949,16 @@
       "key": "感|E_CROSS_SHIFT|9|{\"shift\":6}"
     },
     {
+      "char": "漢",
+      "grade": 3,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "12画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "漢|E_LONG_HARAI_CROSS_SHIFT|11|{\"crossShift\":1}"
+    },
+    {
       "char": "館",
       "grade": 3,
       "engineId": "E_STROKE_DETACH",
@@ -952,6 +1031,16 @@
       "key": "宮|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
+      "char": "君",
+      "grade": 3,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "4画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "君|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossShift\":1}"
+    },
+    {
       "char": "係",
       "grade": 3,
       "engineId": "E_HANE_TOME",
@@ -1000,16 +1089,34 @@
       "key": "祭|E_DOT_COUNT|3|{\"baseDotCount\":2,\"dotCount\":1}"
     },
     {
-      "char": "実",
+      "char": "使",
       "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "7画目長左払いを1つ上の交点へ",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "実|E_STROKE_DETACH|0|{\"gap\":6}"
+      "matchedRules": [],
+      "key": "使|E_LONG_HARAI_CROSS_SHIFT|6|{\"crossShift\":1}"
+    },
+    {
+      "char": "実",
+      "grade": 3,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "7画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "実|E_LONG_HARAI_CROSS_SHIFT|6|{\"crossShift\":1}"
+    },
+    {
+      "char": "者",
+      "grade": 3,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "4画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "者|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossShift\":1}"
     },
     {
       "char": "守",
@@ -1036,18 +1143,6 @@
       "key": "終|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
-      "char": "住",
-      "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "5画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "住|E_STROKE_DETACH|4|{\"gap\":6}"
-    },
-    {
       "char": "宿",
       "grade": 3,
       "engineId": "E_STROKE_DETACH",
@@ -1070,6 +1165,16 @@
         "CHR_TO_DOT"
       ],
       "key": "所|E_STROKE_DETACH|1|{\"gap\":6}"
+    },
+    {
+      "char": "暑",
+      "grade": 3,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "8画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "暑|E_LONG_HARAI_CROSS_SHIFT|7|{\"crossShift\":1}"
     },
     {
       "char": "助",
@@ -1096,16 +1201,14 @@
       "key": "商|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
-      "char": "章",
+      "char": "勝",
       "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "9画目長左払いを1つ上の交点へ",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "章|E_STROKE_DETACH|0|{\"gap\":6}"
+      "matchedRules": [],
+      "key": "勝|E_LONG_HARAI_CROSS_SHIFT|8|{\"crossShift\":1}"
     },
     {
       "char": "身",
@@ -1132,6 +1235,16 @@
       "key": "真|E_STROKE_DETACH|1|{\"gap\":6}"
     },
     {
+      "char": "送",
+      "grade": 3,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "5画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "送|E_LONG_HARAI_CROSS_SHIFT|4|{\"crossShift\":1}"
+    },
+    {
       "char": "想",
       "grade": 3,
       "engineId": "E_CROSS_SHIFT",
@@ -1148,9 +1261,20 @@
       "grade": 3,
       "engineId": "E_CROSS_SHIFT",
       "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
       "key": "息|E_CROSS_SHIFT|6|{\"shift\":6}"
+    },
+    {
+      "char": "族",
+      "grade": 3,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "10画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "族|E_LONG_HARAI_CROSS_SHIFT|9|{\"crossShift\":1}"
     },
     {
       "char": "族",
@@ -1190,6 +1314,16 @@
       "key": "待|E_STROKE_DETACH|2|{\"gap\":6}"
     },
     {
+      "char": "短",
+      "grade": 3,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "4画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "短|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossShift\":1}"
+    },
+    {
       "char": "談",
       "grade": 3,
       "engineId": "E_STROKE_DETACH",
@@ -1200,18 +1334,6 @@
         "RAD_TOP_DOT"
       ],
       "key": "談|E_STROKE_DETACH|5|{\"gap\":6}"
-    },
-    {
-      "char": "注",
-      "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "6画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "注|E_STROKE_DETACH|5|{\"gap\":6}"
     },
     {
       "char": "調",
@@ -1238,6 +1360,26 @@
       "key": "定|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
+      "char": "鉄",
+      "grade": 3,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "12画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "鉄|E_LONG_HARAI_CROSS_SHIFT|11|{\"crossShift\":1}"
+    },
+    {
+      "char": "都",
+      "grade": 3,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "4画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "都|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossShift\":1}"
+    },
+    {
       "char": "倍",
       "grade": 3,
       "engineId": "E_STROKE_DETACH",
@@ -1254,8 +1396,9 @@
       "grade": 3,
       "engineId": "E_CROSS_SHIFT",
       "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
       "key": "悲|E_CROSS_SHIFT|8|{\"shift\":6}"
     },
     {
@@ -1452,15 +1595,6 @@
       "key": "位|E_STROKE_DETACH|2|{\"gap\":6}"
     },
     {
-      "char": "億",
-      "grade": 4,
-      "engineId": "E_CROSS_SHIFT",
-      "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
-      "key": "億|E_CROSS_SHIFT|11|{\"shift\":6}"
-    },
-    {
       "char": "貨",
       "grade": 4,
       "engineId": "E_SHORT_HARAI_TO_HBAR",
@@ -1471,31 +1605,6 @@
         "CHR_KA_HI_STROKE"
       ],
       "key": "貨|E_SHORT_HARAI_TO_HBAR|2|{\"lengthRatio\":1}"
-    },
-    {
-      "char": "害",
-      "grade": 4,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "害|E_STROKE_DETACH|0|{\"gap\":6}"
-    },
-    {
-      "char": "街",
-      "grade": 4,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_GYONINBEN_DOT",
-        "RAD_NINBEN_HARAI"
-      ],
-      "key": "街|E_STROKE_DETACH|2|{\"gap\":6}"
     },
     {
       "char": "完",
@@ -1594,6 +1703,26 @@
       "key": "訓|E_STROKE_DETACH|5|{\"gap\":6}"
     },
     {
+      "char": "郡",
+      "grade": 4,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "4画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "郡|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossShift\":1}"
+    },
+    {
+      "char": "群",
+      "grade": 4,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "4画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "群|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossShift\":1}"
+    },
+    {
       "char": "径",
       "grade": 4,
       "engineId": "E_STROKE_DETACH",
@@ -1617,6 +1746,26 @@
         "RAD_ITO_HEN"
       ],
       "key": "結|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
+    },
+    {
+      "char": "験",
+      "grade": 4,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "17画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "験|E_LONG_HARAI_CROSS_SHIFT|16|{\"crossShift\":1}"
+    },
+    {
+      "char": "候",
+      "grade": 4,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "9画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "候|E_LONG_HARAI_CROSS_SHIFT|8|{\"crossShift\":1}"
     },
     {
       "char": "察",
@@ -1667,6 +1816,16 @@
       "key": "試|E_STROKE_DETACH|5|{\"gap\":6}"
     },
     {
+      "char": "失",
+      "grade": 4,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "4画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "失|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossShift\":1}"
+    },
+    {
       "char": "松",
       "grade": 4,
       "engineId": "E_STROKE_DETACH",
@@ -1701,6 +1860,26 @@
         "RAD_TOP_DOT"
       ],
       "key": "信|E_STROKE_DETACH|8|{\"gap\":6}"
+    },
+    {
+      "char": "井",
+      "grade": 4,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "3画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "井|E_LONG_HARAI_CROSS_SHIFT|2|{\"crossShift\":1}"
+    },
+    {
+      "char": "省",
+      "grade": 4,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "4画目の交差位置をずらす",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "省|E_CROSS_SHIFT|3|{\"shift\":7.5}"
     },
     {
       "char": "説",
@@ -1775,25 +1954,13 @@
       "key": "仲|E_STROKE_DETACH|1|{\"gap\":6}"
     },
     {
-      "char": "徒",
-      "grade": 4,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_GYONINBEN_DOT",
-        "RAD_NINBEN_HARAI"
-      ],
-      "key": "徒|E_STROKE_DETACH|2|{\"gap\":6}"
-    },
-    {
       "char": "徳",
       "grade": 4,
       "engineId": "E_CROSS_SHIFT",
       "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
       "key": "徳|E_CROSS_SHIFT|10|{\"shift\":6}"
     },
     {
@@ -1835,6 +2002,36 @@
       "key": "必|E_CROSS_SHIFT|0|{\"shift\":6}"
     },
     {
+      "char": "不",
+      "grade": 4,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "2画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "不|E_LONG_HARAI_CROSS_SHIFT|1|{\"crossShift\":1}"
+    },
+    {
+      "char": "不",
+      "grade": 4,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "2画目の交差位置をずらす",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "不|E_CROSS_SHIFT|1|{\"shift\":7.5}"
+    },
+    {
+      "char": "夫",
+      "grade": 4,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "3画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "夫|E_LONG_HARAI_CROSS_SHIFT|2|{\"crossShift\":1}"
+    },
+    {
       "char": "富",
       "grade": 4,
       "engineId": "E_STROKE_DETACH",
@@ -1857,6 +2054,16 @@
         "RAD_TOP_DOT"
       ],
       "key": "変|E_STROKE_DETACH|0|{\"gap\":6}"
+    },
+    {
+      "char": "便",
+      "grade": 4,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "8画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "便|E_LONG_HARAI_CROSS_SHIFT|7|{\"crossShift\":1}"
     },
     {
       "char": "望",
@@ -1919,6 +2126,16 @@
       "key": "冷|E_HANE_TOME|6|{\"direction\":\"add_hane\"}"
     },
     {
+      "char": "老",
+      "grade": 4,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "4画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "老|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossShift\":1}"
+    },
+    {
       "char": "液",
       "grade": 5,
       "engineId": "E_STROKE_DETACH",
@@ -1935,30 +2152,19 @@
       "grade": 5,
       "engineId": "E_CROSS_SHIFT",
       "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
-      "key": "応|E_CROSS_SHIFT|3|{\"shift\":6}"
-    },
-    {
-      "char": "往",
-      "grade": 5,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_GYONINBEN_DOT",
-        "RAD_NINBEN_HARAI"
-      ],
-      "key": "往|E_STROKE_DETACH|2|{\"gap\":6}"
+      "matchedRules": [],
+      "key": "応|E_CROSS_SHIFT|3|{\"shift\":6}"
     },
     {
       "char": "快",
       "grade": 5,
       "engineId": "E_CROSS_SHIFT",
       "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
       "key": "快|E_CROSS_SHIFT|0|{\"shift\":6}"
     },
     {
@@ -1972,15 +2178,6 @@
         "RAD_TOP_DOT"
       ],
       "key": "額|E_STROKE_DETACH|0|{\"gap\":6}"
-    },
-    {
-      "char": "慣",
-      "grade": 5,
-      "engineId": "E_CROSS_SHIFT",
-      "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
-      "key": "慣|E_CROSS_SHIFT|0|{\"shift\":6}"
     },
     {
       "char": "紀",
@@ -2031,16 +2228,24 @@
       "key": "潔|E_HANE_TOME|12|{\"direction\":\"add_hane\"}"
     },
     {
-      "char": "護",
+      "char": "険",
       "grade": 5,
-      "engineId": "E_STROKE_DETACH",
-      "label": "6画目の接筆を離す",
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "10画目長左払いを1つ上の交点へ",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "護|E_STROKE_DETACH|5|{\"gap\":6}"
+      "matchedRules": [],
+      "key": "険|E_LONG_HARAI_CROSS_SHIFT|9|{\"crossShift\":1}"
+    },
+    {
+      "char": "検",
+      "grade": 5,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "11画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "検|E_LONG_HARAI_CROSS_SHIFT|10|{\"crossShift\":1}"
     },
     {
       "char": "効",
@@ -2115,6 +2320,16 @@
       "key": "際|E_DOT_COUNT|6|{\"baseDotCount\":2,\"dotCount\":1}"
     },
     {
+      "char": "在",
+      "grade": 5,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "2画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "在|E_LONG_HARAI_CROSS_SHIFT|1|{\"crossShift\":1}"
+    },
+    {
       "char": "志",
       "grade": 5,
       "engineId": "E_CROSS_SHIFT",
@@ -2177,18 +2392,6 @@
       "key": "術|E_STROKE_DETACH|2|{\"gap\":6}"
     },
     {
-      "char": "証",
-      "grade": 5,
-      "engineId": "E_STROKE_DETACH",
-      "label": "6画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "証|E_STROKE_DETACH|5|{\"gap\":6}"
-    },
-    {
       "char": "織",
       "grade": 5,
       "engineId": "E_HANE_TOME",
@@ -2199,15 +2402,6 @@
         "RAD_ITO_HEN"
       ],
       "key": "織|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
-    },
-    {
-      "char": "性",
-      "grade": 5,
-      "engineId": "E_CROSS_SHIFT",
-      "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
-      "key": "性|E_CROSS_SHIFT|0|{\"shift\":6}"
     },
     {
       "char": "接",
@@ -2274,8 +2468,9 @@
       "grade": 5,
       "engineId": "E_CROSS_SHIFT",
       "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
       "key": "総|E_CROSS_SHIFT|10|{\"shift\":6}"
     },
     {
@@ -2307,8 +2502,9 @@
       "grade": 5,
       "engineId": "E_CROSS_SHIFT",
       "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
       "key": "態|E_CROSS_SHIFT|10|{\"shift\":6}"
     },
     {
@@ -2358,18 +2554,6 @@
         "CHR_KITAYAMA_HANE"
       ],
       "key": "比|E_HANE_TOME|3|{\"direction\":\"remove_hane\"}"
-    },
-    {
-      "char": "肥",
-      "grade": 5,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TSUKI_INNER"
-      ],
-      "key": "肥|E_STROKE_DETACH|2|{\"gap\":6}"
     },
     {
       "char": "復",
@@ -2485,8 +2669,9 @@
       "grade": 6,
       "engineId": "E_CROSS_SHIFT",
       "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
       "key": "恩|E_CROSS_SHIFT|6|{\"shift\":6}"
     },
     {
@@ -2500,6 +2685,26 @@
         "RAD_MON_KAMAE"
       ],
       "key": "閣|E_STROKE_DETACH|2|{\"gap\":6}"
+    },
+    {
+      "char": "巻",
+      "grade": 6,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "5画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "巻|E_LONG_HARAI_CROSS_SHIFT|4|{\"crossShift\":1}"
+    },
+    {
+      "char": "看",
+      "grade": 6,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "4画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "看|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossShift\":1}"
     },
     {
       "char": "簡",
@@ -2563,6 +2768,16 @@
       "key": "穴|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
+      "char": "券",
+      "grade": 6,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "5画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "券|E_LONG_HARAI_CROSS_SHIFT|4|{\"crossShift\":1}"
+    },
+    {
       "char": "絹",
       "grade": 6,
       "engineId": "E_HANE_TOME",
@@ -2579,21 +2794,10 @@
       "grade": 6,
       "engineId": "E_CROSS_SHIFT",
       "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
-      "key": "憲|E_CROSS_SHIFT|12|{\"shift\":6}"
-    },
-    {
-      "char": "憲",
-      "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "憲|E_STROKE_DETACH|0|{\"gap\":6}"
+      "matchedRules": [],
+      "key": "憲|E_CROSS_SHIFT|12|{\"shift\":6}"
     },
     {
       "char": "誤",
@@ -2606,6 +2810,16 @@
         "RAD_TOP_DOT"
       ],
       "key": "誤|E_STROKE_DETACH|5|{\"gap\":6}"
+    },
+    {
+      "char": "孝",
+      "grade": 6,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "4画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "孝|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossShift\":1}"
     },
     {
       "char": "紅",
@@ -2644,6 +2858,16 @@
       "key": "済|E_STROKE_DETACH|3|{\"gap\":6}"
     },
     {
+      "char": "蚕",
+      "grade": 6,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "3画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "蚕|E_LONG_HARAI_CROSS_SHIFT|2|{\"crossShift\":1}"
+    },
+    {
       "char": "詞",
       "grade": 6,
       "engineId": "E_STROKE_DETACH",
@@ -2654,27 +2878,6 @@
         "RAD_TOP_DOT"
       ],
       "key": "詞|E_STROKE_DETACH|5|{\"gap\":6}"
-    },
-    {
-      "char": "誌",
-      "grade": 6,
-      "engineId": "E_CROSS_SHIFT",
-      "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
-      "key": "誌|E_CROSS_SHIFT|10|{\"shift\":6}"
-    },
-    {
-      "char": "誌",
-      "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "6画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "誌|E_STROKE_DETACH|5|{\"gap\":6}"
     },
     {
       "char": "射",
@@ -2751,18 +2954,6 @@
       "key": "縮|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
-      "char": "熟",
-      "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "熟|E_STROKE_DETACH|0|{\"gap\":6}"
-    },
-    {
       "char": "純",
       "grade": 6,
       "engineId": "E_HANE_TOME",
@@ -2773,6 +2964,26 @@
         "RAD_ITO_HEN"
       ],
       "key": "純|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
+    },
+    {
+      "char": "署",
+      "grade": 6,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "9画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "署|E_LONG_HARAI_CROSS_SHIFT|8|{\"crossShift\":1}"
+    },
+    {
+      "char": "諸",
+      "grade": 6,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "11画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "諸|E_LONG_HARAI_CROSS_SHIFT|10|{\"crossShift\":1}"
     },
     {
       "char": "誠",
@@ -2799,12 +3010,23 @@
       "key": "宣|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
+      "char": "奏",
+      "grade": 6,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "4画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "奏|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossShift\":1}"
+    },
+    {
       "char": "窓",
       "grade": 6,
       "engineId": "E_CROSS_SHIFT",
       "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
       "key": "窓|E_CROSS_SHIFT|7|{\"shift\":6}"
     },
     {
@@ -2820,16 +3042,14 @@
       "key": "窓|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
-      "char": "臓",
+      "char": "存",
       "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "2画目長左払いを1つ上の交点へ",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TSUKI_INNER"
-      ],
-      "key": "臓|E_STROKE_DETACH|2|{\"gap\":6}"
+      "matchedRules": [],
+      "key": "存|E_LONG_HARAI_CROSS_SHIFT|1|{\"crossShift\":1}"
     },
     {
       "char": "宅",
@@ -2844,16 +3064,14 @@
       "key": "宅|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
-      "char": "値",
+      "char": "暖",
       "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "4画目の接筆を離す",
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "11画目長左払いを1つ上の交点へ",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "CHR_CHOKU_L_GAP"
-      ],
-      "key": "値|E_STROKE_DETACH|3|{\"gap\":6}"
+      "matchedRules": [],
+      "key": "暖|E_LONG_HARAI_CROSS_SHIFT|10|{\"crossShift\":1}"
     },
     {
       "char": "宙",
@@ -2872,9 +3090,20 @@
       "grade": 6,
       "engineId": "E_CROSS_SHIFT",
       "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
       "key": "忠|E_CROSS_SHIFT|4|{\"shift\":6}"
+    },
+    {
+      "char": "著",
+      "grade": 6,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "7画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "著|E_LONG_HARAI_CROSS_SHIFT|6|{\"crossShift\":1}"
     },
     {
       "char": "腸",
@@ -2917,8 +3146,9 @@
       "grade": 6,
       "engineId": "E_CROSS_SHIFT",
       "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
       "key": "認|E_CROSS_SHIFT|10|{\"shift\":6}"
     },
     {
@@ -2986,8 +3216,9 @@
       "grade": 6,
       "engineId": "E_CROSS_SHIFT",
       "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
       "key": "秘|E_CROSS_SHIFT|5|{\"shift\":6}"
     },
     {
@@ -3015,16 +3246,14 @@
       "key": "閉|E_STROKE_DETACH|2|{\"gap\":6}"
     },
     {
-      "char": "宝",
+      "char": "暮",
       "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "9画目長左払いを1つ上の交点へ",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "宝|E_STROKE_DETACH|0|{\"gap\":6}"
+      "matchedRules": [],
+      "key": "暮|E_LONG_HARAI_CROSS_SHIFT|8|{\"crossShift\":1}"
     },
     {
       "char": "訪",
@@ -3055,8 +3284,9 @@
       "grade": 6,
       "engineId": "E_CROSS_SHIFT",
       "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
       "key": "忘|E_CROSS_SHIFT|3|{\"shift\":6}"
     },
     {
@@ -3072,12 +3302,33 @@
       "key": "忘|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
+      "char": "棒",
+      "grade": 6,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "8画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "棒|E_LONG_HARAI_CROSS_SHIFT|7|{\"crossShift\":1}"
+    },
+    {
+      "char": "幕",
+      "grade": 6,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "9画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "幕|E_LONG_HARAI_CROSS_SHIFT|8|{\"crossShift\":1}"
+    },
+    {
       "char": "密",
       "grade": 6,
       "engineId": "E_CROSS_SHIFT",
       "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "TIER_1_TYPO",
-      "reason": "心の点の位置ずれは許容字形",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
       "key": "密|E_CROSS_SHIFT|3|{\"shift\":6}"
     },
     {
@@ -3091,6 +3342,16 @@
         "RAD_TOP_DOT"
       ],
       "key": "密|E_STROKE_DETACH|0|{\"gap\":6}"
+    },
+    {
+      "char": "模",
+      "grade": 6,
+      "engineId": "E_LONG_HARAI_CROSS_SHIFT",
+      "label": "13画目長左払いを1つ上の交点へ",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "模|E_LONG_HARAI_CROSS_SHIFT|12|{\"crossShift\":1}"
     },
     {
       "char": "訳",
@@ -3115,19 +3376,6 @@
         "RAD_TOP_DOT"
       ],
       "key": "翌|E_STROKE_DETACH|6|{\"gap\":6}"
-    },
-    {
-      "char": "律",
-      "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_GYONINBEN_DOT",
-        "RAD_NINBEN_HARAI"
-      ],
-      "key": "律|E_STROKE_DETACH|2|{\"gap\":6}"
     }
   ],
   "noCandidateChars": [
@@ -3165,6 +3413,11 @@
       "char": "力",
       "grade": 1,
       "reason": "候補なし"
+    },
+    {
+      "char": "万",
+      "grade": 2,
+      "reason": "採用可能な候補なし（EXEMPT・自動除外のみ）"
     },
     {
       "char": "友",

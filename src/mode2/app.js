@@ -72,7 +72,7 @@
   function buildQueue() {
     var p = pool();
     sessionLen = Math.min(SESSION_LEN, p.length);
-    return shuffle(p).slice(0, sessionLen);
+    return Core.balancedOrder(p).slice(0, sessionLen);
   }
 
   /* ---------- 表示 ---------- */
@@ -264,8 +264,11 @@
         '」</b>に 注目！赤く 光っている所だよ。';
     } else {
       var d = doctor();
-      var how = !d ? '' : d.type === 'tap_add_dot' ? '足りない所を タップして 点を打とう。'
-        : d.type === 'tap_remove_dot' ? 'よけいな点を タップして 消そう。'
+      var isBar = state.recipe.engineId === 'E_HBAR_COUNT' || state.recipe.engineId === 'E_VBAR_COUNT';
+      var how = !d ? '' : d.type === 'tap_add_dot'
+        ? (isBar ? '足りない所を タップして 画を 書き足そう。' : '足りない所を タップして 点を打とう。')
+        : d.type === 'tap_remove_dot'
+        ? (isBar ? 'よけいな画を タップして 消そう。' : 'よけいな点を タップして 消そう。')
         : d.type === 'swap_parts' ? 'へんとつくりを 横へ スワイプして 入れ替えよう。'
         : '丸いハンドルを 矢印の向きへ 引っぱろう。';
       hintEl.innerHTML = how;

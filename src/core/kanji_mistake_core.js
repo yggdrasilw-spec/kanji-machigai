@@ -456,6 +456,40 @@
     try { global.localStorage.removeItem(MODE_RECORDS_KEY); } catch (e) {}
   }
 
+
+  /* ---------- 出題順（エンジン別ラウンドロビン） ----------
+   * プール全体の単純シャッフルだと、件数の多いタイプ（横画突き抜け等）が
+   * セッションの大半を占め、少ないタイプはほとんど出てこない。
+   * エンジンごとにシャッフルし、エンジンの順番もシャッフルして
+   * 1問ずつ順繰りに取ることで、間違いの種類をまんべんなく出題する。 */
+  function shuffleList(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function balancedOrder(pool) {
+    var byEngine = {};
+    (pool || []).forEach(function (r) {
+      var k = r.engineId || '_';
+      if (!byEngine[k]) byEngine[k] = [];
+      byEngine[k].push(r);
+    });
+    var queues = shuffleList(Object.keys(byEngine)).map(function (k) {
+      return shuffleList(byEngine[k]);
+    });
+    var out = [];
+    var remaining = (pool || []).length;
+    while (remaining > 0) {
+      for (var i = 0; i < queues.length; i++) {
+        if (queues[i].length) { out.push(queues[i].shift()); remaining--; }
+      }
+    }
+    return out;
+  }
+
   global.KanjiMistakeCore = {
     renderKanjiSVG: renderKanjiSVG,
     animateMorph: animateMorph,
@@ -466,6 +500,8 @@
     saveModeRecord: saveModeRecord,
     resetModeRecords: resetModeRecords,
     normalizedStrokes: normalizedStrokes,
+    balancedOrder: balancedOrder,
+    shuffleList: shuffleList,
     strokeOpacity: strokeOpacity,
     morphD: morphD,
     parsePath: parsePath,

@@ -34,7 +34,7 @@ CURATED = [
     ("犬", "E_DOT_ADD_REMOVE"),         # 点忘れ
     ("校", "E_KIHEN_LONG_HARAI"),       # 木偏長はらい
     ("神", "E_RADICAL_ONE_STROKE_DIFF"),  # 部首1画違い
-    ("考", "E_LONG_HARAI_CROSS_SHIFT"),  # 長左払い交点ずれ
+    ("目", "E_HBAR_COUNT"),              # 横画の本数（1本多い）
     ("紙", "E_SHORT_HARAI_TO_HBAR"),    # 短い左払い横画化（Tier2）
     ("明", "E_HEN_TSUKURI_SWAP"),       # 左右入替（自動検品で品質ok）
     ("道", "E_DOT_COUNT"),              # しんにょう点数（Tier2）

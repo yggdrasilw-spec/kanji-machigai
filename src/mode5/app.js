@@ -197,10 +197,10 @@
     state.history = [];
     state.newRecord = false;
     $('resultOverlay').className = '';
-    var p = shuffle(pool());
+    var p = pool();
     if (!p.length) { showEmpty(); return; }
     sessionLen = Math.min(SESSION_QUESTIONS, p.length);
-    state.queue = shuffle(p).slice(0, sessionLen);
+    state.queue = Core.balancedOrder(p).slice(0, sessionLen);
     if (state.queue.length > 1 && state.queue[0].id === state.lastRecipeId) {
       var t = state.queue[0]; state.queue[0] = state.queue[1]; state.queue[1] = t;
     }
@@ -372,7 +372,7 @@
   function startBlackboard() {
     stopPingpong();
     cancelMorph();
-    state.bbQueue = shuffle(pool());
+    state.bbQueue = Core.balancedOrder(pool());
     state.bbIndex = 0;
     if (!state.bbQueue.length) { showEmpty(); return; }
     showBbQuestion();

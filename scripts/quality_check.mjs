@@ -112,7 +112,8 @@ export function recipeGeometry(recipe) {
     let kind = null;
     if (recipe.engineId === 'E_RADICAL_ONE_STROKE_DIFF' ||
         (recipe.engineId === 'E_DOT_ADD_REMOVE' && params.addedDots > 0) ||
-        (recipe.engineId === 'E_DOT_COUNT' && params.dotCount > params.baseDotCount)) kind = 'add';
+        (recipe.engineId === 'E_DOT_COUNT' && params.dotCount > params.baseDotCount) ||
+        ((recipe.engineId === 'E_HBAR_COUNT' || recipe.engineId === 'E_VBAR_COUNT') && params.barCount > params.baseBarCount)) kind = 'add';
     else if (((recipe.engineId === 'E_HBAR_PIERCE_CLOSE' ||
                recipe.engineId === 'E_VBAR_PIERCE_CLOSE') && params.pierceAmount > 0) ||
              recipe.engineId === 'E_KIHEN_LONG_HARAI') kind = 'extend';

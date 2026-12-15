@@ -34,7 +34,7 @@ CURATED = [
     ("林", "E_KIHEN_LONG_HARAI", "TIER_1_TYPO"),      # 木偏4画目伸長（1年）
     ("作", "E_TSUKURI_ONE_POINT", "TIER_1_TYPO"),     # 1点集中・横棒連動（2年）
     ("黒", "E_VBAR_PIERCE_CLOSE", "TIER_1_TYPO"),     # 縦画突き抜け（2年）
-    ("考", "E_LONG_HARAI_CROSS_SHIFT", "TIER_1_TYPO"),  # 長左払い交点ずれ（2年）
+    ("目", "E_HBAR_COUNT", "TIER_1_TYPO"),              # 横画の本数（1年）
     ("春", "E_RIGHT_HARAI_ORIGIN", "TIER_2_CALLIGRAPHY"),  # 春の右払い滑り落ち（2年）
     ("顔", "E_SHORT_HARAI_TO_HBAR", "TIER_2_CALLIGRAPHY"),  # 短い左払い横画化（2年。新は要検品のため代替）
     ("道", "E_DOT_COUNT", "TIER_2_CALLIGRAPHY"),      # しんにょう2点（2年）

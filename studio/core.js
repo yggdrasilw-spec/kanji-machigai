@@ -1,6 +1,6 @@
 /* =========================================================================
  * 漢字まちがい生成スタジオ v3 — コア（DOM非依存）
- * KanjiVG筆画（viewBox 0 0 109 109）に対する誤字生成エンジン18種、
+ * KanjiVG筆画（viewBox 0 0 109 109）に対する誤字生成エンジン20種、
  * 例外ガード判定、レシピJSON（kanji_recipe_schema_v1）生成。
  * ブラウザ単一HTMLに埋め込むほか、Node検証からも require できる。
  * 筆画データの出典: KanjiVG (CC BY-SA 3.0) https://kanjivg.tagaini.net
@@ -421,7 +421,10 @@ const ENGINE_META = {
   E_TSUKURI_ONE_POINT: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_slide', category: '線の位置・くっつき方',
     explanation: 'つくりの たて画が 左はしに よりすぎているよ。',
     advice: 'つくりの たて画は、上の よこ画の まん中あたりから 下ろそう。', distractors: ['つくりの たて画は、左はしに くっつけよう。', 'よこ画を もっと 長くしよう。'] },
-  E_LONG_HARAI_CROSS_SHIFT: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_slide', category: '線の通る場所',
+  // 左払いの通る交点位置は微妙すぎて間違いとは言えない（2026-12-16篠崎判断）。
+  // 許容字形としてEXEMPTにし、出題レシピには含めない。右払いの始点位置
+  // （E_RIGHT_HARAI_ORIGIN、Tier2隔離）とは別物で、そちらは残す。
+  E_LONG_HARAI_CROSS_SHIFT: { defaultTier: 'EXEMPT', doctor: 'drag_slide', category: '線の通る場所',
     explanation: '長い 左はらいが 通る 交わる所が ちがうよ。',
     advice: '長い 左はらいは、下の よこ画と 交わる所を 通ろう。', distractors: ['左はらいは 一番上を 通ろう。', '左はらいを 短くしよう。'] },
   E_KIHEN_LONG_HARAI: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_stretch', category: '線の長さ・はらい方',
@@ -451,7 +454,8 @@ const ENGINE_META = {
   E_STROKE_DETACH: { defaultTier: 'TIER_2_CALLIGRAPHY', doctor: 'drag_slide', category: '線のくっつき方（書写）',
     explanation: 'くっつくはずの 線が はなれているよ。きれいな字チェックだよ。',
     advice: '線と線が くっつく所を たしかめよう。', distractors: ['線は はなして 書こう。', '線を ふやそう。'] },
-  E_CROSS_SHIFT: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_slide', category: '線の交わる場所',
+  // 交差位置の微差も同種のためEXEMPT（2026-12-16篠崎判断の横断適用）。
+  E_CROSS_SHIFT: { defaultTier: 'EXEMPT', doctor: 'drag_slide', category: '線の交わる場所',
     explanation: '線と線の 交わる場所が ずれているよ。',
     advice: '線が 交わる場所を 教科書の字で たしかめよう。', distractors: ['交わる場所は どこでも よいよ。', '線を 短くしよう。'] },
   E_VERTICAL_SPLIT: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_slide', category: '線のつながり',
@@ -460,6 +464,12 @@ const ENGINE_META = {
   E_VERTICAL_BALANCE: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_slide', category: '線の位置・バランス',
     explanation: 'たて画の 位置の バランスが くずれているよ。',
     advice: 'たて画は 決まった位置に 下ろそう。', distractors: ['たて画は どこに 置いても よいよ。', 'たて画を なくそう。'] },
+  E_HBAR_COUNT: { defaultTier: 'TIER_1_TYPO', doctor: 'tap_remove_dot', category: 'よこ画の本数',
+    explanation: 'よこ画の 本数が ちがうよ。',
+    advice: 'よこ画の 本数を 数えて たしかめよう。', distractors: ['よこ画は 多いほど よいよ。', 'よこ画を 点に しよう。'] },
+  E_VBAR_COUNT: { defaultTier: 'TIER_1_TYPO', doctor: 'tap_remove_dot', category: 'たて画の本数',
+    explanation: 'たて画の 本数が ちがうよ。',
+    advice: 'たて画の 本数を 数えて たしかめよう。', distractors: ['たて画は 多いほど よいよ。', 'たて画を 点に しよう。'] },
 };
 const ENGINE_IDS = Object.keys(ENGINE_META);
 
@@ -473,6 +483,12 @@ function directionExplanation(engineId, params, meta) {
     return params.pierceAmount < 0 ? 'よこ画が わくの中に とじこもっているよ。' : 'よこ画が わくを つきぬけているよ。';
   if (engineId === 'E_DOT_ADD_REMOVE')
     return params.addedDots > 0 ? 'よけいな点が あるよ。' : '点が たりないよ。';
+  if (engineId === 'E_HBAR_COUNT')
+    return params.barCount > params.baseBarCount
+      ? 'よこ画が 1本 多いよ。' : 'よこ画が 1本 たりないよ。';
+  if (engineId === 'E_VBAR_COUNT')
+    return params.barCount > params.baseBarCount
+      ? 'たて画が 1本 多いよ。' : 'たて画が 1本 たりないよ。';
   return meta.explanation;
 }
 function makeCandidate(K, guard, spec) {
@@ -720,6 +736,19 @@ function detectDotAddRemove(K, guard) {
       }),
     }));
   }
+  // 王→玉（点追加で別字化。v1.0モックの定番）
+  if (K.char === '王') {
+    const from = [72, 46], to = [82, 56];
+    kept.push(makeCandidate(K, guard, {
+      engineId: 'E_DOT_ADD_REMOVE', targetIndices: [K.strokes.length],
+      params: { addedDots: 1 }, score: 84, label: '右に点を打つ（玉になる）',
+      missingDot: { cx: 77, cy: 51, r: 9 },
+      apply: () => ({
+        extra: [{ pts: makeDotPts(from, to), opacity: 1, role: 'extra_dot' }],
+        virtual: [{ index: K.strokes.length, pts: makeDotPts(from, to), role: 'extra_dot' }],
+      }),
+    }));
+  }
   // 大→犬（点追加で別字化）
   if (K.char === '大') {
     const from = [67, 20], to = [78, 30.5];
@@ -760,6 +789,23 @@ function detectDotCount(K, guard) {
         });
         return { strokes, virtual: [{ index: idx[1], pts: K.strokes[idx[1]].ptsN, role: 'missing_dot' }] };
       },
+    }));
+  }
+  // れっか灬 4点→5点（v1.0モックの定番。真ん中へ1点足す）
+  if (rekka) {
+    const idx = rekka.indices.slice(0, 4);
+    const a = K.strokes[idx[1]], b = K.strokes[idx[2]];
+    const from = [(a.start[0] + b.start[0]) / 2, (a.start[1] + b.start[1]) / 2];
+    const to = [(a.end[0] + b.end[0]) / 2, (a.end[1] + b.end[1]) / 2];
+    out.push(makeCandidate(K, guard, {
+      engineId: 'E_DOT_COUNT', targetIndices: [K.strokes.length],
+      params: { baseDotCount: 4, dotCount: 5 }, score: 76, label: 'れっかを5点にする',
+      guardElements: ['灬'], guardPosition: rekka.position,
+      missingDot: { cx: r2((from[0] + to[0]) / 2), cy: r2((from[1] + to[1]) / 2), r: 9 },
+      apply: () => ({
+        extra: [{ pts: makeDotPts(from, to), opacity: 1, role: 'extra_dot' }],
+        virtual: [{ index: K.strokes.length, pts: makeDotPts(from, to), role: 'extra_dot' }],
+      }),
     }));
   }
   // しんにょう 1点→2点（TIER_2）/ 0点（TIER_1）
@@ -1390,6 +1436,228 @@ function detectVerticalBalance(K, guard) {
   return out.sort((a, b) => b.score - a.score).slice(0, 1);
 }
 
+/* 19. 横画の本数増減（横線が1本多い／1本たりない）
+ * 同じ部品の中で上下に積み重なった横画（目・日・田・里・言・車など）の
+ * 間へ1本足す／中間の1本を抜く。2026-12-16篠崎指摘で追加:
+ * この定番タイプのエンジン自体が無く、プールに0件だった。
+ * 追加画が他の画に長く重なる場合は不自然になるため除く。 */
+const HBAR_COUNT_PRIORITY = { '目': 14, '日': 12, '田': 12, '里': 10, '言': 10, '車': 10,
+  '王': 8, '一': 8, '耳': 8, '非': 8, '聿': 8, '⺕': 8, '具': 8, '辰': 6, '龷': 6 };
+function detectHBarCount(K, guard) {
+  const bars = K.strokes.filter((s) =>
+    typeBase(s) === '㇐' && s.bbox.w >= 16 && s.bbox.h <= 12);
+  const byElement = new Map();
+  for (const b of bars) {
+    const key = b.element || K.char;
+    if (!byElement.has(key)) byElement.set(key, []);
+    byElement.get(key).push(b);
+  }
+  const stacks = [];
+  for (const [element, list] of byElement) {
+    list.sort((a, b) => a.centroid[1] - b.centroid[1]);
+    let cur = [list[0]];
+    for (let i = 1; i < list.length; i++) {
+      const prev = cur[cur.length - 1];
+      const gap = list[i].centroid[1] - prev.centroid[1];
+      const ov = Math.min(list[i].bbox.x1, prev.bbox.x1) -
+        Math.max(list[i].bbox.x0, prev.bbox.x0);
+      if (gap >= 7 && gap <= 34 && ov >= 0.65 * Math.min(list[i].bbox.w, prev.bbox.w)) {
+        cur.push(list[i]);
+      } else { stacks.push({ element, bars: cur }); cur = [list[i]]; }
+    }
+    stacks.push({ element, bars: cur });
+  }
+  const adds = [], removes = [];
+  for (const { element, bars: st } of stacks) {
+    if (st.length < 2) continue;
+    const prio = HBAR_COUNT_PRIORITY[element] || 0;
+    // 追加: 間隔16以上の隣接横画の真ん中へ、短い方の横画を複製して足す
+    for (let i = 0; i < st.length - 1; i++) {
+      const gap = st[i + 1].centroid[1] - st[i].centroid[1];
+      if (gap < 16) continue;
+      const src = st[i].bbox.w <= st[i + 1].bbox.w ? st[i] : st[i + 1];
+      const dy = (st[i].centroid[1] + st[i + 1].centroid[1]) / 2 - src.centroid[1];
+      const pts = translatePts(src.ptsN, 0, dy);
+      // 追加画が既存画に長く重なる（近接点の割合が高い）場合は除く。
+      // 縦画との交点付近だけが近くなるのは自然なので許容する。
+      let near = 0;
+      for (const p of pts) {
+        let d = Infinity;
+        for (const o of K.strokes) {
+          if (o.index === src.index) continue;
+          d = Math.min(d, distToPolyline(p, o.pts).d);
+        }
+        if (d < 2.5) near++;
+      }
+      if (near / pts.length > 0.35) continue;
+      adds.push({
+        score: 72 + prio + Math.min(8, gap / 4),
+        cand: makeCandidate(K, guard, {
+          engineId: 'E_HBAR_COUNT', targetIndices: [K.strokes.length],
+          params: { baseBarCount: st.length, barCount: st.length + 1 },
+          score: 72 + prio + Math.min(8, gap / 4),
+          label: `「${element}」のよこ画を1本多くする`,
+          guardElements: [element], guardPosition: src.position,
+          missingDot: { cx: r2(src.centroid[0]), cy: r2(src.centroid[1] + dy), r: 12 },
+          apply: () => ({
+            extra: [{ pts, opacity: 1, role: 'added_stroke' }],
+            virtual: [{ index: K.strokes.length, pts, role: 'added_stroke' }],
+          }),
+        }),
+      });
+    }
+    // 除去: 3本以上の積み重なりの中間の1本を抜く
+    if (st.length >= 3) {
+      for (let i = 1; i < st.length - 1; i++) {
+        const s = st[i];
+        removes.push({
+          score: 74 + prio,
+          cand: makeCandidate(K, guard, {
+            engineId: 'E_HBAR_COUNT', targetIndices: [s.index],
+            params: { baseBarCount: st.length, barCount: st.length - 1 },
+            score: 74 + prio,
+            label: `「${element}」のよこ画を1本少なくする`,
+            guardElements: [element], guardPosition: s.position,
+            missingDot: { cx: r2(s.centroid[0]), cy: r2(s.centroid[1]), r: 12 },
+            apply: () => ({
+              strokes: { [s.index]: fadeOutStroke(s) },
+              virtual: [{ index: s.index, pts: s.ptsN, role: 'missing_dot' }],
+            }),
+          }),
+        });
+      }
+    }
+  }
+  // 部品をまたぐ積み重なり（書・農・章など）は、同部品で候補が無い場合だけ
+  // 幾何クラスタで中間の1本除去を拾う。追加は重なり事故が多いため行わない。
+  if (!adds.length && !removes.length) {
+    const all = bars.slice().sort((a, b) => a.centroid[1] - b.centroid[1]);
+    const clusters = [];
+    for (const b of all) {
+      let placed = false;
+      for (const cl of clusters) {
+        const prev = cl[cl.length - 1];
+        const gap = b.centroid[1] - prev.centroid[1];
+        const ov = Math.min(b.bbox.x1, prev.bbox.x1) - Math.max(b.bbox.x0, prev.bbox.x0);
+        if (gap >= 7 && gap <= 20 && ov >= 0.65 * Math.min(b.bbox.w, prev.bbox.w)) {
+          cl.push(b); placed = true; break;
+        }
+      }
+      if (!placed) clusters.push([b]);
+    }
+    for (const cl of clusters) {
+      if (cl.length < 4) continue;
+      const mid = cl.slice(1, -1).sort((a, b) => a.bbox.w - b.bbox.w)[0];
+      removes.push({
+        score: 70,
+        cand: makeCandidate(K, guard, {
+          engineId: 'E_HBAR_COUNT', targetIndices: [mid.index],
+          params: { baseBarCount: cl.length, barCount: cl.length - 1 },
+          score: 70, label: 'よこ画を1本少なくする',
+          guardElements: [mid.element || K.char], guardPosition: mid.position,
+          missingDot: { cx: r2(mid.centroid[0]), cy: r2(mid.centroid[1]), r: 12 },
+          apply: () => ({
+            strokes: { [mid.index]: fadeOutStroke(mid) },
+            virtual: [{ index: mid.index, pts: mid.ptsN, role: 'missing_dot' }],
+          }),
+        }),
+      });
+      break;
+    }
+  }
+  // 1字あたり追加1件・除去1件まで（候補上限8件をこのタイプで埋めない）
+  const out = [];
+  if (adds.length) out.push(adds.sort((a, b) => b.score - a.score)[0].cand);
+  if (removes.length) out.push(removes.sort((a, b) => b.score - a.score)[0].cand);
+  return out;
+}
+
+/* 20. 縦画の本数増減（縦線が1本多い／1本たりない）
+ * v1.0モックの E4_vbar_count（冊の縦棒増減、川を4本線に）。冊は配当外だが、
+ * 川・くさかんむり（艹の3本化）・皿・無など配当字にも成立する。 */
+const VBAR_COUNT_PRIORITY = { '川': 14, '艹': 12, '皿': 10, '無': 10, '面': 8, '田': 8, '臣': 6, '覀': 6 };
+function detectVBarCount(K, guard) {
+  const bars = K.strokes.filter((s) =>
+    (typeBase(s) === '㇑' && s.bbox.h >= 16 && s.bbox.w <= 13) ||
+    (s.element === '川' && typeBase(s) === '㇒' && s.bbox.h >= 40));
+  const byElement = new Map();
+  for (const b of bars) {
+    const key = b.element || K.char;
+    if (!byElement.has(key)) byElement.set(key, []);
+    byElement.get(key).push(b);
+  }
+  const adds = [], removes = [];
+  for (const [element, list] of byElement) {
+    list.sort((a, b) => a.centroid[0] - b.centroid[0]);
+    let cur = [list[0]];
+    const stacks = [];
+    for (let i = 1; i < list.length; i++) {
+      const prev = cur[cur.length - 1];
+      const gap = list[i].centroid[0] - prev.centroid[0];
+      const ov = Math.min(list[i].bbox.y1, prev.bbox.y1) -
+        Math.max(list[i].bbox.y0, prev.bbox.y0);
+      if (gap >= 8 && gap <= 36 && ov >= 0.55 * Math.min(list[i].bbox.h, prev.bbox.h)) {
+        cur.push(list[i]);
+      } else { stacks.push(cur); cur = [list[i]]; }
+    }
+    stacks.push(cur);
+    const prio = VBAR_COUNT_PRIORITY[element] || 0;
+    for (const st of stacks) {
+      if (st.length < 2) continue;
+      for (let i = 0; i < st.length - 1; i++) {
+        const gap = st[i + 1].centroid[0] - st[i].centroid[0];
+        if (gap < 18) continue;
+        const src = st[i].bbox.h <= st[i + 1].bbox.h ? st[i] : st[i + 1];
+        const dx = (st[i].centroid[0] + st[i + 1].centroid[0]) / 2 - src.centroid[0];
+        const pts = translatePts(src.ptsN, dx, 0);
+        let near = 0;
+        for (const p of pts) {
+          let d = Infinity;
+          for (const o of K.strokes) {
+            if (o.index === src.index) continue;
+            d = Math.min(d, distToPolyline(p, o.pts).d);
+          }
+          if (d < 2.5) near++;
+        }
+        if (near / pts.length > 0.35) continue;
+        adds.push({ score: 72 + prio + Math.min(8, gap / 4), cand: makeCandidate(K, guard, {
+          engineId: 'E_VBAR_COUNT', targetIndices: [K.strokes.length],
+          params: { baseBarCount: st.length, barCount: st.length + 1 },
+          score: 72 + prio + Math.min(8, gap / 4),
+          label: `「${element}」のたて画を1本多くする`,
+          guardElements: [element], guardPosition: src.position,
+          missingDot: { cx: r2(src.centroid[0] + dx), cy: r2(src.centroid[1]), r: 12 },
+          apply: () => ({
+            extra: [{ pts, opacity: 1, role: 'added_stroke' }],
+            virtual: [{ index: K.strokes.length, pts, role: 'added_stroke' }],
+          }),
+        }) });
+      }
+      if (st.length >= 3) {
+        for (let i = 1; i < st.length - 1; i++) {
+          const s = st[i];
+          removes.push({ score: 74 + prio, cand: makeCandidate(K, guard, {
+            engineId: 'E_VBAR_COUNT', targetIndices: [s.index],
+            params: { baseBarCount: st.length, barCount: st.length - 1 },
+            score: 74 + prio,
+            label: `「${element}」のたて画を1本少なくする`,
+            guardElements: [element], guardPosition: s.position,
+            missingDot: { cx: r2(s.centroid[0]), cy: r2(s.centroid[1]), r: 12 },
+            apply: () => ({
+              strokes: { [s.index]: fadeOutStroke(s) },
+              virtual: [{ index: s.index, pts: s.ptsN, role: 'missing_dot' }],
+            }),
+          }) });
+        }
+      }
+    }
+  }
+  const out = [];
+  if (adds.length) out.push(adds.sort((a, b) => b.score - a.score)[0].cand);
+  if (removes.length) out.push(removes.sort((a, b) => b.score - a.score)[0].cand);
+  return out;
+}
+
 const DETECTORS = {
   E_VBAR_PIERCE_CLOSE: detectVBarPierce,
   E_HBAR_PIERCE_CLOSE: detectHBarPierce,
@@ -1409,6 +1677,8 @@ const DETECTORS = {
   E_CROSS_SHIFT: detectCrossShift,
   E_VERTICAL_SPLIT: detectVerticalSplit,
   E_VERTICAL_BALANCE: detectVerticalBalance,
+  E_HBAR_COUNT: detectHBarCount,
+  E_VBAR_COUNT: detectVBarCount,
 };
 
 /* 候補自動検出。スコア順に最大cap件（既定8件）。EXEMPTも含む（除外ログ用）。 */
@@ -1418,7 +1688,7 @@ const EXAMPLE_CHARS = {
   E_KIHEN_LONG_HARAI: '林校村', E_HEN_HARAIAGE_FLAT: '女金土王', E_SHORT_HARAI_TO_HBAR: '考新紙反',
   E_RIGHT_HARAI_ORIGIN: '春奏奉棒', E_RADICAL_ONE_STROKE_DIFF: '神初秋校広原',
   E_HEN_TSUKURI_SWAP: '和動明休', E_HBAR_LENGTH_SWAP: '末未土士', E_HANE_TOME: '小水北',
-  E_STROKE_DETACH: '月直八', E_CROSS_SHIFT: '月直', E_VERTICAL_SPLIT: '書画', E_VERTICAL_BALANCE: '直真',
+  E_STROKE_DETACH: '月直八', E_CROSS_SHIFT: '月直', E_VERTICAL_SPLIT: '書画', E_VERTICAL_BALANCE: '直真', E_HBAR_COUNT: '目直真具書', E_VBAR_COUNT: '川草皿無',
 };
 function detectCandidates(K, guard, cap) {
   cap = cap == null ? 8 : cap;
@@ -1608,6 +1878,7 @@ const MORPH_FORMULA = {
   E_HBAR_LENGTH_SWAP: 'cubic_lerp', E_HANE_TOME: 'cubic_lerp',
   E_STROKE_DETACH: 'translate', E_CROSS_SHIFT: 'cubic_lerp',
   E_VERTICAL_SPLIT: 'translate', E_VERTICAL_BALANCE: 'translate',
+  E_HBAR_COUNT: 'fade_scale', E_VBAR_COUNT: 'fade_scale',
 };
 function recipeId(char, seq) {
   // idパターン ^K_[A-Z]+_[0-9]{2,}$ に合わせ、Unicode hexをA-Pの文字へ写像
@@ -1677,8 +1948,10 @@ function buildRecipe(K, cand, opts) {
   const params = cand.scaledParams(scale);
   let doctorType = meta.doctor;
   const isRemoval = params.removedDots > 0 || (params.dotCount !== undefined && params.baseDotCount !== undefined && params.dotCount < params.baseDotCount) ||
+    (params.barCount !== undefined && params.baseBarCount !== undefined && params.barCount < params.baseBarCount) ||
     virtualStrokes.some((v) => v.role === 'removed_stroke_marker');
   const isAddition = params.addedDots > 0 || (params.dotCount !== undefined && params.baseDotCount !== undefined && params.dotCount > params.baseDotCount) ||
+    (params.barCount !== undefined && params.baseBarCount !== undefined && params.barCount > params.baseBarCount) ||
     virtualStrokes.some((v) => v.role === 'added_stroke');
   if (isRemoval) doctorType = 'tap_add_dot';
   else if (isAddition) doctorType = 'tap_remove_dot';
