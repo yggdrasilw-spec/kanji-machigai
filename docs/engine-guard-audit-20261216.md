@@ -59,5 +59,5 @@ EXEMPT除外ログ290件（RAD_TOP_DOT 85、RAD_ITO_HEN 34、CHR_KAKOI_CORNER 21
 
 ## 追記（2026-12-16 篠崎決定）
 - #8 短左払いティア：表どおり多くをTIER_1に変更（品質ok170件がTIER_1へ）。反系（反・坂・板・飯・返・仮）はガードでTIER_2隔離、化・花・貨・たけかんむりはEXEMPTのまま。AGENTS.md・master contextも更新。
-- #5 長左払い：交点付近を曲げる方式から、左払い全体の平行移動（上主体・右へ少し、縦移動は交点間距離の0.92倍・上限14px）に変更。最大偏差7.5px以上の45件がTIER_1。代表例は verify/86_long_harai_parallel_before_after.png。
+- #5 長左払い：交点付近を曲げる方式から、左払い全体の平行移動に変更。さらに同日訂正で純粋な上下方向のみ（水平成分なし、縦移動は交点間距離の0.92倍・上限14px）とし、者では土の上の横画と交わるルートになる。最大偏差7.5px以上の45件がTIER_1。代表例は verify/87_long_harai_vertical_before_after.png。
 - プール合計 5,333問（Tier1 4,437／Tier2 896）、1,026字。

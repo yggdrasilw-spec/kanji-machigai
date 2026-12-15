@@ -942,16 +942,17 @@ function detectLongHaraiCrossShift(K, guard) {
     const upper = uniq[uniq.length - 2], lower = uniq[uniq.length - 1];
     // 変形は左払い全体の平行移動（支点・終点とも同量移動、2026-12-16篠崎指摘）。
     // 交点付近だけを曲げると画が不自然に折れるため、形を保ったまま
-    // 上主体（右へ少し）にずらし、交点が明らかに上へずれて見える形にする。
+    // 純粋な上下（垂直）方向にだけずらし、1つ上の横画と交わるルートにする
+    // （2026-12-16篠崎訂正: ななめではなく上下。者なら土の上の交点を通る）。
     // 縦移動量は交点間距離の0.92倍（1つ上の交点付近まで上がる量）。
     // 上限14px: 交点間距離が大きい字で字形が崩れるほど上げない。
     const shiftMag = Math.min((lower.y - upper.y) * 0.92, 14);
     let shiftDy = -shiftMag;
-    let shiftDx = shiftMag * 0.24;
+    const shiftDx = 0;
     // 字枠からはみ出さないよう、始点が上端に当たる場合は移動量を抑える。
     if (s.bbox.y0 + shiftDy < 3) {
       const k = Math.max(0, (s.bbox.y0 - 3) / Math.abs(shiftDy));
-      shiftDy *= k; shiftDx *= k;
+      shiftDy *= k;
     }
     // 判定量は平行移動後の描画上の最大偏差（Hausdorff距離）。
     // 縦移動量そのものは斜め画では見た目のずれを過大評価する。
@@ -1854,10 +1855,10 @@ function buildManualCandidate(K, guard, engineId, targetIdx, opts) {
           return { strokes }; } });
     }
     case 'E_LONG_HARAI_CROSS_SHIFT':
-      // 手動適用も全体の平行移動（上主体・右へ少し）
-      return mk({ targetIndices: [ti], params: { crossShift: 1, dx: 3, dy: -13, shiftPx: 13 },
+      // 手動適用も全体の平行移動（純粋な上下方向のみ、水平成分なし）
+      return mk({ targetIndices: [ti], params: { crossShift: 1, dx: 0, dy: -13, shiftPx: 13 },
         scaleKeys: ['dx', 'dy', 'shiftPx'],
-        apply: (sc) => ({ strokes: { [ti]: { pts: translatePts(s.ptsN, 3 * sc, -13 * sc) } } }) });
+        apply: (sc) => ({ strokes: { [ti]: { pts: translatePts(s.ptsN, 0, -13 * sc) } } }) });
     case 'E_KIHEN_LONG_HARAI': {
       const haraiLength = 24, from = s.start;
       const to = [from[0] + haraiLength, from[1] + haraiLength * 0.46];

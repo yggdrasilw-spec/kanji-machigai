@@ -100,8 +100,8 @@
     },
     "2": {
       "file": "grade2.json",
-      "bytes": 4543123,
-      "sha256": "2ff24c20b014bb6ce68340ff97705baec297e896100cd823678fc42b4ac395f5",
+      "bytes": 4543086,
+      "sha256": "b043f0fe2133b6ba0b0dc353555eda6bdc430359ceebe21340475d92e2b9af41",
       "recipeCount": 782,
       "charCount": 160,
       "tierCount": {
@@ -135,8 +135,8 @@
     },
     "3": {
       "file": "grade3.json",
-      "bytes": 6773593,
-      "sha256": "1fe192327e215bd8fd606148eb0712cf2010e0294148602f1462ab05b544315e",
+      "bytes": 6773429,
+      "sha256": "cb3eaed330f361d10b5022afc4126a6270e0360fc282fb0d65eb6801465535ec",
       "recipeCount": 1122,
       "charCount": 200,
       "tierCount": {
@@ -171,8 +171,8 @@
     },
     "4": {
       "file": "grade4.json",
-      "bytes": 7480863,
-      "sha256": "ea1dfe142e49c9346fee01371f72d55ef2a702b22d100920f2fb7ba3ffe18979",
+      "bytes": 7480739,
+      "sha256": "aa3ba7a4d36cd381b9e01a76124bf918041df235fead463eabbe739dce86c180",
       "recipeCount": 1175,
       "charCount": 202,
       "tierCount": {
@@ -207,8 +207,8 @@
     },
     "5": {
       "file": "grade5.json",
-      "bytes": 7900805,
-      "sha256": "715c32832ca70dbcade367da222a1ddfe8b006b7c94582a93700957e808db765",
+      "bytes": 7900753,
+      "sha256": "1ef71fc7c07167530e406bda694929725067857b6dcad53dd5c9414878f92035",
       "recipeCount": 1196,
       "charCount": 193,
       "tierCount": {
@@ -243,8 +243,8 @@
     },
     "6": {
       "file": "grade6.json",
-      "bytes": 7465802,
-      "sha256": "4c60de78ea3831b7a19d1f81206c78821f74cb0be9c859c5f1a7d88156f34702",
+      "bytes": 7465642,
+      "sha256": "018dfe19b84861e9d3fe722f16d0dd0fae06bea06674762af436b7414e33e0d5",
       "recipeCount": 1144,
       "charCount": 191,
       "tierCount": {

@@ -2627,7 +2627,7 @@
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [],
-      "key": "奏|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossGapPx\":12.24,\"crossShift\":1,\"dx\":1.74,\"dy\":-7.25,\"shiftPx\":7.46}"
+      "key": "奏|E_LONG_HARAI_CROSS_SHIFT|3|{\"crossGapPx\":12.24,\"crossShift\":1,\"dx\":0,\"dy\":-7.25,\"shiftPx\":7.25}"
     },
     {
       "char": "窓",
