@@ -1,0 +1,1722 @@
+/* =========================================================================
+ * 漢字まちがい生成スタジオ v3 — コア（DOM非依存）
+ * KanjiVG筆画（viewBox 0 0 109 109）に対する誤字生成エンジン18種、
+ * 例外ガード判定、レシピJSON（kanji_recipe_schema_v1）生成。
+ * ブラウザ単一HTMLに埋め込むほか、Node検証からも require できる。
+ * 筆画データの出典: KanjiVG (CC BY-SA 3.0) https://kanjivg.tagaini.net
+ * ========================================================================= */
+'use strict';
+
+/* ---------- エンジンID正規化（docs/engine-id-mapping.md） ---------- */
+const OLD_ENGINE_ID_MAP = {
+  E_VERTICAL_PIERCE: 'E_VBAR_PIERCE_CLOSE',
+  E_TSUKURI_CONVERGE: 'E_TSUKURI_ONE_POINT',
+  E_UPPER_CROSS_SHIFT: 'E_LONG_HARAI_CROSS_SHIFT',
+  E_LEFT_RIGHT_SWAP: 'E_HEN_TSUKURI_SWAP',
+  E_HBAR_LENGTH: 'E_HBAR_LENGTH_SWAP',
+};
+function normalizeEngineId(id) {
+  return OLD_ENGINE_ID_MAP[id] || id;
+}
+
+/* ---------- 基本ユーティリティ ---------- */
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const r2 = (v) => Math.round(v * 100) / 100;
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const smoothstep = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+
+/* ---------- SVGパス解析（M/L/H/V/C/S/Q/T/Z/A、相対コマンド対応） ----------
+ * 戻り値: 3次ベジェ区間の配列 [{p0,c1,c2,p1}]（直線は制御点1/3分割で表現） */
+function parsePath(d) {
+  const tokens = String(d).match(/[MmLlHhVvCcSsQqTtZzAa]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g) || [];
+  const segs = [];
+  let i = 0, cmd = null, cur = [0, 0], startPt = [0, 0], prevCtrl = null, prevCmd = '';
+  const isCmd = (t) => /^[A-Za-z]$/.test(t);
+  const num = () => parseFloat(tokens[i++]);
+  const lineTo = (p) => {
+    segs.push({ p0: cur.slice(), c1: [cur[0] + (p[0] - cur[0]) / 3, cur[1] + (p[1] - cur[1]) / 3],
+                c2: [cur[0] + 2 * (p[0] - cur[0]) / 3, cur[1] + 2 * (p[1] - cur[1]) / 3], p1: p.slice() });
+    cur = p.slice(); prevCtrl = null;
+  };
+  while (i < tokens.length) {
+    if (isCmd(tokens[i])) { cmd = tokens[i++]; }
+    if (!cmd) break;
+    const rel = cmd === cmd.toLowerCase();
+    const C = cmd.toUpperCase();
+    if (C === 'Z') { if (dist(cur, startPt) > 0.01) lineTo(startPt); cmd = null; prevCmd = 'Z'; continue; }
+    if (i >= tokens.length || isCmd(tokens[i])) { cmd = null; continue; }
+    if (C === 'M') {
+      let x = num(), y = num();
+      if (rel) { x += cur[0]; y += cur[1]; }
+      cur = [x, y]; startPt = [x, y]; prevCtrl = null;
+      cmd = rel ? 'l' : 'L'; // Mの後続座標は暗黙のL
+    } else if (C === 'L') {
+      let x = num(), y = num();
+      if (rel) { x += cur[0]; y += cur[1]; }
+      lineTo([x, y]);
+    } else if (C === 'H') {
+      let x = num(); if (rel) x += cur[0];
+      lineTo([x, cur[1]]);
+    } else if (C === 'V') {
+      let y = num(); if (rel) y += cur[1];
+      lineTo([cur[0], y]);
+    } else if (C === 'C') {
+      let x1 = num(), y1 = num(), x2 = num(), y2 = num(), x = num(), y = num();
+      if (rel) { x1 += cur[0]; y1 += cur[1]; x2 += cur[0]; y2 += cur[1]; x += cur[0]; y += cur[1]; }
+      segs.push({ p0: cur.slice(), c1: [x1, y1], c2: [x2, y2], p1: [x, y] });
+      prevCtrl = [x2, y2]; cur = [x, y];
+    } else if (C === 'S') {
+      let x2 = num(), y2 = num(), x = num(), y = num();
+      if (rel) { x2 += cur[0]; y2 += cur[1]; x += cur[0]; y += cur[1]; }
+      const c1 = (prevCmd === 'C' || prevCmd === 'S') && prevCtrl
+        ? [2 * cur[0] - prevCtrl[0], 2 * cur[1] - prevCtrl[1]] : cur.slice();
+      segs.push({ p0: cur.slice(), c1, c2: [x2, y2], p1: [x, y] });
+      prevCtrl = [x2, y2]; cur = [x, y];
+    } else if (C === 'Q') {
+      let qx = num(), qy = num(), x = num(), y = num();
+      if (rel) { qx += cur[0]; qy += cur[1]; x += cur[0]; y += cur[1]; }
+      const c1 = [cur[0] + 2 / 3 * (qx - cur[0]), cur[1] + 2 / 3 * (qy - cur[1])];
+      const c2 = [x + 2 / 3 * (qx - x), y + 2 / 3 * (qy - y)];
+      segs.push({ p0: cur.slice(), c1, c2, p1: [x, y] });
+      prevCtrl = [qx, qy]; cur = [x, y];
+    } else if (C === 'T') {
+      let x = num(), y = num();
+      if (rel) { x += cur[0]; y += cur[1]; }
+      const q = (prevCmd === 'Q' || prevCmd === 'T') && prevCtrl
+        ? [2 * cur[0] - prevCtrl[0], 2 * cur[1] - prevCtrl[1]] : cur.slice();
+      const c1 = [cur[0] + 2 / 3 * (q[0] - cur[0]), cur[1] + 2 / 3 * (q[1] - cur[1])];
+      const c2 = [x + 2 / 3 * (q[0] - x), y + 2 / 3 * (q[1] - y)];
+      segs.push({ p0: cur.slice(), c1, c2, p1: [x, y] });
+      prevCtrl = q; cur = [x, y];
+    } else if (C === 'A') {
+      num(); num(); num(); num(); num();
+      let x = num(), y = num();
+      if (rel) { x += cur[0]; y += cur[1]; }
+      lineTo([x, y]); // 円弧は終点への直線で近似（KanjiVGには現れない）
+    } else {
+      break;
+    }
+    prevCmd = C;
+  }
+  return segs;
+}
+
+function cubicAt(s, t) {
+  const u = 1 - t;
+  return [
+    u * u * u * s.p0[0] + 3 * u * u * t * s.c1[0] + 3 * u * t * t * s.c2[0] + t * t * t * s.p1[0],
+    u * u * u * s.p0[1] + 3 * u * u * t * s.c1[1] + 3 * u * t * t * s.c2[1] + t * t * t * s.p1[1],
+  ];
+}
+
+/* ベジェ区間列を点列にサンプリング（step目安の間隔） */
+function sampleSegments(segs, step) {
+  step = step || 2.0;
+  const pts = [];
+  for (const s of segs) {
+    const approx = dist(s.p0, s.c1) + dist(s.c1, s.c2) + dist(s.c2, s.p1);
+    const n = Math.max(2, Math.ceil(approx / step));
+    for (let k = 0; k < n; k++) {
+      const p = cubicAt(s, k / n);
+      if (!pts.length || dist(pts[pts.length - 1], p) > 0.01) pts.push(p);
+    }
+  }
+  if (segs.length) pts.push(segs[segs.length - 1].p1.slice());
+  if (pts.length === 1) pts.push(pts[0].slice());
+  return pts;
+}
+
+function polyLen(pts) {
+  let L = 0;
+  for (let i = 1; i < pts.length; i++) L += dist(pts[i - 1], pts[i]);
+  return L;
+}
+
+/* 弧長均一にN点へリサンプル（モーフ補間の対応付け用） */
+function resample(pts, N) {
+  if (!pts.length) return Array.from({ length: N }, () => [0, 0]);
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + dist(pts[i - 1], pts[i]));
+  const total = cum[cum.length - 1] || 1;
+  const out = [];
+  let j = 0;
+  for (let k = 0; k < N; k++) {
+    const target = total * k / (N - 1);
+    while (j < cum.length - 2 && cum[j + 1] < target) j++;
+    const segLen = (cum[j + 1] - cum[j]) || 1;
+    const t = clamp((target - cum[j]) / segLen, 0, 1);
+    out.push([
+      pts[j][0] + (pts[j + 1][0] - pts[j][0]) * t,
+      pts[j][1] + (pts[j + 1][1] - pts[j][1]) * t,
+    ]);
+  }
+  return out;
+}
+
+function ptsBBox(pts) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const p of pts) {
+    if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0];
+    if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1];
+  }
+  return { x0, y0, x1, y1, w: x1 - x0, h: y1 - y0, cx: (x0 + x1) / 2, cy: (y0 + y1) / 2 };
+}
+function centroid(pts) {
+  let x = 0, y = 0;
+  for (const p of pts) { x += p[0]; y += p[1]; }
+  return [x / pts.length, y / pts.length];
+}
+
+/* 点列→滑らかなSVGパス（Catmull-Rom→3次ベジェ） */
+function smoothPathD(pts) {
+  if (!pts.length) return 'M0,0';
+  const f = (v) => String(r2(v));
+  if (pts.length < 3) return `M${f(pts[0][0])},${f(pts[0][1])}L${f(pts[pts.length - 1][0])},${f(pts[pts.length - 1][1])}`;
+  let d = `M${f(pts[0][0])},${f(pts[0][1])}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += `C${f(c1[0])},${f(c1[1])} ${f(c2[0])},${f(c2[1])} ${f(p2[0])},${f(p2[1])}`;
+  }
+  return d;
+}
+
+/* 線分交差。戻り値 [x,y,ta,tb] または null */
+function segIntersect(a, b, c, e) {
+  const r = [b[0] - a[0], b[1] - a[1]], s = [e[0] - c[0], e[1] - c[1]];
+  const den = r[0] * s[1] - r[1] * s[0];
+  if (Math.abs(den) < 1e-9) return null;
+  const t = ((c[0] - a[0]) * s[1] - (c[1] - a[1]) * s[0]) / den;
+  const u = ((c[0] - a[0]) * r[1] - (c[1] - a[1]) * r[0]) / den;
+  if (t < -0.001 || t > 1.001 || u < -0.001 || u > 1.001) return null;
+  return [a[0] + r[0] * t, a[1] + r[1] * t, clamp(t, 0, 1), clamp(u, 0, 1)];
+}
+
+/* 2本の点列の交点一覧 [{x,y,ta,tb,steepB}] ta/tbは全体に対する割合 */
+function polylineCrossings(A, B) {
+  const out = [];
+  for (let i = 0; i < A.length - 1; i++) {
+    for (let j = 0; j < B.length - 1; j++) {
+      const hit = segIntersect(A[i], A[i + 1], B[j], B[j + 1]);
+      if (!hit) continue;
+      const p = [hit[0], hit[1]];
+      if (out.some((o) => dist([o.x, o.y], p) < 3)) continue;
+      const db = [B[j + 1][0] - B[j][0], B[j + 1][1] - B[j][1]];
+      out.push({
+        x: hit[0], y: hit[1],
+        ta: (i + hit[2]) / (A.length - 1),
+        tb: (j + hit[3]) / (B.length - 1),
+        steepB: Math.abs(db[1]) >= Math.abs(db[0]),
+      });
+    }
+  }
+  return out;
+}
+
+function distToPolyline(pt, pts) {
+  let best = 1e9, bestT = 0;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const ab = [b[0] - a[0], b[1] - a[1]];
+    const len2 = ab[0] * ab[0] + ab[1] * ab[1] || 1;
+    const t = clamp(((pt[0] - a[0]) * ab[0] + (pt[1] - a[1]) * ab[1]) / len2, 0, 1);
+    const p = [a[0] + ab[0] * t, a[1] + ab[1] * t];
+    const d = dist(pt, p);
+    if (d < best) { best = d; bestT = (i + t) / (pts.length - 1); }
+  }
+  return { d: best, t: bestT };
+}
+
+/* ---------- 漢字データ構築 ----------
+ * rec: [char, grade, [[d,type,element,position],...], [[element,position,depth,[indices],original],...]]
+ * （build_studio.py の埋め込み形式。外部SVG読み込み時も同形式に変換する） */
+const MORPH_N = 28;
+function makeKanji(rec) {
+  const [char, grade, strokeRecs, groupRecs] = rec;
+  const strokes = strokeRecs.map((sr, idx) => {
+    const pts = sampleSegments(parsePath(sr[0]), 2.0);
+    const bb = ptsBBox(pts);
+    return {
+      index: idx, d: sr[0], type: sr[1] || null, element: sr[2] || null, position: sr[3] || null,
+      pts, ptsN: resample(pts, MORPH_N), bbox: bb,
+      start: pts[0], end: pts[pts.length - 1], len: polyLen(pts), centroid: centroid(pts),
+    };
+  });
+  const groups = (groupRecs || []).map((gr) => {
+    const allPts = [];
+    for (const i of gr[3]) if (strokes[i]) allPts.push(...strokes[i].pts);
+    return {
+      element: gr[0] || null, position: gr[1] || null, depth: gr[2] || 1,
+      indices: gr[3].slice(), original: gr[4] || null,
+      bbox: allPts.length ? ptsBBox(allPts) : { x0: 0, y0: 0, x1: 0, y1: 0, w: 0, h: 0, cx: 0, cy: 0 },
+    };
+  });
+  const allPts = [];
+  for (const s of strokes) allPts.push(...s.pts);
+  const K = {
+    char, grade, strokes, groups,
+    bbox: allPts.length ? ptsBBox(allPts) : { x0: 0, y0: 0, x1: 109, y1: 109, w: 109, h: 109, cx: 54.5, cy: 54.5 },
+    elementsOfStroke(i) {
+      const set = new Set();
+      if (strokes[i] && strokes[i].element) set.add(strokes[i].element);
+      for (const g of groups) {
+        if (g.indices.includes(i)) {
+          if (g.element) set.add(g.element);
+          if (g.original) set.add(g.original);
+        }
+      }
+      return [...set];
+    },
+    allElements() {
+      const set = new Set([char]);
+      for (const g of groups) { if (g.element) set.add(g.element); if (g.original) set.add(g.original); }
+      return [...set];
+    },
+  };
+  return K;
+}
+
+/* ---------- 筆画分類（kvg:type＋幾何） ---------- */
+const typeBase = (s) => (s.type ? s.type[0] : '');
+const isHBar = (s) => typeBase(s) === '㇐' ||
+  (s.bbox.w >= 18 && s.bbox.h <= 11 && s.end[0] - s.start[0] >= 12);
+const isVBar = (s) => typeBase(s) === '㇑' ||
+  (s.bbox.h >= 22 && s.bbox.w <= 13 && Math.abs(s.end[0] - s.start[0]) <= 8 && s.end[1] - s.start[1] >= 15);
+const isDot = (s) => typeBase(s) === '㇔' && s.len <= 24;
+const isLeftHarai = (s) => typeBase(s) === '㇒';
+const isRightHarai = (s) => typeBase(s) === '㇏';
+const isHookStroke = (s) => typeBase(s) === '㇚' || typeBase(s) === '㇟';
+
+/* ---------- 点列変形ヘルパー ---------- */
+const mapPts = (pts, fn) => pts.map((p, i) => fn(p, i / (pts.length - 1), i));
+const translatePts = (pts, dx, dy) => mapPts(pts, (p) => [p[0] + dx, p[1] + dy]);
+
+/* 端点ストレッチ（3区間: 不動→なだらかに伸縮→端点が全量移動。始筆・終筆の形を保つ） */
+function endpointStretch(pts, which, delta, span) {
+  span = span || 0.4;
+  return mapPts(pts, (p, t) => {
+    const u = which === 'end' ? (t - (1 - span)) / span : (span - t) / span;
+    const w = smoothstep(u);
+    return [p[0] + delta[0] * w, p[1] + delta[1] * w];
+  });
+}
+function rotatePts(pts, pivot, ang) {
+  const c = Math.cos(ang), s = Math.sin(ang);
+  return mapPts(pts, (p) => {
+    const dx = p[0] - pivot[0], dy = p[1] - pivot[1];
+    return [pivot[0] + dx * c - dy * s, pivot[1] + dx * s + dy * c];
+  });
+}
+/* 消える画: 中心へ縮小＋透明化（fade_scale） */
+function fadeOutStroke(s) {
+  const c = s.centroid;
+  return { pts: mapPts(s.ptsN, (p) => [c[0] + (p[0] - c[0]) * 0.3, c[1] + (p[1] - c[1]) * 0.3]), opacity: 0 };
+}
+/* 追加する点・短い画の点列（始点→終点の緩い曲線） */
+function makeDotPts(from, to, bow) {
+  bow = bow == null ? 1.5 : bow;
+  const ctrl = [(from[0] + to[0]) / 2 + bow, (from[1] + to[1]) / 2 - bow * 0.4];
+  const pts = [];
+  for (let k = 0; k < MORPH_N; k++) {
+    const t = k / (MORPH_N - 1), u = 1 - t;
+    pts.push([u * u * from[0] + 2 * u * t * ctrl[0] + t * t * to[0],
+              u * u * from[1] + 2 * u * t * ctrl[1] + t * t * to[1]]);
+  }
+  return pts;
+}
+const clampPts = (pts) => mapPts(pts, (p) => [clamp(p[0], -6, 115), clamp(p[1], -6, 115)]);
+
+/* ---------- 例外ガード判定 ----------
+ * exception_guard_v2 meta.matchingSemantics どおり:
+ * (chars一致) または (kvgElement交差 かつ kvgPosition指定があれば一致) し、
+ * engineIdがtargetEnginesに含まれ、paramsConditionを満たし、excludeCharsでないとき一致。
+ * 複数一致時は EXEMPT > TIER_2_CALLIGRAPHY > TIER_1_TYPO。
+ * paramsCondition は {キー:{equals|min|max}} 形式。旧形式 {キーMax:値} は上限。 */
+const TIER_RANK = { TIER_1_TYPO: 1, TIER_2_CALLIGRAPHY: 2, EXEMPT: 3 };
+function paramsConditionOk(cond, params) {
+  if (!cond) return true;
+  for (const key of Object.keys(cond)) {
+    let name = key, spec = cond[key];
+    if (key.endsWith('Max')) { name = key.slice(0, -3); spec = { max: spec }; }
+    else if (key.endsWith('Min')) { name = key.slice(0, -3); spec = { min: spec }; }
+    if (!(name in params)) return false;
+    const v = params[name];
+    if (spec.equals !== undefined && v !== spec.equals) return false;
+    if (spec.max !== undefined && v > spec.max) return false;
+    if (spec.min !== undefined && v < spec.min) return false;
+  }
+  return true;
+}
+function guardCheck(guard, q) {
+  const engineId = normalizeEngineId(q.engineId);
+  const params = q.params || {};
+  const elements = q.elements || [];
+  const effective = [engineId];
+  if (engineId === 'E_HBAR_LENGTH_SWAP' && params.mode === 'equalize') effective.push('E_HBAR_EQUALIZE');
+  const matched = [];
+  let tier = 'TIER_1_TYPO';
+  const rules = (guard.radicalRules || []).concat(guard.characterRules || []);
+  for (const rule of rules) {
+    const m = rule.match || {};
+    if ((m.excludeChars || []).includes(q.char)) continue;
+    if (!rule.targetEngines.some((e) => effective.includes(e))) continue;
+    const charHit = (m.chars || []).includes(q.char);
+    const elemHit = (m.kvgElement || []).some((e) => elements.includes(e));
+    if (!charHit && !elemHit) continue;
+    if (elemHit && !charHit && m.kvgPosition && !m.kvgPosition.includes(q.position)) continue;
+    if (!paramsConditionOk(rule.paramsCondition, params)) continue;
+    matched.push(rule);
+    if (TIER_RANK[rule.tierOverride] > TIER_RANK[tier]) tier = rule.tierOverride;
+  }
+  return { tier, matched };
+}
+
+/* ---------- エンジンメタ（既定Tier・児童向け文言・モード既定値） ---------- */
+const ENGINE_META = {
+  E_VBAR_PIERCE_CLOSE: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_stretch', category: '線の長さ・突き抜け',
+    explanation: 'たて画が よこ画を つきぬけている／とどいていないよ。',
+    advice: 'たて画は、よこ画の所で 止まる長さにしよう。', distractors: ['たて画は 下まで つきぬけさせよう。', 'よこ画を へらそう。'] },
+  E_HBAR_PIERCE_CLOSE: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_stretch', category: '線の長さ・突き抜け',
+    explanation: 'よこ画が わくを つきぬけている／中にとじこもっているよ。',
+    advice: 'よこ画の はしが、わくの外か中か たしかめよう。', distractors: ['よこ画は いつも わくの中に おさめよう。', 'たて画を ふやそう。'] },
+  E_DOT_ADD_REMOVE: { defaultTier: 'TIER_1_TYPO', doctor: 'tap_add_dot', category: '点の有無',
+    explanation: '点が たりない／よけいな点が あるよ。',
+    advice: '点が いる字か、いらない字か たしかめよう。', distractors: ['点は いつも 2つ 打とう。', '点を 大きくしよう。'] },
+  E_DOT_COUNT: { defaultTier: 'TIER_1_TYPO', doctor: 'tap_add_dot', category: '点の数',
+    explanation: '点の数が ちがうよ。',
+    advice: '点の数を 数えて たしかめよう。', distractors: ['点は 多いほど よいよ。', '点を 線に しよう。'] },
+  E_TSUKURI_ONE_POINT: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_slide', category: '線の位置・くっつき方',
+    explanation: 'つくりの たて画が 左はしに よりすぎているよ。',
+    advice: 'つくりの たて画は、上の よこ画の まん中あたりから 下ろそう。', distractors: ['つくりの たて画は、左はしに くっつけよう。', 'よこ画を もっと 長くしよう。'] },
+  E_LONG_HARAI_CROSS_SHIFT: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_slide', category: '線の通る場所',
+    explanation: '長い 左はらいが 通る 交わる所が ちがうよ。',
+    advice: '長い 左はらいは、下の よこ画と 交わる所を 通ろう。', distractors: ['左はらいは 一番上を 通ろう。', '左はらいを 短くしよう。'] },
+  E_KIHEN_LONG_HARAI: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_stretch', category: '線の長さ・はらい方',
+    explanation: 'きへんの 4画目が 長く はらいすぎているよ。',
+    advice: 'きへんの 4画目は 短く とめよう。', distractors: ['きへんの 4画目は 長く はらおう。', 'きへんの たて画を へらそう。'] },
+  E_HEN_HARAIAGE_FLAT: { defaultTier: 'TIER_2_CALLIGRAPHY', doctor: 'drag_angle', category: '線の向き（書写）',
+    explanation: 'へんの 最後の画が 真横に なっているよ。きれいな字チェックだよ。',
+    advice: 'へんの 最後の画は、右上がりに はらい上げよう。', distractors: ['へんの 最後の画は 真横に しよう。', 'へんを 大きくしよう。'] },
+  E_SHORT_HARAI_TO_HBAR: { defaultTier: 'TIER_2_CALLIGRAPHY', doctor: 'drag_angle', category: '線の向き（書写）',
+    explanation: '短い 左はらいが よこ画に なっているよ。きれいな字チェックだよ。',
+    advice: '短い 左はらいは、右上から 左下へ はらおう。', distractors: ['短い 左はらいは 左から右へ 引こう。', '左はらいを なくそう。'] },
+  E_RIGHT_HARAI_ORIGIN: { defaultTier: 'TIER_2_CALLIGRAPHY', doctor: 'drag_slide', category: '線の始まる場所（書写）',
+    explanation: '右はらいの 始まる場所が ちがうよ。きれいな字チェックだよ。',
+    advice: '右はらいは、決まった よこ画の 交わる所から 出そう。', distractors: ['右はらいは 一番下の よこ画から 出そう。', '右はらいを 短くしよう。'] },
+  E_RADICAL_ONE_STROKE_DIFF: { defaultTier: 'TIER_1_TYPO', doctor: 'tap_add_dot', category: '部首の形',
+    explanation: 'にている 部首と まちがえているよ。',
+    advice: '部首の 画数を 数えて たしかめよう。', distractors: ['にている部首は どちらでも よいよ。', '部首を なくそう。'] },
+  E_HEN_TSUKURI_SWAP: { defaultTier: 'TIER_1_TYPO', doctor: 'swap_parts', category: '部分の位置',
+    explanation: 'へんと つくりが 左右 ぎゃくに なっているよ。',
+    advice: 'へんは 左、つくりは 右に 置こう。', distractors: ['へんは 右に 置こう。', 'つくりを なくそう。'] },
+  E_HBAR_LENGTH_SWAP: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_stretch', category: '線の長さ',
+    explanation: 'よこ画の 長い・短いが ぎゃくに なっているよ。',
+    advice: '上の よこ画と 下の よこ画、どちらが 長いか たしかめよう。', distractors: ['よこ画は 全部 同じ長さに しよう。', 'よこ画を ふやそう。'] },
+  E_HANE_TOME: { defaultTier: 'TIER_2_CALLIGRAPHY', doctor: 'drag_angle', category: 'はね・とめ（書写）',
+    explanation: 'はねる所・とめる所が ちがうよ。きれいな字チェックだよ。',
+    advice: '教科書の字の はね・とめを よく見よう。', distractors: ['はねは いつも つけよう。', 'はねは いつも なくそう。'] },
+  E_STROKE_DETACH: { defaultTier: 'TIER_2_CALLIGRAPHY', doctor: 'drag_slide', category: '線のくっつき方（書写）',
+    explanation: 'くっつくはずの 線が はなれているよ。きれいな字チェックだよ。',
+    advice: '線と線が くっつく所を たしかめよう。', distractors: ['線は はなして 書こう。', '線を ふやそう。'] },
+  E_CROSS_SHIFT: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_slide', category: '線の交わる場所',
+    explanation: '線と線の 交わる場所が ずれているよ。',
+    advice: '線が 交わる場所を 教科書の字で たしかめよう。', distractors: ['交わる場所は どこでも よいよ。', '線を 短くしよう。'] },
+  E_VERTICAL_SPLIT: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_slide', category: '線のつながり',
+    explanation: 'まん中の たて画が とちゅうで ずれているよ。',
+    advice: 'まん中の たて画は まっすぐ 一本で 下ろそう。', distractors: ['たて画は とちゅうで ずらそう。', 'たて画を 2本に しよう。'] },
+  E_VERTICAL_BALANCE: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_slide', category: '線の位置・バランス',
+    explanation: 'たて画の 位置の バランスが くずれているよ。',
+    advice: 'たて画は 決まった位置に 下ろそう。', distractors: ['たて画は まん中に 置こう。', 'たて画を なくそう。'] },
+};
+const ENGINE_IDS = Object.keys(ENGINE_META);
+
+/* 候補オブジェクト生成。apply(scale) は誤字側の画を返す:
+ * { strokes: {index:{pts,opacity}}, extra:[{pts,opacity,role}], virtual:[{index,pts,role}] }
+ * strokesに無い画は正字のまま。extraは正字に無い追加画（index=画数以降）。 */
+function makeCandidate(K, guard, spec) {
+  const meta = ENGINE_META[spec.engineId];
+  const elements = spec.guardElements || [...new Set(spec.targetIndices.flatMap((i) => K.elementsOfStroke(i)))];
+  const position = spec.guardPosition !== undefined ? spec.guardPosition
+    : (spec.targetIndices.length && K.strokes[spec.targetIndices[0]] ? K.strokes[spec.targetIndices[0]].position : null);
+  const cand = {
+    engineId: spec.engineId,
+    char: K.char,
+    grade: K.grade,
+    targetIndices: spec.targetIndices.slice(),
+    params: spec.params || {},
+    score: spec.score || 0,
+    label: spec.label || '',
+    defaultTier: spec.defaultTier || meta.defaultTier,
+    guardElements: elements,
+    guardPosition: position,
+    explanation: spec.explanation || meta.explanation,
+    missingDot: spec.missingDot || null,
+    scaleKeys: spec.scaleKeys || [],
+    _apply: spec.apply,
+    _K: K,
+    scaledParams(scale) {
+      const p = Object.assign({}, this.params);
+      for (const k of this.scaleKeys) if (typeof p[k] === 'number') p[k] = r2(p[k] * scale);
+      return p;
+    },
+    guardAt(scale) {
+      return guardCheck(guard, {
+        char: this.char, engineId: this.engineId,
+        params: this.scaledParams(scale == null ? 1 : scale),
+        elements: this.guardElements, position: this.guardPosition,
+      });
+    },
+    tierAt(scale) {
+      const g = this.guardAt(scale);
+      return TIER_RANK[g.tier] >= TIER_RANK[this.defaultTier] ? g.tier : this.defaultTier;
+    },
+    apply(scale) {
+      const r = this._apply(scale == null ? 1 : scale);
+      r.strokes = r.strokes || {};
+      r.extra = r.extra || [];
+      r.virtual = r.virtual || [];
+      for (const k of Object.keys(r.strokes)) {
+        r.strokes[k].pts = clampPts(resample(r.strokes[k].pts, MORPH_N));
+        if (r.strokes[k].opacity == null) r.strokes[k].opacity = 1;
+      }
+      for (const e of r.extra) {
+        e.pts = clampPts(resample(e.pts, MORPH_N));
+        if (e.opacity == null) e.opacity = 1;
+      }
+      return r;
+    },
+    key() {
+      return [this.char, this.engineId, this.targetIndices.join('.'),
+              JSON.stringify(this.params)].join('|');
+    },
+  };
+  const g = cand.guardAt(1);
+  cand.guardTier = g.tier;
+  cand.matchedRules = g.matched;
+  cand.tier = cand.tierAt(1);
+  return cand;
+}
+
+/* ================= 誤字生成エンジン（検出＋変形） =================
+ * 各 detectX(K, guard) は候補配列を返す。変形は実KanjiVG筆画の点列に対する
+ * 汎用幾何変形で、morph 0.0〜1.0 は正字点列→誤字点列の線形補間で描画する。 */
+
+/* 横画の、x位置におけるy（点列から補間） */
+function hbarYatX(s, x) {
+  const pts = s.pts;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    if ((a[0] - x) * (b[0] - x) <= 0 && Math.abs(b[0] - a[0]) > 0.01) {
+      const t = (x - a[0]) / (b[0] - a[0]);
+      return a[1] + (b[1] - a[1]) * t;
+    }
+  }
+  return s.centroid[1];
+}
+
+/* 1. 縦画の突き抜け／閉じ */
+function detectVBarPierce(K, guard) {
+  const out = [];
+  const hbars = K.strokes.filter(isHBar);
+  for (const s of K.strokes) {
+    if (!isVBar(s) || s.bbox.h < 20) continue;
+    // 下端に最も近い（最も下の）関係横画で判定
+    const rels = [];
+    for (const hb of hbars) {
+      if (hb.index === s.index) continue;
+      if (s.end[0] < hb.bbox.x0 + 2 || s.end[0] > hb.bbox.x1 - 2) continue;
+      const hy = hbarYatX(hb, s.end[0]);
+      if (hy < s.start[1] + 12 || hy > s.end[1] + 4.5) continue;
+      rels.push({ hb, hy, over: s.end[1] - hy });
+    }
+    rels.sort((a, b) => b.hy - a.hy);
+    if (rels.length) {
+      const { over } = rels[0];
+      if (over >= -4 && over <= 3.5) {
+        const amount = 11;
+        out.push(makeCandidate(K, guard, {
+          engineId: 'E_VBAR_PIERCE_CLOSE', targetIndices: [s.index],
+          params: { direction: 'down', pierceAmount: amount }, scaleKeys: ['pierceAmount'],
+          score: 62 + Math.min(10, s.bbox.h / 8), label: `${s.index + 1}画目縦画を下へ突き抜け`,
+          apply: (sc) => ({ strokes: { [s.index]: { pts: endpointStretch(s.ptsN, 'end', [0, amount * sc]) } } }),
+        }));
+      } else if (over >= 5 && over <= 22) {
+        const amount = -(over - 1);
+        out.push(makeCandidate(K, guard, {
+          engineId: 'E_VBAR_PIERCE_CLOSE', targetIndices: [s.index],
+          params: { direction: 'down', pierceAmount: r2(amount) }, scaleKeys: ['pierceAmount'],
+          score: 58 + Math.min(8, s.bbox.h / 10), label: `${s.index + 1}画目縦画の突き抜けを閉じる`,
+          apply: (sc) => ({ strokes: { [s.index]: { pts: endpointStretch(s.ptsN, 'end', [0, amount * sc]) } } }),
+        }));
+      }
+    }
+    // 上端: 横画で止まっている→上へ突き抜け
+    for (const hb of hbars) {
+      if (hb.index === s.index) continue;
+      if (s.start[0] < hb.bbox.x0 + 2 || s.start[0] > hb.bbox.x1 - 2) continue;
+      const hy = hbarYatX(hb, s.start[0]);
+      const over = hy - s.start[1];
+      if (over >= -3.5 && over <= 4 && s.end[1] > hy + 16 && s.start[1] > 16) {
+        const amount = 10;
+        out.push(makeCandidate(K, guard, {
+          engineId: 'E_VBAR_PIERCE_CLOSE', targetIndices: [s.index],
+          params: { direction: 'up', pierceAmount: amount }, scaleKeys: ['pierceAmount'],
+          score: 52, label: `${s.index + 1}画目縦画を上へ突き抜け`,
+          apply: (sc) => ({ strokes: { [s.index]: { pts: endpointStretch(s.ptsN, 'start', [0, -amount * sc]) } } }),
+        }));
+        break;
+      }
+    }
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 2);
+}
+
+/* 2. 横画の突き抜け／閉じ */
+const KAKOI_CHARS = '口日目田白自百四西回国園図';
+function detectHBarPierce(K, guard) {
+  const out = [];
+  for (const s of K.strokes) {
+    if (!isHBar(s) || s.bbox.w < 16) continue;
+    // 枠（急な画）との交点
+    const frames = [];
+    for (const o of K.strokes) {
+      if (o.index === s.index) continue;
+      for (const c of polylineCrossings(s.pts, o.pts)) {
+        if (c.steepB) frames.push(c.x);
+      }
+    }
+    frames.sort((a, b) => a - b);
+    const uniqFrames = frames.filter((x, i) => i === 0 || x - frames[i - 1] > 4);
+    if (uniqFrames.length) {
+      const leftFrame = uniqFrames[0], rightFrame = uniqFrames[uniqFrames.length - 1];
+      const overL = leftFrame - s.start[0], overR = s.end[0] - rightFrame;
+      const closeL = overL >= 4.5 && overL <= 32, closeR = overR >= 4.5 && overR <= 32;
+      const spanRatio = (rightFrame - leftFrame) / Math.max(1, s.bbox.w);
+      if ((closeL && closeR) || ((closeL || closeR) && uniqFrames.length >= 2 && spanRatio >= 0.5)) {
+        const dL = closeL ? overL + 2.5 : 0, dR = closeR ? -(overR + 2.5) : 0;
+        out.push(makeCandidate(K, guard, {
+          engineId: 'E_HBAR_PIERCE_CLOSE', targetIndices: [s.index],
+          params: { direction: closeL && closeR ? 'both' : closeL ? 'left' : 'right',
+                    pierceAmount: r2(-Math.min(closeL ? overL : 99, closeR ? overR : 99)) },
+          scaleKeys: ['pierceAmount'],
+          score: 62 + (closeL && closeR ? 12 : 0), label: `${s.index + 1}画目横画を枠内に閉じる`,
+          apply: (sc) => {
+            let pts = s.ptsN;
+            if (dL) pts = endpointStretch(pts, 'start', [dL * sc, 0]);
+            if (dR) pts = endpointStretch(pts, 'end', [dR * sc, 0]);
+            return { strokes: { [s.index]: { pts } } };
+          },
+        }));
+        continue;
+      }
+    }
+    // 枠内横画の突き抜け: 端点が他画に接している
+    const internal = (s.type && /[ab]/.test(s.type)) || '口日目田'.includes(s.element || '');
+    if (!internal) continue;
+    for (const which of ['end', 'start']) {
+      const pt = which === 'end' ? s.end : s.start;
+      let touch = false;
+      for (const o of K.strokes) {
+        if (o.index === s.index) continue;
+        if (distToPolyline(pt, o.pts).d <= 3.6) { touch = true; break; }
+      }
+      if (!touch) continue;
+      const dir = which === 'end' ? 1 : -1;
+      const mk = (amount, score, label) => makeCandidate(K, guard, {
+        engineId: 'E_HBAR_PIERCE_CLOSE', targetIndices: [s.index],
+        params: { direction: which === 'end' ? 'right' : 'left', pierceAmount: amount },
+        scaleKeys: ['pierceAmount'], score, label,
+        apply: (sc) => ({ strokes: { [s.index]: { pts: endpointStretch(s.ptsN, which, [dir * amount * sc, 0]) } } }),
+      });
+      out.push(mk(10, 56 + ('口日目田'.includes(K.char) ? 14 : 0), `${s.index + 1}画目横画を大きく突き抜け`));
+      if (KAKOI_CHARS.includes(K.char)) {
+        out.push(mk(3, 62, `${s.index + 1}画目横画の微小突き出し（ガード検証）`));
+      }
+      break; // 右端優先で1方向のみ
+    }
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 3);
+}
+
+/* 3. 点の抜け／余分な点追加 */
+const DOT_EXCLUDE_ELEMENTS = ['氵', '冫', '灬', '糸', '糹', '雨', '⻗', '心', '忄', '竹', '⺮', '⻌', '辶', '礻', '衤'];
+function detectDotAddRemove(K, guard) {
+  const out = [];
+  for (const s of K.strokes) {
+    if (!isDot(s)) continue;
+    const elems = K.elementsOfStroke(s.index);
+    if (elems.some((e) => DOT_EXCLUDE_ELEMENTS.includes(e))) continue;
+    let minD = 1e9;
+    for (const o of K.strokes) if (o.index !== s.index) minD = Math.min(minD, distToPolyline(s.centroid, o.pts).d);
+    const score = 70 + (s.element === '丶' ? 10 : 0) + (minD > 5 ? 6 : 0);
+    out.push(makeCandidate(K, guard, {
+      engineId: 'E_DOT_ADD_REMOVE', targetIndices: [s.index],
+      params: { removedDots: 1 }, score, label: `${s.index + 1}画目の点を抜く`,
+      missingDot: { cx: r2(clamp(s.centroid[0], 0, 109)), cy: r2(clamp(s.centroid[1], 0, 109)), r: 9 },
+      apply: () => ({
+        strokes: { [s.index]: fadeOutStroke(s) },
+        virtual: [{ index: s.index, pts: s.ptsN, role: 'missing_dot' }],
+      }),
+    }));
+  }
+  out.sort((a, b) => b.score - a.score);
+  const kept = out.slice(0, 2);
+  // えんにょう（廴）への点追加 = TIER_1
+  const ennyou = K.groups.find((g) => g.element === '廴');
+  if (ennyou) {
+    const bb = ennyou.bbox;
+    const from = [clamp(bb.x0 + 4, 4, 100), clamp(bb.y0 - 13, 5, 100)];
+    const to = [from[0] + 10, from[1] + 8.5];
+    kept.push(makeCandidate(K, guard, {
+      engineId: 'E_DOT_ADD_REMOVE', targetIndices: [K.strokes.length],
+      params: { addedDots: 1 }, score: 86, label: 'えんにょうに余分な点を打つ',
+      guardElements: ['廴'], guardPosition: ennyou.position,
+      missingDot: { cx: r2((from[0] + to[0]) / 2), cy: r2((from[1] + to[1]) / 2), r: 9 },
+      apply: () => ({
+        extra: [{ pts: makeDotPts(from, to), opacity: 1, role: 'extra_dot' }],
+        virtual: [{ index: K.strokes.length, pts: makeDotPts(from, to), role: 'extra_dot' }],
+      }),
+    }));
+  }
+  // 大→犬（点追加で別字化）
+  if (K.char === '大') {
+    const from = [67, 20], to = [78, 30.5];
+    kept.push(makeCandidate(K, guard, {
+      engineId: 'E_DOT_ADD_REMOVE', targetIndices: [K.strokes.length],
+      params: { addedDots: 1 }, score: 84, label: '右上に点を打つ（犬になる）',
+      missingDot: { cx: 72, cy: 25, r: 9 },
+      apply: () => ({
+        extra: [{ pts: makeDotPts(from, to), opacity: 1, role: 'extra_dot' }],
+        virtual: [{ index: K.strokes.length, pts: makeDotPts(from, to), role: 'extra_dot' }],
+      }),
+    }));
+  }
+  return kept;
+}
+
+/* 4. 点の個数変更（れっか・しんにょう・祭の夕） */
+function detectDotCount(K, guard) {
+  const out = [];
+  // れっか灬 4点→3点
+  const rekka = K.groups.find((g) => g.element === '灬' && g.indices.length >= 4);
+  if (rekka) {
+    const idx = rekka.indices.slice(0, 4);
+    const bb = rekka.bbox;
+    const centers = idx.map((i) => K.strokes[i].centroid[0]);
+    const targets = [bb.x0 + bb.w * 0.18, bb.cx, bb.x0 + bb.w * 0.82];
+    const keep = [idx[0], idx[2], idx[3]];
+    out.push(makeCandidate(K, guard, {
+      engineId: 'E_DOT_COUNT', targetIndices: idx,
+      params: { baseDotCount: 4, dotCount: 3 }, score: 78, label: 'れっかを3点にする',
+      guardElements: ['灬'], guardPosition: rekka.position,
+      apply: (sc) => {
+        const strokes = {};
+        strokes[idx[1]] = fadeOutStroke(K.strokes[idx[1]]);
+        keep.forEach((si, k) => {
+          const dx = (targets[k] - centers[[0, 2, 3][k]]) * sc;
+          strokes[si] = { pts: translatePts(K.strokes[si].ptsN, dx, 0) };
+        });
+        return { strokes, virtual: [{ index: idx[1], pts: K.strokes[idx[1]].ptsN, role: 'missing_dot' }] };
+      },
+    }));
+  }
+  // しんにょう 1点→2点（TIER_2）/ 0点（TIER_1）
+  const shinnyou = K.groups.find((g) => ['⻌', '辶', '⻍'].includes(g.element));
+  if (shinnyou) {
+    const dotIdx = shinnyou.indices.find((i) => isDot(K.strokes[i]));
+    if (dotIdx !== undefined) {
+      const ds = K.strokes[dotIdx];
+      const from = [ds.start[0] - 1, ds.start[1] + 17];
+      const to = [ds.end[0] - 1, ds.end[1] + 17];
+      out.push(makeCandidate(K, guard, {
+        engineId: 'E_DOT_COUNT', targetIndices: [K.strokes.length],
+        params: { baseDotCount: 1, dotCount: 2 }, score: 82, label: 'しんにょうを2点にする',
+        guardElements: ['⻌', '辶'], guardPosition: shinnyou.position,
+        missingDot: { cx: r2((from[0] + to[0]) / 2), cy: r2((from[1] + to[1]) / 2), r: 9 },
+        apply: () => ({
+          extra: [{ pts: makeDotPts(from, to), opacity: 1, role: 'extra_dot' }],
+          virtual: [{ index: K.strokes.length, pts: makeDotPts(from, to), role: 'extra_dot' }],
+        }),
+      }));
+      out.push(makeCandidate(K, guard, {
+        engineId: 'E_DOT_COUNT', targetIndices: [dotIdx],
+        params: { baseDotCount: 1, dotCount: 0 }, score: 80, label: 'しんにょうの点を抜く（0点）',
+        guardElements: ['⻌', '辶'], guardPosition: shinnyou.position,
+        missingDot: { cx: r2(ds.centroid[0]), cy: r2(ds.centroid[1]), r: 9 },
+        apply: () => ({
+          strokes: { [dotIdx]: fadeOutStroke(ds) },
+          virtual: [{ index: dotIdx, pts: ds.ptsN, role: 'missing_dot' }],
+        }),
+      }));
+    }
+  }
+  // 祭・察・際: 夕内部2点→1点（EXEMPT検証）
+  if ('祭察際'.includes(K.char)) {
+    const dots = K.strokes.filter((s) => isDot(s) && s.centroid[1] < 52);
+    if (dots.length >= 2) {
+      const s = dots[1];
+      out.push(makeCandidate(K, guard, {
+        engineId: 'E_DOT_COUNT', targetIndices: [s.index],
+        params: { baseDotCount: 2, dotCount: 1 }, score: 60, label: '夕の中の点を1つにする（ガード検証）',
+        missingDot: { cx: r2(s.centroid[0]), cy: r2(s.centroid[1]), r: 8 },
+        apply: () => ({
+          strokes: { [s.index]: fadeOutStroke(s) },
+          virtual: [{ index: s.index, pts: s.ptsN, role: 'missing_dot' }],
+        }),
+      }));
+    }
+  }
+  return out;
+}
+
+/* 5. つくり縦画の左端1点集中（平行移動＋従属横棒連動） */
+function detectTsukuriOnePoint(K, guard) {
+  const out = [];
+  for (const g of K.groups) {
+    if (!(g.position === 'right' || g.element === '斤')) continue;
+    if (g.indices.length < 2) continue;
+    for (const vi of g.indices) {
+      const v = K.strokes[vi];
+      if (!isVBar(v) || v.bbox.h < 26) continue;
+      const vx = v.ptsN[Math.floor(MORPH_N / 2)][0]; // 縦画中央のxを基準にする
+      // 上の横画（左端が縦画より十分左）
+      const topBar = g.indices.map((i) => K.strokes[i]).find((s) =>
+        isHBar(s) && s.centroid[1] < v.start[1] + 14 && s.start[0] < vx - 7 && s.end[0] > vx - 4);
+      if (!topBar) continue;
+      const dx = r2(topBar.start[0] + 0.5 - vx);
+      if (dx > -7 || dx < -20) continue;
+      const subBars = g.indices.map((i) => K.strokes[i]).filter((s) =>
+        isHBar(s) && s.index !== topBar.index && s.start[0] >= vx - 4 && s.start[0] <= vx + 9 &&
+        s.centroid[1] > v.start[1] + 8).map((s) => s.index);
+      const targets = [vi, ...subBars];
+      out.push(makeCandidate(K, guard, {
+        engineId: 'E_TSUKURI_ONE_POINT', targetIndices: targets,
+        params: { dx, subBarIndices: subBars }, scaleKeys: ['dx'],
+        score: 88 + (subBars.length ? 6 : 0), label: `つくり縦画を左端へ1点集中（横棒${subBars.length}本連動）`,
+        guardElements: K.elementsOfStroke(vi), guardPosition: g.position,
+        apply: (sc) => {
+          const strokes = {};
+          for (const ti of targets) strokes[ti] = { pts: translatePts(K.strokes[ti].ptsN, dx * sc, 0) };
+          return { strokes };
+        },
+      }));
+    }
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 2);
+}
+
+/* 6. 長左払いの1つ上の交点通過 */
+function detectLongHaraiCrossShift(K, guard) {
+  const out = [];
+  const hbars = K.strokes.filter(isHBar);
+  for (const s of K.strokes) {
+    if (!isLeftHarai(s) || s.len < 42) continue;
+    const dy = s.end[1] - s.start[1], dx = s.end[0] - s.start[0];
+    if (dy < 28 || dx > -18 || dy / Math.abs(dx) < 0.5) continue;
+    const crosses = [];
+    for (const hb of hbars) {
+      for (const c of polylineCrossings(s.pts, hb.pts)) crosses.push({ y: c.y, ta: c.ta, hb: hb.index });
+    }
+    crosses.sort((a, b) => a.y - b.y);
+    let uniq = crosses.filter((c, i) => i === 0 || c.y - crosses[i - 1].y > 7);
+    if (uniq.length < 2) {
+      // 者・考型: 長左払いは下の横画とだけ交わり、上の交点は縦画×上の横画の交点
+      for (const o of K.strokes) {
+        if (!isVBar(o)) continue;
+        const vc = polylineCrossings(s.pts, o.pts);
+        if (!vc.length) continue;
+        const lowerY = vc[0].y;
+        const upperBars = hbars.filter((hb) => {
+          const hy = hbarYatX(hb, o.centroid[0]);
+          return o.centroid[0] >= hb.bbox.x0 && o.centroid[0] <= hb.bbox.x1 &&
+            hy < lowerY - 9 && hy > s.start[1] - 4;
+        }).map((hb) => hbarYatX(hb, o.centroid[0])).sort((a, b) => b - a);
+        if (upperBars.length) {
+          uniq = [{ y: upperBars[0], ta: vc[0].ta }, { y: lowerY, ta: vc[0].ta }];
+          break;
+        }
+      }
+    }
+    if (uniq.length === 1) {
+      // 者・考型: 下の横画とだけ交わる場合、同じ部品内の上の横画を上交点とみなす
+      const lower = uniq[0];
+      const upperBar = hbars.filter((hb) => hb.index !== lower.hb &&
+        hb.centroid[1] < lower.y - 9 && hb.centroid[1] > s.start[1] - 4 &&
+        hb.bbox.x1 > s.bbox.x0 && hb.bbox.x0 < s.bbox.x1 &&
+        K.groups.some((g) => g.indices.includes(hb.index) && g.indices.includes(lower.hb)))
+        .sort((a, b) => b.centroid[1] - a.centroid[1])[0];
+      if (upperBar) uniq = [{ y: upperBar.centroid[1], ta: lower.ta }, lower];
+    }
+    if (uniq.length < 2) continue;
+    const upper = uniq[uniq.length - 2], lower = uniq[uniq.length - 1];
+    const shiftY = -(lower.y - upper.y) * 0.92;
+    const tc = lower.ta;
+    out.push(makeCandidate(K, guard, {
+      engineId: 'E_LONG_HARAI_CROSS_SHIFT', targetIndices: [s.index],
+      params: { crossShift: 1 }, score: 76 + (K.elementsOfStroke(s.index).includes('耂') ? 10 : 0),
+      label: `${s.index + 1}画目長左払いを1つ上の交点へ`,
+      apply: (sc) => ({
+        strokes: { [s.index]: { pts: mapPts(s.ptsN, (p, t) => {
+          const w = Math.exp(-Math.pow((t - tc) / 0.3, 2));
+          return [p[0] + 3 * w * sc, p[1] + shiftY * w * sc];
+        }) } },
+      }),
+    }));
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 1);
+}
+
+/* 7. 木偏4画目の長くはらう化 */
+function detectKihenLongHarai(K, guard) {
+  const out = [];
+  for (const g of K.groups) {
+    if (g.element !== '木' || g.position !== 'left' || g.indices.length < 4) continue;
+    const s = K.strokes[g.indices[3]];
+    const haraiLength = 24;
+    const from = s.start;
+    const to = [from[0] + haraiLength, from[1] + haraiLength * 0.46];
+    const ctrl = [from[0] + haraiLength * 0.45, from[1] + 1.5];
+    out.push(makeCandidate(K, guard, {
+      engineId: 'E_KIHEN_LONG_HARAI', targetIndices: [s.index],
+      params: { haraiLength }, scaleKeys: ['haraiLength'], score: 84,
+      label: '木偏4画目を長くはらう',
+      guardElements: ['木'], guardPosition: 'left',
+      apply: (sc) => {
+        const end = [from[0] + (to[0] - from[0]) * sc, from[1] + (to[1] - from[1]) * sc];
+        const c = [from[0] + (ctrl[0] - from[0]) * sc, from[1] + (ctrl[1] - from[1]) * sc];
+        const pts = [];
+        for (let k = 0; k < MORPH_N; k++) {
+          const t = k / (MORPH_N - 1), u = 1 - t;
+          pts.push([u * u * from[0] + 2 * u * t * c[0] + t * t * end[0],
+                    u * u * from[1] + 2 * u * t * c[1] + t * t * end[1]]);
+        }
+        return { strokes: { [s.index]: { pts } } };
+      },
+    }));
+  }
+  return out.slice(0, 1);
+}
+
+/* 8. 払い上げ偏の真横化（交差支点ピボット回転） */
+const HEN_CHARS = '女金土王手子牛車馬足舟立';
+function detectHenHaraiageFlat(K, guard) {
+  const out = [];
+  for (const s of K.strokes) {
+    const rise = s.start[1] - s.end[1];
+    const run = s.end[0] - s.start[0];
+    if (run < 18 || rise < (HEN_CHARS.includes(K.char) || s.position === 'left' ? 3.6 : 4.2)) continue;
+    if (!(typeBase(s) === '㇐' || typeBase(s) === '㇀')) continue;
+    const inHen = s.position === 'left' || HEN_CHARS.includes(K.char) ||
+      K.elementsOfStroke(s.index).some((e) => ['女', '金', '釒', '土', '王', '扌', '子', '牛', '車', '馬', '足', '舟', '立', '氵', '冫'].includes(e));
+    if (!inHen) continue;
+    // 交差支点: 急な画との交点のうち画の中央に最も近いもの
+    let pivot = null, bestD = 1e9;
+    for (const o of K.strokes) {
+      if (o.index === s.index) continue;
+      for (const c of polylineCrossings(s.pts, o.pts)) {
+        if (!c.steepB) continue;
+        const d = Math.abs(c.x - s.bbox.cx);
+        if (d < bestD) { bestD = d; pivot = [c.x, c.y]; }
+      }
+    }
+    if (!pivot) pivot = s.ptsN[Math.floor(MORPH_N * 0.4)];
+    const ang = Math.atan2(s.end[1] - pivot[1], s.end[0] - pivot[0]);
+    if (ang > -0.03) continue; // ほぼ水平なら対象外
+    out.push(makeCandidate(K, guard, {
+      engineId: 'E_HEN_HARAIAGE_FLAT', targetIndices: [s.index],
+      params: { angleDeg: r2(-ang * 180 / Math.PI), pivot: [r2(pivot[0]), r2(pivot[1])] },
+      scaleKeys: ['angleDeg'], score: 74 + Math.min(8, rise), label: `${s.index + 1}画目払い上げを真横化`,
+      apply: (sc) => ({ strokes: { [s.index]: { pts: rotatePts(s.ptsN, pivot, -ang * sc) } } }),
+    }));
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 2);
+}
+
+/* 9. 短い左払い→横画（とめ）化（筆記方向逆転＋アンカー維持） */
+function shortHaraiToHBarPts(K, s, scale) {
+  const span = Math.abs(s.end[0] - s.start[0]);
+  // 接続アンカー: 急な画との交点があればそこ、無ければ始点
+  let anchor = null;
+  for (const o of K.strokes) {
+    if (o.index === s.index) continue;
+    for (const c of polylineCrossings(s.pts, o.pts)) {
+      if (c.steepB && c.ta > 0.08 && c.ta < 0.92) { anchor = [c.x, c.y]; break; }
+    }
+    if (anchor) break;
+  }
+  let from, to;
+  if (anchor) {
+    const half = span * 0.55 * scale;
+    from = [anchor[0] - half, anchor[1] + 2];
+    to = [anchor[0] + half, anchor[1] - 2];
+  } else {
+    from = [s.start[0] - span * 0.95 * scale, s.start[1] + (s.end[1] - s.start[1]) * 0.35];
+    to = [s.start[0] + span * 0.1 * scale, s.start[1] + (s.end[1] - s.start[1]) * 0.12];
+  }
+  if (from[0] < 3) { const sh = 3 - from[0]; from[0] += sh; to[0] += sh; }
+  if (to[0] > 106) { const sh = to[0] - 106; from[0] -= sh; to[0] -= sh; }
+  from[1] = clamp(from[1], 3, 106); to[1] = clamp(to[1], 3, 106);
+  return makeDotPts(from, to, -0.8);
+}
+function detectShortHaraiToHBar(K, guard) {
+  const out = [];
+  if ('反坂板飯返仮'.includes(K.char)) {
+    const tare = K.groups.find((g) => g.element === '厂');
+    const s0 = tare ? K.strokes[tare.indices[0]] : K.strokes[0];
+    if (s0 && isHBar(s0)) {
+      out.push(makeCandidate(K, guard, {
+        engineId: 'E_SHORT_HARAI_TO_HBAR', targetIndices: [s0.index],
+        params: { lengthRatio: 1 }, scaleKeys: ['lengthRatio'], score: 84,
+        label: '1画目の短左払いを横画化',
+        guardElements: ['厂'], guardPosition: tare ? tare.position : null,
+        apply: (sc) => ({ strokes: { [s0.index]: { pts: makeDotPts(
+          [s0.start[0] - 2 * sc, s0.start[1] + 2.5 * sc],
+          [s0.end[0] + 3 * sc, s0.start[1] + 2.5 * sc], -0.6) } } }),
+      }));
+    }
+  }
+  for (const s of K.strokes) {
+    const tb = typeBase(s);
+    if (!(tb === '㇒' || tb === '㇇')) continue;
+    const dy = s.end[1] - s.start[1], dx = s.end[0] - s.start[0];
+    if (tb === '㇒') {
+      if (s.len < 14 || s.len > 52 || dy < 4 || dy > 25 || dx > -12) continue;
+      const slopeLimit = K.elementsOfStroke(s.index).some((e) => ['斤', '氏', '又', '丂'].includes(e)) ? 1.0 : 0.8;
+      if (dy / Math.abs(dx) > slopeLimit) continue;
+    } else { // ㇇ 横折れ左払い（反の3画目など）
+      if (s.bbox.w < 18 || s.bbox.h > 22) continue;
+    }
+    const elems = K.elementsOfStroke(s.index);
+    if (elems.some((e) => ['亻', '彳', '禾'].includes(e))) continue;
+    const bonus = elems.some((e) => ['斤', '氏', '又', '丂', '耂'].includes(e)) || '千毛手反考新紙質'.includes(K.char) ? 10 : 0;
+    out.push(makeCandidate(K, guard, {
+      engineId: 'E_SHORT_HARAI_TO_HBAR', targetIndices: [s.index],
+      params: { lengthRatio: 1 }, scaleKeys: ['lengthRatio'], score: 72 + bonus,
+      label: `${s.index + 1}画目短左払いを横画化`,
+      apply: (sc) => ({ strokes: { [s.index]: { pts: shortHaraiToHBarPts(K, s, sc) } } }),
+    }));
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 2);
+}
+
+/* 10. 右払いの開始交点ずれ（春: ②正解→③誤字） */
+function detectRightHaraiOrigin(K, guard) {
+  const out = [];
+  const hbars = K.strokes.filter((s) => isHBar(s) && s.bbox.w >= 18);
+  const leftHarais = K.strokes.filter(isLeftHarai);
+  for (const s of K.strokes) {
+    if (!isRightHarai(s) || s.len < 24) continue;
+    const stack = hbars.filter((hb) =>
+      hb.centroid[1] >= s.start[1] - 34 && hb.centroid[1] <= s.start[1] + 24 &&
+      hb.bbox.x1 > s.start[0] - 28 && hb.bbox.x0 < s.start[0] + 12)
+      .sort((a, b) => a.centroid[1] - b.centroid[1]);
+    if (stack.length < 2) continue;
+    let correctIdx = 0, bestD = 1e9;
+    stack.forEach((hb, i) => {
+      const d = Math.abs(hb.centroid[1] - s.start[1]);
+      if (d < bestD) { bestD = d; correctIdx = i; }
+    });
+    if (bestD > 17) continue;
+    const originIdx = correctIdx + 1 < stack.length ? correctIdx + 1 : correctIdx - 1;
+    if (originIdx < 0) continue;
+    const originBar = stack[originIdx];
+    // 目標交点: 左払いと origin横画の交点。無ければ横画上の推定点
+    let target = null;
+    for (const lh of leftHarais) {
+      for (const c of polylineCrossings(lh.pts, originBar.pts)) { target = [c.x + 2, c.y + 1]; break; }
+      if (target) break;
+    }
+    if (!target) target = [s.start[0] - 13, originBar.centroid[1] + 2];
+    const delta = [target[0] - s.start[0], target[1] - s.start[1]];
+    if (Math.hypot(delta[0], delta[1]) < 6) continue;
+    out.push(makeCandidate(K, guard, {
+      engineId: 'E_RIGHT_HARAI_ORIGIN', targetIndices: [s.index],
+      params: { originBarIndex: originIdx + 1, correctBarIndex: correctIdx + 1 },
+      score: 80 + (stack.length >= 3 ? 8 : 0) + ('春奏奉棒夫失美'.includes(K.char) ? 8 : 0),
+      label: `右払い開始を${correctIdx + 1}本目交点→${originIdx + 1}本目交点へ`,
+      apply: (sc) => ({
+        strokes: { [s.index]: { pts: mapPts(s.ptsN, (p, t) => {
+          const w = Math.exp(-Math.pow(t / 0.42, 2));
+          const bulge = 4 * Math.sin(Math.PI * t) * sc;
+          return [p[0] + delta[0] * w * sc + bulge, p[1] + delta[1] * w * sc];
+        }) } },
+      }),
+    }));
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 1);
+}
+
+/* 11. 1画違いの部首混同（ネ↔衤、禾↔木、广↔厂） */
+function detectRadicalOneStrokeDiff(K, guard) {
+  const out = [];
+  const addStrokeCand = (g, from, to, fromRad, toRad, score, label) => makeCandidate(K, guard, {
+    engineId: 'E_RADICAL_ONE_STROKE_DIFF', targetIndices: [K.strokes.length],
+    params: { fromRadical: fromRad, toRadical: toRad }, score, label,
+    guardElements: [g.element, g.original].filter(Boolean), guardPosition: g.position,
+    missingDot: { cx: r2((from[0] + to[0]) / 2), cy: r2((from[1] + to[1]) / 2), r: 9 },
+    apply: () => ({
+      extra: [{ pts: makeDotPts(from, to), opacity: 1, role: 'added_stroke' }],
+      virtual: [{ index: K.strokes.length, pts: makeDotPts(from, to), role: 'added_stroke' }],
+    }),
+  });
+  const removeStrokeCand = (g, si, fromRad, toRad, score, label) => {
+    const s = K.strokes[si];
+    return makeCandidate(K, guard, {
+      engineId: 'E_RADICAL_ONE_STROKE_DIFF', targetIndices: [si],
+      params: { fromRadical: fromRad, toRadical: toRad }, score, label,
+      guardElements: [g.element, g.original].filter(Boolean), guardPosition: g.position,
+      missingDot: { cx: r2(s.centroid[0]), cy: r2(s.centroid[1]), r: 9 },
+      apply: () => ({
+        strokes: { [si]: fadeOutStroke(s) },
+        virtual: [{ index: si, pts: s.ptsN, role: 'removed_stroke_marker' }],
+      }),
+    });
+  };
+  for (const g of K.groups) {
+    const bb = g.bbox;
+    if (g.element === '礻' && g.position === 'left') {
+      out.push(addStrokeCand(g, [bb.x1 - 2, bb.y0 + bb.h * 0.3], [bb.x1 - 10, bb.y0 + bb.h * 0.42],
+        '礻', '衤', 90, 'しめすへん（ネ）をころもへん（衤）にする'));
+    } else if (g.element === '衤' && g.position === 'left' && g.indices.length >= 5) {
+      out.push(removeStrokeCand(g, g.indices[3], '衤', '礻', 90, 'ころもへん（衤）をしめすへん（ネ）にする'));
+    } else if (g.element === '禾' && g.position === 'left') {
+      out.push(removeStrokeCand(g, g.indices[0], '禾', '木', 88, 'のぎへん（禾）をきへん（木）にする'));
+    } else if (g.element === '木' && g.position === 'left') {
+      const from = [bb.cx + bb.w * 0.28, Math.max(4, bb.y0 - 6)];
+      const to = [bb.x0 + 3, bb.y0 + bb.h * 0.22];
+      out.push(addStrokeCand(g, from, to, '木', '禾', 80, 'きへん（木）をのぎへん（禾）にする'));
+    } else if (g.element === '广' && (g.position === 'tare' || !g.position)) {
+      out.push(removeStrokeCand(g, g.indices[0], '广', '厂', 88, 'まだれ（广）をがんだれ（厂）にする'));
+    } else if (g.element === '厂' && (g.position === 'tare' || !g.position)) {
+      const from = [bb.x0 + bb.w * 0.42, Math.max(4, bb.y0 - 11)];
+      const to = [from[0] + 5, from[1] + 8];
+      out.push(addStrokeCand(g, from, to, '厂', '广', 86, 'がんだれ（厂）をまだれ（广）にする'));
+    }
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 2);
+}
+
+/* 12. 偏とつくりの左右入れ替え（スロット境界リマップ） */
+function detectHenTsukuriSwap(K, guard) {
+  const left = K.groups.find((g) => g.depth === 1 && g.position === 'left');
+  const right = K.groups.find((g) => g.depth === 1 && g.position === 'right');
+  if (!left || !right) return [];
+  const lb = left.bbox, rb = right.bbox;
+  if (lb.w < 8 || rb.w < 8) return [];
+  const remap = (pts, from, to) => mapPts(pts, (p) => [to.x0 + (p[0] - from.x0) * (to.w / from.w), p[1]]);
+  const targets = [...left.indices, ...right.indices];
+  const ratio = Math.max(lb.w, rb.w) / Math.min(lb.w, rb.w);
+  return [makeCandidate(K, guard, {
+    engineId: 'E_HEN_TSUKURI_SWAP', targetIndices: targets,
+    params: { slotGap: r2(rb.x0 - lb.x1) },
+    score: 64 + (left.indices.length >= 2 && right.indices.length >= 2 ? 8 : 0) + (ratio < 2.2 ? 6 : 0),
+    label: `偏（${left.element || '左'}）とつくり（${right.element || '右'}）を左右入替`,
+    guardElements: [left.element, right.element].filter(Boolean), guardPosition: null,
+    apply: (sc) => {
+      const strokes = {};
+      for (const i of left.indices) {
+        const target = remap(K.strokes[i].ptsN, lb, rb);
+        strokes[i] = { pts: mapPts(K.strokes[i].ptsN, (p, t, k) =>
+          [p[0] + (target[k][0] - p[0]) * sc, p[1]]) };
+      }
+      for (const i of right.indices) {
+        const target = remap(K.strokes[i].ptsN, rb, lb);
+        strokes[i] = { pts: mapPts(K.strokes[i].ptsN, (p, t, k) =>
+          [p[0] + (target[k][0] - p[0]) * sc, p[1]]) };
+      }
+      return { strokes };
+    },
+  })];
+}
+
+/* 13. 横画長短逆転（末↔未、土↔士。天はガードでEXEMPT） */
+function detectHBarLengthSwap(K, guard) {
+  const hbars = K.strokes.filter((s) => isHBar(s) && s.bbox.w >= 22)
+    .sort((a, b) => a.centroid[1] - b.centroid[1]);
+  let best = null;
+  for (let i = 0; i + 1 < hbars.length; i++) {
+    const a = hbars[i], b = hbars[i + 1];
+    const dy = b.centroid[1] - a.centroid[1];
+    if (dy < 7 || dy > 42) continue;
+    const overlap = Math.min(a.bbox.x1, b.bbox.x1) - Math.max(a.bbox.x0, b.bbox.x0);
+    if (overlap < Math.min(a.bbox.w, b.bbox.w) * 0.55) continue;
+    const diff = Math.abs(a.bbox.w - b.bbox.w);
+    const minDiff = K.char === '天' ? 4 : 12;
+    if (diff < minDiff) continue;
+    if (Math.max(a.bbox.w, b.bbox.w) / Math.min(a.bbox.w, b.bbox.w) > 1.9) continue;
+    if (Math.abs(a.bbox.cx - b.bbox.cx) > 16) continue;
+    if (!best || diff > best.diff) best = { a, b, diff };
+  }
+  if (!best) return [];
+  const { a, b, diff } = best;
+  const scaleX = (s, targetW, sc) => {
+    const ratio = 1 + (targetW / s.bbox.w - 1) * sc;
+    return mapPts(s.ptsN, (p) => [s.bbox.cx + (p[0] - s.bbox.cx) * ratio, p[1]]);
+  };
+  return [makeCandidate(K, guard, {
+    engineId: 'E_HBAR_LENGTH_SWAP', targetIndices: [a.index, b.index],
+    params: { lengthDelta: r2(diff), mode: 'swap' }, scaleKeys: ['lengthDelta'],
+    score: 56 + Math.min(12, diff / 2) + ('末未土士天夫失美羊'.includes(K.char) ? 16 : 0),
+    label: `${a.index + 1}画目と${b.index + 1}画目の横画長短を逆転`,
+    apply: (sc) => ({ strokes: {
+      [a.index]: { pts: scaleX(a, b.bbox.w, sc) },
+      [b.index]: { pts: scaleX(b, a.bbox.w, sc) },
+    } }),
+  })];
+}
+
+/* 14. はね↔とめ */
+function haneTransform(s, direction, scale) {
+  if (direction === 'remove_hane') {
+    const cut = Math.floor(MORPH_N * 0.76);
+    const pre = s.ptsN[cut];
+    const endY = Math.max(s.end[1], pre[1] + 6);
+    return mapPts(s.ptsN, (p, t, k) => {
+      if (k <= cut) return p.slice();
+      const u = (k - cut) / (MORPH_N - 1 - cut);
+      const straight = [pre[0] + 0.5 * u, pre[1] + (endY + 2 - pre[1]) * u];
+      return [p[0] + (straight[0] - p[0]) * scale, p[1] + (straight[1] - p[1]) * scale];
+    });
+  }
+  // add_hane: 終筆を左上へはね上げる
+  return mapPts(s.ptsN, (p, t) => {
+    const u = smoothstep((t - 0.78) / 0.22);
+    return [p[0] - 7 * u * scale, p[1] - 4.5 * u * u * scale];
+  });
+}
+function detectHaneTome(K, guard) {
+  const out = [];
+  for (const s of K.strokes) {
+    if (isHookStroke(s) && s.len >= 18) {
+      out.push(makeCandidate(K, guard, {
+        engineId: 'E_HANE_TOME', targetIndices: [s.index],
+        params: { direction: 'remove_hane' }, score: 66, label: `${s.index + 1}画目のはねをとめにする`,
+        apply: (sc) => ({ strokes: { [s.index]: { pts: haneTransform(s, 'remove_hane', sc) } } }),
+      }));
+    }
+  }
+  // 糸・いとへん下部の縦画（小 vs 三点）: ガードEXEMPT検証
+  const ito = K.groups.find((g) => ['糸', '糹'].includes(g.element)) ||
+    (K.char === '糸' ? { indices: K.strokes.map((x) => x.index), bbox: K.bbox, position: null } : null);
+  if (ito) {
+    const v = ito.indices.map((i) => K.strokes[i]).find((s) => isVBar(s) && s.centroid[1] > ito.bbox.cy);
+    if (v && !out.some((c) => c.targetIndices.includes(v.index))) {
+      out.push(makeCandidate(K, guard, {
+        engineId: 'E_HANE_TOME', targetIndices: [v.index],
+        params: { direction: 'add_hane' }, score: 62, label: '糸へん下部縦画のはね有無（ガード検証）',
+        guardElements: ['糸', '糹'], guardPosition: ito.position,
+        apply: (sc) => ({ strokes: { [v.index]: { pts: haneTransform(v, 'add_hane', sc) } } }),
+      }));
+    }
+  }
+  // 令系の下部（マ vs 卩）: ガードEXEMPT検証
+  if ('令冷鈴零領'.includes(K.char)) {
+    const s = K.strokes[K.strokes.length - 1];
+    if (!out.some((c) => c.targetIndices.includes(s.index))) {
+      out.push(makeCandidate(K, guard, {
+        engineId: 'E_HANE_TOME', targetIndices: [s.index],
+        params: { direction: 'add_hane' }, score: 60, label: '下部のマ形／卩形の差（ガード検証）',
+        apply: (sc) => ({ strokes: { [s.index]: { pts: haneTransform(s, 'add_hane', sc) } } }),
+      }));
+    }
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 2);
+}
+
+/* 15. 接筆離れ */
+function detectStrokeDetach(K, guard) {
+  const out = [];
+  for (const s of K.strokes) {
+    if (s.len > 50 || s.len < 7) continue;
+    // 枠内横画（㇐a/b）の接筆離れは月・直などの許容字形検証に必要なので対象に含める
+    for (const which of ['start', 'end']) {
+      const pt = which === 'start' ? s.start : s.end;
+      let contact = null;
+      for (const o of K.strokes) {
+        if (o.index === s.index) continue;
+        const r = distToPolyline(pt, o.pts);
+        if (r.d <= 2.6 && r.t > 0.06 && r.t < 0.94) { contact = pt; break; }
+      }
+      if (!contact) continue;
+      let dir = [s.centroid[0] - contact[0], s.centroid[1] - contact[1]];
+      const dl = Math.hypot(dir[0], dir[1]);
+      if (dl < 2) continue;
+      dir = [dir[0] / dl, dir[1] / dl];
+      const gap = 6;
+      out.push(makeCandidate(K, guard, {
+        engineId: 'E_STROKE_DETACH', targetIndices: [s.index],
+        params: { gap }, scaleKeys: ['gap'], score: 44, label: `${s.index + 1}画目の接筆を離す`,
+        apply: (sc) => ({ strokes: { [s.index]: { pts: translatePts(s.ptsN, dir[0] * gap * sc, dir[1] * gap * sc) } } }),
+      }));
+      break;
+    }
+  }
+  return out.slice(0, 1);
+}
+
+/* 16. 交差ずれ */
+function detectCrossShift(K, guard) {
+  const out = [];
+  // 心・したごころの点位置ずれ（ガードEXEMPT検証）
+  const kokoro = K.groups.find((g) => ['心', '忄'].includes(g.element)) ||
+    (K.char === '心' ? { indices: K.strokes.map((x) => x.index), position: null } : null);
+  if (kokoro) {
+    const dot = kokoro.indices.map((i) => K.strokes[i]).find((s) => isDot(s));
+    if (dot) {
+      out.push(makeCandidate(K, guard, {
+        engineId: 'E_CROSS_SHIFT', targetIndices: [dot.index],
+        params: { shift: 6 }, scaleKeys: ['shift'], score: 46, label: '心の点の位置ずれ（ガード検証）',
+        guardElements: ['心', '忄'], guardPosition: kokoro.position,
+        apply: (sc) => ({ strokes: { [dot.index]: { pts: translatePts(dot.ptsN, 6 * sc, 0) } } }),
+      }));
+    }
+  }
+  for (const s of K.strokes) {
+    if (!(isLeftHarai(s) || isRightHarai(s)) || s.len < 20) continue;
+    const elems = K.elementsOfStroke(s.index);
+    if (elems.includes('亻')) continue;
+    let crossesSteep = false;
+    for (const o of K.strokes) {
+      if (o.index === s.index || !isVBar(o)) continue;
+      if (polylineCrossings(s.pts, o.pts).length) { crossesSteep = true; break; }
+    }
+    if (!crossesSteep) continue;
+    const shift = 7.5;
+    out.push(makeCandidate(K, guard, {
+      engineId: 'E_CROSS_SHIFT', targetIndices: [s.index],
+      params: { shift }, scaleKeys: ['shift'],
+      score: 54 + ('才寸'.includes(K.char) ? 12 : 0), label: `${s.index + 1}画目の交差位置をずらす`,
+      apply: (sc) => ({ strokes: { [s.index]: { pts: translatePts(s.ptsN, 0, shift * sc) } } }),
+    }));
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 1);
+}
+
+/* 17. 貫通縦画の分断 */
+function detectVerticalSplit(K, guard) {
+  const out = [];
+  const hbars = K.strokes.filter(isHBar);
+  for (const s of K.strokes) {
+    if (!isVBar(s) || s.bbox.h < 42) continue;
+    const crossYs = [];
+    for (const hb of hbars) {
+      if (s.centroid[0] < hb.bbox.x0 || s.centroid[0] > hb.bbox.x1) continue;
+      const hy = hbarYatX(hb, s.centroid[0]);
+      if (hy > s.start[1] + 8 && hy < s.end[1] - 8) crossYs.push(hy);
+    }
+    if (crossYs.length < 2) continue;
+    crossYs.sort((a, b) => a - b);
+    const splitY = crossYs[Math.floor(crossYs.length / 2)];
+    const dx = 7;
+    out.push(makeCandidate(K, guard, {
+      engineId: 'E_VERTICAL_SPLIT', targetIndices: [s.index],
+      params: { dx }, scaleKeys: ['dx'], score: 58 + Math.min(8, s.bbox.h / 10),
+      label: `${s.index + 1}画目貫通縦画を分断`,
+      apply: (sc) => ({
+        strokes: { [s.index]: { pts: mapPts(s.ptsN, (p) =>
+          [p[0] + dx * sc * smoothstep((p[1] - (splitY - 3)) / 6), p[1]]) } },
+      }),
+    }));
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 1);
+}
+
+/* 18. 縦画の左右バランスずれ */
+function detectVerticalBalance(K, guard) {
+  const out = [];
+  const cx = K.bbox.cx;
+  for (const s of K.strokes) {
+    if (!isVBar(s) && !isHookStroke(s)) continue;
+    if (s.bbox.h < 30) continue;
+    const x = s.centroid[0];
+    if (Math.abs(x - cx) > 17) continue;
+    const crosses = K.strokes.some((o) => o.index !== s.index && isHBar(o) &&
+      x >= o.bbox.x0 && x <= o.bbox.x1 && o.centroid[1] > s.start[1] && o.centroid[1] < s.end[1]);
+    if (!crosses) continue;
+    const dx = x <= cx ? 8.5 : -8.5;
+    out.push(makeCandidate(K, guard, {
+      engineId: 'E_VERTICAL_BALANCE', targetIndices: [s.index],
+      params: { dx }, scaleKeys: ['dx'], score: 48 + ('寸直真'.includes(K.char) ? 10 : 0),
+      label: `${s.index + 1}画目縦画のバランスをずらす`,
+      apply: (sc) => ({ strokes: { [s.index]: { pts: translatePts(s.ptsN, dx * sc, 0) } } }),
+    }));
+  }
+  return out.sort((a, b) => b.score - a.score).slice(0, 1);
+}
+
+const DETECTORS = {
+  E_VBAR_PIERCE_CLOSE: detectVBarPierce,
+  E_HBAR_PIERCE_CLOSE: detectHBarPierce,
+  E_DOT_ADD_REMOVE: detectDotAddRemove,
+  E_DOT_COUNT: detectDotCount,
+  E_TSUKURI_ONE_POINT: detectTsukuriOnePoint,
+  E_LONG_HARAI_CROSS_SHIFT: detectLongHaraiCrossShift,
+  E_KIHEN_LONG_HARAI: detectKihenLongHarai,
+  E_HEN_HARAIAGE_FLAT: detectHenHaraiageFlat,
+  E_SHORT_HARAI_TO_HBAR: detectShortHaraiToHBar,
+  E_RIGHT_HARAI_ORIGIN: detectRightHaraiOrigin,
+  E_RADICAL_ONE_STROKE_DIFF: detectRadicalOneStrokeDiff,
+  E_HEN_TSUKURI_SWAP: detectHenTsukuriSwap,
+  E_HBAR_LENGTH_SWAP: detectHBarLengthSwap,
+  E_HANE_TOME: detectHaneTome,
+  E_STROKE_DETACH: detectStrokeDetach,
+  E_CROSS_SHIFT: detectCrossShift,
+  E_VERTICAL_SPLIT: detectVerticalSplit,
+  E_VERTICAL_BALANCE: detectVerticalBalance,
+};
+
+/* 候補自動検出。スコア順に最大cap件（既定8件）。EXEMPTも含む（除外ログ用）。 */
+const EXAMPLE_CHARS = {
+  E_VBAR_PIERCE_CLOSE: '黒舟母', E_HBAR_PIERCE_CLOSE: '目口女', E_DOT_ADD_REMOVE: '博犬建延',
+  E_DOT_COUNT: '黒無道近', E_TSUKURI_ONE_POINT: '作新', E_LONG_HARAI_CROSS_SHIFT: '者考',
+  E_KIHEN_LONG_HARAI: '林校村', E_HEN_HARAIAGE_FLAT: '女金土王', E_SHORT_HARAI_TO_HBAR: '考新紙反',
+  E_RIGHT_HARAI_ORIGIN: '春奏奉棒', E_RADICAL_ONE_STROKE_DIFF: '神初秋校広原',
+  E_HEN_TSUKURI_SWAP: '和動明休', E_HBAR_LENGTH_SWAP: '末未土士', E_HANE_TOME: '小水北',
+  E_STROKE_DETACH: '月直八', E_CROSS_SHIFT: '月直', E_VERTICAL_SPLIT: '書画', E_VERTICAL_BALANCE: '直真',
+};
+function detectCandidates(K, guard, cap) {
+  cap = cap == null ? 8 : cap;
+  let all = [];
+  for (const id of ENGINE_IDS) {
+    try {
+      all = all.concat(DETECTORS[id](K, guard));
+    } catch (e) {
+      if (typeof console !== 'undefined') console.warn('detector failed', id, K.char, e);
+    }
+  }
+  const seen = new Set();
+  all = all.filter((c) => {
+    const k = c.key();
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  for (const c of all) {
+    if ((EXAMPLE_CHARS[c.engineId] || '').includes(K.char)) c.score += 10;
+  }
+  all.sort((a, b) => b.score - a.score);
+  const seenTarget = new Set();
+  all = all.filter((c) => {
+    const pa = c.params.pierceAmount;
+    const cls = pa === undefined ? '' : (pa > 0 && pa <= 4 ? ':small' : pa < 0 ? ':close' : ':big');
+    const k = c.engineId + '|' + c.targetIndices.join('.') + cls;
+    if (seenTarget.has(k)) return false;
+    seenTarget.add(k);
+    return true;
+  });
+  all.sort((a, b) => b.score - a.score);
+  return all.slice(0, cap);
+}
+
+/* ---------- 手動上書き用候補（検出に無いエンジン×対象画でも生成） ---------- */
+function buildManualCandidate(K, guard, engineId, targetIdx, opts) {
+  opts = opts || {};
+  engineId = normalizeEngineId(engineId);
+  const detected = detectCandidates(K, guard, 99).filter((c) => c.engineId === engineId);
+  if (targetIdx != null) {
+    const hit = detected.find((c) => c.targetIndices.includes(targetIdx));
+    if (hit) return hit;
+  } else if (detected.length) {
+    return detected[0];
+  }
+  const s = K.strokes[targetIdx == null ? 0 : targetIdx];
+  if (!s) return null;
+  const ti = s.index;
+  const mk = (spec) => makeCandidate(K, guard, Object.assign({ engineId, score: 10, label: '手動指定' }, spec));
+  switch (engineId) {
+    case 'E_VBAR_PIERCE_CLOSE': {
+      const amount = opts.amount || 11;
+      return mk({ targetIndices: [ti], params: { direction: 'down', pierceAmount: amount }, scaleKeys: ['pierceAmount'],
+        apply: (sc) => ({ strokes: { [ti]: { pts: endpointStretch(s.ptsN, 'end', [0, amount * sc]) } } }) });
+    }
+    case 'E_HBAR_PIERCE_CLOSE': {
+      const amount = opts.amount || 10;
+      return mk({ targetIndices: [ti], params: { direction: 'right', pierceAmount: amount }, scaleKeys: ['pierceAmount'],
+        apply: (sc) => ({ strokes: { [ti]: { pts: endpointStretch(s.ptsN, 'end', [amount * sc, 0]) } } }) });
+    }
+    case 'E_DOT_ADD_REMOVE':
+    case 'E_DOT_COUNT': {
+      if (isDot(s) || opts.variant === 'remove') {
+        return mk({ targetIndices: [ti],
+          params: engineId === 'E_DOT_COUNT' ? { baseDotCount: 1, dotCount: 0 } : { removedDots: 1 },
+          missingDot: { cx: r2(s.centroid[0]), cy: r2(s.centroid[1]), r: 9 },
+          apply: () => ({ strokes: { [ti]: fadeOutStroke(s) },
+            virtual: [{ index: ti, pts: s.ptsN, role: 'missing_dot' }] }) });
+      }
+      const from = [clamp(s.centroid[0] + 8, 4, 98), clamp(s.centroid[1] - 14, 4, 98)];
+      const to = [from[0] + 10, from[1] + 8.5];
+      return mk({ targetIndices: [K.strokes.length],
+        params: engineId === 'E_DOT_COUNT' ? { baseDotCount: 1, dotCount: 2 } : { addedDots: 1 },
+        missingDot: { cx: r2((from[0] + to[0]) / 2), cy: r2((from[1] + to[1]) / 2), r: 9 },
+        apply: () => ({ extra: [{ pts: makeDotPts(from, to), opacity: 1, role: 'extra_dot' }],
+          virtual: [{ index: K.strokes.length, pts: makeDotPts(from, to), role: 'extra_dot' }] }) });
+    }
+    case 'E_TSUKURI_ONE_POINT': {
+      const dx = opts.amount || -10;
+      const subBars = K.strokes.filter((o) => isHBar(o) && o.start[0] >= s.centroid[0] - 4 &&
+        o.start[0] <= s.centroid[0] + 9 && o.centroid[1] > s.start[1] + 8).map((o) => o.index);
+      const targets = [ti, ...subBars];
+      return mk({ targetIndices: targets, params: { dx, subBarIndices: subBars }, scaleKeys: ['dx'],
+        apply: (sc) => { const strokes = {};
+          for (const i of targets) strokes[i] = { pts: translatePts(K.strokes[i].ptsN, dx * sc, 0) };
+          return { strokes }; } });
+    }
+    case 'E_LONG_HARAI_CROSS_SHIFT':
+      return mk({ targetIndices: [ti], params: { crossShift: 1 },
+        apply: (sc) => ({ strokes: { [ti]: { pts: mapPts(s.ptsN, (p, t) => {
+          const w = Math.exp(-Math.pow((t - 0.45) / 0.3, 2));
+          return [p[0] + 3 * w * sc, p[1] - 13 * w * sc];
+        }) } } }) });
+    case 'E_KIHEN_LONG_HARAI': {
+      const haraiLength = 24, from = s.start;
+      const to = [from[0] + haraiLength, from[1] + haraiLength * 0.46];
+      return mk({ targetIndices: [ti], params: { haraiLength }, scaleKeys: ['haraiLength'],
+        apply: (sc) => ({ strokes: { [ti]: { pts: makeDotPts(from,
+          [from[0] + (to[0] - from[0]) * sc, from[1] + (to[1] - from[1]) * sc], 2) } } }) });
+    }
+    case 'E_HEN_HARAIAGE_FLAT': {
+      const pivot = s.ptsN[Math.floor(MORPH_N * 0.4)];
+      const ang = Math.atan2(s.end[1] - pivot[1], s.end[0] - pivot[0]);
+      return mk({ targetIndices: [ti],
+        params: { angleDeg: r2(-ang * 180 / Math.PI), pivot: [r2(pivot[0]), r2(pivot[1])] },
+        scaleKeys: ['angleDeg'],
+        apply: (sc) => ({ strokes: { [ti]: { pts: rotatePts(s.ptsN, pivot, -ang * sc) } } }) });
+    }
+    case 'E_SHORT_HARAI_TO_HBAR':
+      return mk({ targetIndices: [ti], params: { lengthRatio: 1 }, scaleKeys: ['lengthRatio'],
+        apply: (sc) => ({ strokes: { [ti]: { pts: shortHaraiToHBarPts(K, s, sc) } } }) });
+    case 'E_RIGHT_HARAI_ORIGIN':
+      return mk({ targetIndices: [ti], params: { originBarIndex: 3, correctBarIndex: 2 },
+        apply: (sc) => ({ strokes: { [ti]: { pts: mapPts(s.ptsN, (p, t) => {
+          const w = Math.exp(-Math.pow(t / 0.42, 2));
+          return [p[0] - 14 * w * sc + 4 * Math.sin(Math.PI * t) * sc, p[1] + 10 * w * sc];
+        }) } } }) });
+    case 'E_RADICAL_ONE_STROKE_DIFF': {
+      if (opts.variant === 'add') {
+        const from = [clamp(s.centroid[0] + 6, 4, 98), clamp(s.centroid[1] - 12, 4, 98)];
+        const to = [from[0] - 8, from[1] + 9];
+        return mk({ targetIndices: [K.strokes.length], params: { fromRadical: '礻', toRadical: '衤' },
+          missingDot: { cx: r2((from[0] + to[0]) / 2), cy: r2((from[1] + to[1]) / 2), r: 9 },
+          apply: () => ({ extra: [{ pts: makeDotPts(from, to), opacity: 1, role: 'added_stroke' }],
+            virtual: [{ index: K.strokes.length, pts: makeDotPts(from, to), role: 'added_stroke' }] }) });
+      }
+      return mk({ targetIndices: [ti], params: { fromRadical: '衤', toRadical: '礻' },
+        missingDot: { cx: r2(s.centroid[0]), cy: r2(s.centroid[1]), r: 9 },
+        apply: () => ({ strokes: { [ti]: fadeOutStroke(s) },
+          virtual: [{ index: ti, pts: s.ptsN, role: 'removed_stroke_marker' }] }) });
+    }
+    case 'E_HEN_TSUKURI_SWAP':
+      return null; // 左右構成でない字には適用不可
+    case 'E_HBAR_LENGTH_SWAP': {
+      const other = K.strokes.filter((o) => o.index !== ti && isHBar(o))
+        .sort((a, b) => Math.abs(a.centroid[1] - s.centroid[1]) - Math.abs(b.centroid[1] - s.centroid[1]))[0];
+      if (!other) return null;
+      const scaleX = (st, targetW, sc) => {
+        const ratio = 1 + (targetW / st.bbox.w - 1) * sc;
+        return mapPts(st.ptsN, (p) => [st.bbox.cx + (p[0] - st.bbox.cx) * ratio, p[1]]);
+      };
+      return mk({ targetIndices: [ti, other.index],
+        params: { lengthDelta: r2(Math.abs(s.bbox.w - other.bbox.w)), mode: 'swap' }, scaleKeys: ['lengthDelta'],
+        apply: (sc) => ({ strokes: {
+          [ti]: { pts: scaleX(s, other.bbox.w, sc) },
+          [other.index]: { pts: scaleX(other, s.bbox.w, sc) },
+        } }) });
+    }
+    case 'E_HANE_TOME': {
+      const direction = opts.direction || (isHookStroke(s) ? 'remove_hane' : 'add_hane');
+      return mk({ targetIndices: [ti], params: { direction },
+        apply: (sc) => ({ strokes: { [ti]: { pts: haneTransform(s, direction, sc) } } }) });
+    }
+    case 'E_STROKE_DETACH': {
+      const gap = 6;
+      return mk({ targetIndices: [ti], params: { gap }, scaleKeys: ['gap'],
+        apply: (sc) => ({ strokes: { [ti]: { pts: translatePts(s.ptsN, gap * sc, -gap * 0.4 * sc) } } }) });
+    }
+    case 'E_CROSS_SHIFT': {
+      const shift = 7.5;
+      return mk({ targetIndices: [ti], params: { shift }, scaleKeys: ['shift'],
+        apply: (sc) => ({ strokes: { [ti]: { pts: translatePts(s.ptsN, 0, shift * sc) } } }) });
+    }
+    case 'E_VERTICAL_SPLIT': {
+      const dx = 7, splitY = s.centroid[1];
+      return mk({ targetIndices: [ti], params: { dx }, scaleKeys: ['dx'],
+        apply: (sc) => ({ strokes: { [ti]: { pts: mapPts(s.ptsN, (p) =>
+          [p[0] + dx * sc * smoothstep((p[1] - (splitY - 3)) / 6), p[1]]) } } }) });
+    }
+    case 'E_VERTICAL_BALANCE': {
+      const dx = s.centroid[0] <= K.bbox.cx ? 8.5 : -8.5;
+      return mk({ targetIndices: [ti], params: { dx }, scaleKeys: ['dx'],
+        apply: (sc) => ({ strokes: { [ti]: { pts: translatePts(s.ptsN, dx * sc, 0) } } }) });
+    }
+    default:
+      return null;
+  }
+}
+
+/* ---------- レシピJSON生成（kanji_recipe_schema_v1準拠） ---------- */
+const MORPH_FORMULA = {
+  E_VBAR_PIERCE_CLOSE: 'cubic_lerp', E_HBAR_PIERCE_CLOSE: 'cubic_lerp',
+  E_DOT_ADD_REMOVE: 'fade_scale', E_DOT_COUNT: 'fade_scale',
+  E_TSUKURI_ONE_POINT: 'translate', E_LONG_HARAI_CROSS_SHIFT: 'cubic_lerp',
+  E_KIHEN_LONG_HARAI: 'cubic_lerp', E_HEN_HARAIAGE_FLAT: 'pivot_rotate',
+  E_SHORT_HARAI_TO_HBAR: 'cubic_lerp', E_RIGHT_HARAI_ORIGIN: 'cubic_lerp',
+  E_RADICAL_ONE_STROKE_DIFF: 'fade_scale', E_HEN_TSUKURI_SWAP: 'swap_remap',
+  E_HBAR_LENGTH_SWAP: 'cubic_lerp', E_HANE_TOME: 'cubic_lerp',
+  E_STROKE_DETACH: 'translate', E_CROSS_SHIFT: 'cubic_lerp',
+  E_VERTICAL_SPLIT: 'translate', E_VERTICAL_BALANCE: 'translate',
+};
+function recipeId(char, seq) {
+  // idパターン ^K_[A-Z]+_[0-9]{2,}$ に合わせ、Unicode hexをA-Pの文字へ写像
+  const hex = char.codePointAt(0).toString(16);
+  const letters = [...hex].map((c) => String.fromCharCode(65 + parseInt(c, 16))).join('');
+  return `K_${letters}_${String(seq || 1).padStart(2, '0')}`;
+}
+function partPositionHint(K, cand) {
+  const ti = cand.targetIndices.find((i) => i < K.strokes.length);
+  const pos = ti !== undefined ? K.strokes[ti].position : cand.guardPosition;
+  const map = { left: '左がわ（へん）', right: '右がわ（つくり）', top: '上（かんむり）',
+    bottom: '下（あし）', nyo: '左下（にょう）', nyoc: '右上', tare: '左上（たれ）',
+    tarec: '右下', kamae: 'まわり（かまえ）', kamaec: '中', middle: 'まん中' };
+  if (pos && map[pos]) return map[pos];
+  if (ti !== undefined) {
+    const c = K.strokes[ti].centroid;
+    if (c[0] < 36) return '左がわ';
+    if (c[0] > 73) return '右がわ';
+    if (c[1] < 36) return '上';
+    if (c[1] > 73) return '下';
+  }
+  return 'まん中';
+}
+function buildRecipe(K, cand, opts) {
+  opts = opts || {};
+  const scale = opts.scale == null ? 1 : opts.scale;
+  const grade = opts.grade || K.grade;
+  if (!grade || grade < 1 || grade > 6) return { error: '学年が未設定です（1〜6を指定してください）' };
+  const guardRes = cand.guardAt(scale);
+  const tier = opts.tierOverride ||
+    (TIER_RANK[guardRes.tier] >= TIER_RANK[cand.defaultTier] ? guardRes.tier : cand.defaultTier);
+  if (tier === 'EXEMPT') {
+    return { error: 'EXEMPT（許容字形）のため出題レシピには書き出せません', guard: guardRes, tier };
+  }
+  const applied = cand.apply(scale);
+  const baseStrokes = K.strokes.map((s) => ({
+    index: s.index, d: /^M/.test(s.d) ? s.d : smoothPathD(s.ptsN),
+    kvgType: s.type, kvgElement: s.element, kvgPosition: s.position,
+  }));
+  const baseD = (s) => (/^M/.test(s.d) ? s.d : smoothPathD(s.ptsN));
+  const mistakeStrokes = K.strokes.map((s) => {
+    const m = applied.strokes[s.index];
+    if (!m) return { index: s.index, d: baseD(s) };
+    const rec = { index: s.index, d: smoothPathD(m.pts) };
+    if (m.opacity < 1) rec.opacity = r2(m.opacity);
+    return rec;
+  });
+  applied.extra.forEach((e, k) => {
+    const rec = { index: K.strokes.length + k, d: smoothPathD(e.pts) };
+    if (e.opacity < 1) rec.opacity = r2(e.opacity);
+    mistakeStrokes.push(rec);
+  });
+  const virtualStrokes = [];
+  const seenVirtual = new Set();
+  for (const v of applied.virtual) {
+    const key = v.index + '|' + v.role;
+    if (seenVirtual.has(key)) continue;
+    seenVirtual.add(key);
+    virtualStrokes.push({ index: v.index, d: smoothPathD(resample(v.pts, MORPH_N)), role: v.role });
+  }
+  // modeData既定値（エンジン種別から自動生成。Phase 2で精緻化する前提）
+  const meta = ENGINE_META[cand.engineId];
+  const params = cand.scaledParams(scale);
+  let doctorType = meta.doctor;
+  const isRemoval = params.removedDots > 0 || (params.dotCount !== undefined && params.baseDotCount !== undefined && params.dotCount < params.baseDotCount) ||
+    virtualStrokes.some((v) => v.role === 'removed_stroke_marker');
+  const isAddition = params.addedDots > 0 || (params.dotCount !== undefined && params.baseDotCount !== undefined && params.dotCount > params.baseDotCount) ||
+    virtualStrokes.some((v) => v.role === 'added_stroke');
+  if (isRemoval) doctorType = 'tap_remove_dot';
+  else if (isAddition) doctorType = 'tap_add_dot';
+  const ti = cand.targetIndices.find((i) => i < K.strokes.length);
+  let handleStart, handleEnd;
+  if (cand.missingDot) {
+    handleStart = [cand.missingDot.cx, cand.missingDot.cy];
+    handleEnd = [cand.missingDot.cx, cand.missingDot.cy];
+  } else if (ti !== undefined) {
+    const baseC = K.strokes[ti].centroid;
+    const m = applied.strokes[ti];
+    const misC = m ? centroid(m.pts) : baseC;
+    handleStart = [r2(clamp(misC[0], -20, 129)), r2(clamp(misC[1], -20, 129))];
+    handleEnd = [r2(clamp(baseC[0], -20, 129)), r2(clamp(baseC[1], -20, 129))];
+    if (dist(handleStart, handleEnd) < 2) handleEnd = [r2(clamp(baseC[0] + 6, -20, 129)), handleEnd[1]];
+  } else {
+    handleStart = [54, 54]; handleEnd = [60, 54];
+  }
+  const strokeTap = { partPositionHint: partPositionHint(K, cand), categoryHint: meta.category };
+  if (cand.missingDot) strokeTap.missingDotHitArea = cand.missingDot;
+  const hex = K.char.codePointAt(0).toString(16).padStart(4, '0');
+  const recipe = {
+    schemaVersion: '1.0.0',
+    id: recipeId(K.char, opts.seq || 1),
+    char: K.char,
+    unicodeHex: hex,
+    grade,
+    tier,
+    strokeCount: K.strokes.length,
+    viewBox: '0 0 109 109',
+    baseStrokes,
+    engineId: cand.engineId,
+    engineParams: params,
+    targetStrokeIndices: [...new Set(cand.targetIndices)],
+    mistakeStrokes,
+    morphFormula: MORPH_FORMULA[cand.engineId],
+    modeData: {
+      strokeTap,
+      doctor: { type: doctorType, handleStart, handleEnd, snapThreshold: 0.12 },
+      redPen: {
+        adviceCorrect: meta.advice,
+        adviceDistractors: meta.distractors.slice(),
+        sampleSentences: [{
+          text: `${K.char}を かく。`,
+          rubyHtml: `${K.char}を かく。`,
+          targetCharIndex: 0,
+          gradeSafe: false,
+        }],
+      },
+    },
+    shortExplanation: cand.explanation.slice(0, 80),
+    guardCheck: {
+      checkedVersion: opts.guardVersion || '2.0.0',
+      matchedRules: guardRes.matched.map((r) => r.id),
+      status: tier === 'TIER_2_CALLIGRAPHY' ? 'TIER_2_ISOLATED' : 'PASSED',
+    },
+    provenance: {
+      source: opts.source || `KanjiVG r20260714 (${hex.padStart(5, '0')}.svg)`,
+      license: 'CC BY-SA 3.0',
+      modified: true,
+    },
+  };
+  if (virtualStrokes.length) recipe.virtualStrokes = virtualStrokes;
+  return { recipe, guard: guardRes, tier };
+}
+
+/* ---------- 取り込みJSONの旧エンジンID変換 ---------- */
+function normalizeImportedData(data) {
+  const converted = [];
+  const fixRecipe = (r) => {
+    if (r && typeof r === 'object' && r.engineId) {
+      const n = normalizeEngineId(r.engineId);
+      if (n !== r.engineId) { converted.push(`${r.engineId}→${n}`); r.engineId = n; }
+    }
+  };
+  if (Array.isArray(data)) data.forEach(fixRecipe);
+  else if (data && Array.isArray(data.recipes)) data.recipes.forEach(fixRecipe);
+  else if (data && data.engineId) fixRecipe(data);
+  return { data, converted };
+}
+
+const KanjiCore = {
+  OLD_ENGINE_ID_MAP, normalizeEngineId, parsePath, sampleSegments, resample,
+  smoothPathD, makeKanji, guardCheck, ENGINE_META, ENGINE_IDS, DETECTORS,
+  detectCandidates, buildManualCandidate, buildRecipe, recipeId,
+  normalizeImportedData, MORPH_N, TIER_RANK, clamp, r2, centroid, dist,
+};
+if (typeof module !== 'undefined' && module.exports) module.exports = KanjiCore;

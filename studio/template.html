@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>漢字まちがい生成＆1,026字バッチ検品スタジオ v3.0</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    background: #f2eee4; color: #23262e; display: flex; flex-direction: column;
+    overflow: hidden; font-size: 14px;
+  }
+  header {
+    height: 48px; flex: 0 0 48px; display: flex; align-items: center; gap: 14px;
+    padding: 0 14px; background: #26355e; color: #fff;
+  }
+  header h1 { font-size: 17px; font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
+  header h1 .ver { color: #f4c95d; }
+  .tabs { display: flex; gap: 6px; margin-left: 8px; }
+  .tab-btn {
+    border: 1px solid rgba(255,255,255,.45); background: transparent; color: #dfe6ff;
+    padding: 7px 14px; border-radius: 8px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  }
+  .tab-btn.active { background: #f4c95d; color: #26355e; border-color: #f4c95d; }
+  header .spacer { flex: 1; }
+  header .head-note { font-size: 12px; color: #c6d0f2; white-space: nowrap; }
+  main { flex: 1; min-height: 0; padding: 10px 12px 8px; }
+  .tabpage { display: none; height: 100%; min-height: 0; }
+  .tabpage.active { display: block; }
+  footer {
+    height: 26px; flex: 0 0 26px; display: flex; align-items: center; gap: 14px;
+    padding: 0 14px; background: #e7e0cd; color: #55503f; font-size: 11.5px;
+  }
+  footer button { font-size: 11.5px; padding: 2px 8px; white-space: nowrap; }
+  footer > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  footer > span { white-space: nowrap; }
+  .panel {
+    background: #fffdf6; border: 1px solid #d8d0ba; border-radius: 12px;
+    padding: 10px 12px; min-height: 0; min-width: 0; display: flex; flex-direction: column;
+  }
+  .panel h2 { font-size: 13px; color: #26355e; margin-bottom: 8px; letter-spacing: .04em; }
+  .panel h3 { font-size: 12px; color: #6b6450; margin: 10px 0 5px; }
+  button {
+    font-family: inherit; cursor: pointer; border: 1px solid #b9b094; background: #fff;
+    border-radius: 8px; padding: 6px 11px; font-size: 13px; font-weight: 700; color: #33302a;
+  }
+  button:hover { background: #f4ecd4; }
+  button.primary { background: #26355e; color: #fff; border-color: #26355e; }
+  button.primary:hover { background: #31477c; }
+  button.accent { background: #c73e2e; color: #fff; border-color: #c73e2e; }
+  button:disabled { opacity: .45; cursor: default; }
+  select, input[type="text"], input[type="number"] {
+    font-family: inherit; font-size: 13px; padding: 5px 7px; border: 1px solid #b9b094;
+    border-radius: 7px; background: #fff; color: #23262e; max-width: 100%; min-width: 0;
+  }
+  .ctl-grid select, .ctl-grid input { width: 100%; }
+  input[type="range"] { accent-color: #c73e2e; }
+  label.chk { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: 11px;
+    font-weight: 800; color: #fff; white-space: nowrap;
+  }
+  .badge.t1 { background: #c73e2e; }
+  .badge.t2 { background: #d98a16; }
+  .badge.ex { background: #6f7a6a; }
+  .badge.ok { background: #2e7d4f; }
+  .badge.ng { background: #555; }
+  .badge.none { background: #a79d83; }
+  .mono { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 11.5px; }
+
+  /* ===== タブ1 スタジオ ===== */
+  #tab-studio.active { display: grid; grid-template-columns: 252px minmax(0, 1fr) 392px; gap: 10px; }
+  .demo-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .demo-grid button, .char-grid button {
+    font-family: "Yu Mincho", "Hiragino Mincho ProN", serif; font-size: 19px; padding: 4px 0;
+    border-radius: 7px; line-height: 1.25;
+  }
+  .demo-grid button.sel, .char-grid button.sel { background: #26355e; color: #fff; border-color: #26355e; }
+  .char-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px;
+    overflow-y: auto; min-height: 0; padding-right: 2px; align-content: start;
+  }
+  .studio-center { align-items: center; }
+  #guardBanner {
+    width: 100%; height: 40px; flex: 0 0 40px; border-radius: 9px; padding: 5px 12px;
+    display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700;
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  #guardBanner.t1 { background: #fbe9e6; border: 1.5px solid #c73e2e; color: #7c2115; }
+  #guardBanner.t2 { background: #fdf1dc; border: 1.5px solid #d98a16; color: #7a4d08; }
+  #guardBanner.ex { background: #e8ece4; border: 1.5px solid #6f7a6a; color: #3f4a3c; }
+  .canvas-row { display: flex; gap: 12px; margin-top: 10px; align-items: flex-start; }
+  .svg-box {
+    background: #fff; border: 1.5px solid #cfc6a8; border-radius: 12px;
+    background-image:
+      linear-gradient(to right, rgba(38,53,94,.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(38,53,94,.05) 1px, transparent 1px);
+    background-size: 25% 25%;
+  }
+  #studioSvg { width: 438px; height: 438px; display: block; cursor: crosshair; }
+  .loupe-col { width: 168px; display: flex; flex-direction: column; gap: 8px; }
+  #loupeSvg { width: 168px; height: 168px; display: block; }
+  .loupe-col .cap { font-size: 11.5px; color: #6b6450; font-weight: 700; text-align: center; }
+  .toggle-col { display: flex; flex-direction: column; gap: 7px; margin-top: 4px; }
+  .morph-row {
+    width: 100%; height: 46px; flex: 0 0 46px; display: flex; align-items: center; gap: 10px;
+    margin-top: 8px; padding: 0 6px;
+  }
+  .morph-row .lab { font-weight: 800; font-size: 13px; white-space: nowrap; }
+  .morph-row input[type="range"] { flex: 1; height: 26px; }
+  #morphVal { font-weight: 800; font-size: 16px; width: 58px; text-align: right; color: #c73e2e; }
+  .cand-list { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
+  .cand-item {
+    text-align: left; padding: 6px 9px; border-radius: 8px; font-weight: 600; font-size: 12.5px;
+    display: flex; gap: 7px; align-items: center; width: 100%;
+  }
+  .cand-item.sel { background: #26355e; color: #fff; border-color: #26355e; }
+  .cand-item .eng { font-size: 11px; opacity: .75; }
+  .cand-item > span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .ctl-grid { display: grid; grid-template-columns: 86px 1fr; gap: 6px 8px; align-items: center; }
+  .ctl-grid label { font-size: 12.5px; font-weight: 700; color: #55503f; }
+  #recipePreview {
+    flex: 1; min-height: 90px; overflow: auto; background: #272b36; color: #d7e0c8;
+    border-radius: 9px; padding: 9px 11px; font-family: ui-monospace, Consolas, monospace;
+    font-size: 11px; line-height: 1.45; white-space: pre;
+  }
+  .msg-line { height: 20px; flex: 0 0 20px; font-size: 12.5px; font-weight: 700; color: #7c2115; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  /* ===== タブ2 バッチ検品 ===== */
+  #tab-batch.active { display: flex; flex-direction: column; gap: 8px; }
+  .batch-toolbar { flex: 0 0 auto; }
+  .batch-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 348px minmax(0, 1fr) 330px; gap: 10px; }
+  #batchStats { font-size: 12.5px; font-weight: 700; color: #26355e; }
+  #batchProgress { width: 170px; height: 12px; }
+  .batch-list { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 3px; }
+  .batch-item {
+    text-align: left; padding: 5px 8px; border-radius: 8px; font-weight: 600; font-size: 12.5px;
+    display: flex; gap: 7px; align-items: center; width: 100%;
+  }
+  .batch-item.sel { background: #26355e; color: #fff; border-color: #26355e; }
+  .batch-item .ch { font-family: "Yu Mincho", serif; font-size: 19px; line-height: 1; }
+  .batch-item .sub { font-size: 11px; opacity: .78; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .compare-row { display: flex; gap: 14px; justify-content: center; margin-top: 6px; }
+  .compare-col { text-align: center; }
+  .compare-col .cap { font-weight: 800; font-size: 13px; margin-bottom: 5px; }
+  .compare-col svg { width: 302px; height: 302px; display: block; }
+  .key-hint { font-size: 12px; color: #6b6450; font-weight: 700; text-align: center; margin-top: 8px; }
+  .key-hint b { background: #eee5cb; border: 1px solid #c9bd97; border-radius: 4px; padding: 0 5px; }
+  .detail-box { overflow-y: auto; min-height: 0; font-size: 12.5px; line-height: 1.55; }
+  .detail-box .rule { background: #f6f1de; border-radius: 8px; padding: 6px 9px; margin-top: 6px; }
+  .drop-hint {
+    border: 1.5px dashed #b9b094; border-radius: 9px; padding: 7px 10px; font-size: 12px;
+    color: #6b6450; font-weight: 700; text-align: center;
+  }
+  #tab-batch.dragover .drop-hint { background: #fdf1dc; border-color: #d98a16; color: #7a4d08; }
+
+  /* ===== タブ3 ガード辞書 ===== */
+  #tab-guard.active { display: grid; grid-template-columns: 348px minmax(0, 1fr); gap: 10px; }
+  .rule-list { overflow-y: auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
+  .rule-card { border: 1px solid #ddd4b8; border-radius: 9px; padding: 8px 11px; background: #fff; }
+  .rule-card .head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .rule-card .rid { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; font-weight: 800; color: #26355e; }
+  .rule-card .rname { font-weight: 800; font-size: 13px; }
+  .rule-card .meta { font-size: 11.5px; color: #6b6450; margin-top: 3px; }
+  .rule-card .reason { font-size: 12.5px; margin-top: 4px; line-height: 1.5; }
+  .rule-card .safeguard { font-size: 12px; color: #7c2115; margin-top: 3px; }
+  #simResult { margin-top: 10px; font-size: 13px; line-height: 1.6; overflow-y: auto; min-height: 0; }
+  #simResult .rule { background: #f6f1de; border-radius: 8px; padding: 6px 9px; margin-top: 6px; }
+
+  #toast {
+    position: fixed; right: 16px; bottom: 38px; z-index: 50; display: none;
+    background: #26355e; color: #fff; padding: 10px 16px; border-radius: 10px;
+    font-weight: 700; font-size: 13.5px; max-width: 520px; box-shadow: 0 6px 20px rgba(0,0,0,.25);
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>漢字まちがい生成＆検品スタジオ <span class="ver">v3.0</span></h1>
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="studio">単漢字スタジオ＆微調整</button>
+    <button class="tab-btn" data-tab="batch">1,026字バッチ検品</button>
+    <button class="tab-btn" data-tab="guard">例外ガード辞書</button>
+  </nav>
+  <div class="spacer"></div>
+  <div class="head-note">KanjiVG 1,026字内蔵・完全オフライン</div>
+  <button id="btnDemoBatchHead" class="primary">内蔵22字を一括解析</button>
+</header>
+
+<main>
+  <!-- ===== タブ1: 単漢字スタジオ ===== -->
+  <section id="tab-studio" class="tabpage active">
+    <div class="panel">
+      <h2>内蔵デモ漢字（標準12字）</h2>
+      <div class="demo-grid" id="demoStdGrid"></div>
+      <h3>例外ガード検証10字</h3>
+      <div class="demo-grid" id="demoGuardGrid"></div>
+      <h3>配当漢字から選ぶ</h3>
+      <div class="row" style="margin-bottom:6px">
+        <select id="charGradeFilter">
+          <option value="demo">デモ22字</option>
+          <option value="1">1年（80字）</option>
+          <option value="2">2年（160字）</option>
+          <option value="3">3年（200字）</option>
+          <option value="4">4年（202字）</option>
+          <option value="5">5年（193字）</option>
+          <option value="6">6年（191字）</option>
+          <option value="all">全1,026字</option>
+        </select>
+        <input type="text" id="charSearch" placeholder="漢字 or hex" size="9">
+      </div>
+      <div class="char-grid" id="charGrid"></div>
+    </div>
+
+    <div class="panel studio-center">
+      <div id="guardBanner" class="t1"></div>
+      <div class="canvas-row">
+        <div class="svg-box"><svg id="studioSvg" viewBox="0 0 109 109" role="img" aria-label="漢字モーフィング表示"></svg></div>
+        <div class="loupe-col">
+          <div class="svg-box"><svg id="loupeSvg" viewBox="0 0 109 109" role="img" aria-label="拡大ルーペ"></svg></div>
+          <div class="cap">拡大ルーペ 2.2倍（マウス追従）</div>
+          <div class="toggle-col">
+            <label class="chk"><input type="checkbox" id="chkGhost" checked> 正字ゴースト</label>
+            <label class="chk"><input type="checkbox" id="chkGuide"> 構造ガイド</label>
+            <label class="chk"><input type="checkbox" id="chkNumbers"> 画番号</label>
+          </div>
+          <div id="studioCharInfo" style="font-size:12.5px;line-height:1.6;font-weight:700;color:#55503f"></div>
+        </div>
+      </div>
+      <div class="morph-row">
+        <span class="lab">正字</span>
+        <input type="range" id="morphSlider" min="0" max="100" value="100">
+        <span class="lab">誤字</span>
+        <span id="morphVal">100%</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>誤字候補（自動検出）</h2>
+      <div class="cand-list" id="candList" style="flex:0 0 168px"></div>
+      <h3>エンジン・対象画の手動上書き</h3>
+      <div class="ctl-grid">
+        <label for="engineSelect">エンジン</label>
+        <select id="engineSelect"></select>
+        <label for="targetSelect">対象画</label>
+        <select id="targetSelect"></select>
+        <label for="amountSlider">変形の量</label>
+        <div class="row"><input type="range" id="amountSlider" min="30" max="160" value="100" style="flex:1">
+          <span id="amountVal" style="font-weight:800;width:46px;text-align:right">100%</span></div>
+        <label for="recipeGrade">学年</label>
+        <select id="recipeGrade">
+          <option value="1">1年</option><option value="2">2年</option><option value="3">3年</option>
+          <option value="4">4年</option><option value="5">5年</option><option value="6">6年</option>
+        </select>
+      </div>
+      <h3>レシピJSONプレビュー（kanji_recipe_schema_v1）</h3>
+      <pre id="recipePreview"></pre>
+      <div class="msg-line" id="studioMsg"></div>
+      <div class="row">
+        <button id="btnCopyRecipe" class="primary">JSONをコピー</button>
+        <button id="btnDownloadRecipe">JSONダウンロード</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== タブ2: バッチ検品 ===== -->
+  <section id="tab-batch" class="tabpage">
+    <div class="panel batch-toolbar">
+      <div class="row">
+        <button id="btnDemoBatch" class="primary">内蔵22字を一括解析</button>
+        <select id="batchGradeScope">
+          <option value="1">1年</option><option value="2">2年</option><option value="3">3年</option>
+          <option value="4">4年</option><option value="5">5年</option><option value="6">6年</option>
+        </select>
+        <button id="btnGradeBatch">学年分を解析</button>
+        <button id="btnAllBatch" class="accent">全1,026字を解析</button>
+        <progress id="batchProgress" value="0" max="100" style="display:none"></progress>
+        <span id="batchStats">未解析（デモ22字か学年・全字解析を実行してください）</span>
+      </div>
+      <div class="row" style="margin-top:7px">
+        <label style="font-weight:700;font-size:12.5px">学年フィルタ
+          <select id="filterGrade">
+            <option value="all">全学年</option><option value="demo">デモ22字</option>
+            <option value="1">1年</option><option value="2">2年</option><option value="3">3年</option>
+            <option value="4">4年</option><option value="5">5年</option><option value="6">6年</option>
+          </select></label>
+        <label style="font-weight:700;font-size:12.5px">Tierフィルタ
+          <select id="filterTier">
+            <option value="all">Tier1＋2（EXEMPT除外）</option>
+            <option value="TIER_1_TYPO">Tier 1 明確な誤字</option>
+            <option value="TIER_2_CALLIGRAPHY">Tier 2 書写差異</option>
+            <option value="EXEMPT">EXEMPT除外ログ</option>
+          </select></label>
+        <label style="font-weight:700;font-size:12.5px">ステータス
+          <select id="filterStatus">
+            <option value="all">全て</option><option value="none">未検品</option>
+            <option value="ok">採用OK</option><option value="ng">却下NG</option>
+          </select></label>
+        <span id="batchCount" style="font-weight:800;color:#26355e"></span>
+      </div>
+    </div>
+
+    <div class="batch-grid">
+      <div class="panel">
+        <h2>候補リスト</h2>
+        <div class="batch-list" id="batchList"></div>
+      </div>
+      <div class="panel">
+        <h2 id="compareTitle">正解と誤字候補の比較</h2>
+        <div class="compare-row">
+          <div class="compare-col">
+            <div class="cap">正解（教科書標準字形）</div>
+            <div class="svg-box"><svg id="baseSvg" viewBox="0 0 109 109"></svg></div>
+          </div>
+          <div class="compare-col">
+            <div class="cap" id="mistakeCap">誤字候補</div>
+            <div class="svg-box"><svg id="mistakeSvg" viewBox="0 0 109 109"></svg></div>
+          </div>
+        </div>
+        <div class="morph-row" style="margin-top:4px">
+          <span class="lab">モーフ</span>
+          <input type="range" id="batchMorph" min="0" max="100" value="100">
+          <span id="batchMorphVal" style="font-weight:800;width:52px;text-align:right;color:#c73e2e">100%</span>
+        </div>
+        <div class="key-hint">
+          <b>A</b> 採用OK　<b>D</b> 却下NG　<b>T</b> Tier切替　<b>E</b> スタジオで微調整　<b>←</b><b>→</b> 前後移動
+        </div>
+        <div class="row" style="justify-content:center;margin-top:9px">
+          <button id="btnAdopt" class="primary">採用OK (A)</button>
+          <button id="btnReject">却下NG (D)</button>
+          <button id="btnTierToggle">Tier切替 (T)</button>
+          <button id="btnToStudio">スタジオで微調整 (E)</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>候補の詳細・書き出し</h2>
+        <div class="detail-box" id="batchDetail"></div>
+        <h3>レシピ書き出し（採用OK分）</h3>
+        <div class="row">
+          <button id="btnExportAll" class="primary">全学年JSON</button>
+          <button id="btnExportGrades">学年別JSON</button>
+          <button id="btnSaveProgress">途中保存JSON</button>
+        </div>
+        <h3>再読み込み（レジューム）</h3>
+        <div class="row">
+          <input type="file" id="resumeFile" accept=".json,application/json" style="max-width:100%">
+        </div>
+        <h3>外部KanjiVG SVG読み込み</h3>
+        <div class="drop-hint" id="dropHint">.svgファイル／フォルダをここへドラッグ＆ドロップ</div>
+        <div class="row" style="margin-top:6px">
+          <label style="font-size:12.5px;font-weight:700">ファイル <input type="file" id="svgFiles" accept=".svg" multiple style="max-width:180px"></label>
+        </div>
+        <div class="row" style="margin-top:4px">
+          <label style="font-size:12.5px;font-weight:700">フォルダ <input type="file" id="svgDir" webkitdirectory style="max-width:180px"></label>
+        </div>
+        <div class="msg-line" id="batchMsg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== タブ3: 例外ガード辞書 ===== -->
+  <section id="tab-guard" class="tabpage">
+    <div class="panel">
+      <h2>判定シミュレータ</h2>
+      <div class="ctl-grid">
+        <label for="simChar">漢字</label>
+        <input type="text" id="simChar" value="春" maxlength="2">
+        <label for="simEngine">エンジン</label>
+        <select id="simEngine"></select>
+        <label for="simDotCount">dotCount</label>
+        <input type="number" id="simDotCount" placeholder="（点数判定時のみ）">
+        <label for="simPierce">pierceAmount</label>
+        <input type="number" id="simPierce" placeholder="（突き抜け量px）" step="0.5">
+        <label for="simPosition">位置</label>
+        <select id="simPosition">
+          <option value="auto">自動（全位置で判定）</option>
+          <option value="left">left（へん）</option>
+          <option value="right">right（つくり）</option>
+          <option value="top">top（かんむり）</option>
+          <option value="bottom">bottom（あし）</option>
+          <option value="nyo">nyo（にょう）</option>
+          <option value="tare">tare（たれ）</option>
+          <option value="kamae">kamae（かまえ）</option>
+          <option value="">指定なし</option>
+        </select>
+      </div>
+      <div class="row" style="margin-top:9px">
+        <button id="btnSimulate" class="primary">ガード判定する</button>
+        <button id="btnExportGuard">辞書JSONエクスポート</button>
+      </div>
+      <div id="simResult"></div>
+    </div>
+    <div class="panel">
+      <h2>例外ガード辞書 v2（全39ルール）</h2>
+      <div class="row" style="margin-bottom:8px">
+        <input type="text" id="ruleSearch" placeholder="ルールID・名前・理由で検索" style="flex:1">
+        <select id="ruleTierFilter">
+          <option value="all">全Tier</option>
+          <option value="EXEMPT">EXEMPT</option>
+          <option value="TIER_2_CALLIGRAPHY">Tier 2</option>
+          <option value="TIER_1_TYPO">Tier 1</option>
+        </select>
+        <select id="ruleEngineFilter"><option value="all">全エンジン</option></select>
+        <span id="ruleCount" style="font-weight:800;color:#26355e"></span>
+      </div>
+      <div class="rule-list" id="ruleList"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>筆画データ: <b>KanjiVG</b> (Copyright © Ulrich Apel and contributors, https://kanjivg.tagaini.net) を
+    <b>CC BY-SA 3.0</b> で利用し、誤字生成のため改変しています。派生レシピJSONの筆画パスにも同ライセンスが継承されます。</span>
+  <span style="flex:1"></span>
+  <span>検品状態はこの端末のlocalStorage（匿名）のみに保存</span>
+  <button id="btnResetStorage">保存状態をリセット</button>
+</footer>
+<div id="toast"></div>
+
+<script>const EMBEDDED = /*__EMBEDDED_JSON__*/;</script>
+<script>/*__CORE_JS__*/</script>
+<script>/*__APP_JS__*/</script>
+</body>
+</html>

@@ -7,8 +7,8 @@
 | Phase | 内容 | 状態 |
 |---|---|---|
 | 0 | 統一レシピJSONスキーマ＋例外ガード辞書v2＋サンプル3字 | **完了** |
-| 1 | 全エンジン統合スタジオv3（生成・1,026字バッチ検品） | 次 |
-| 2 | 1,026字バッチ生成＋メタデータ自動付与＋品質チェッカー | |
+| 1 | 全エンジン統合スタジオv3（生成・1,026字バッチ検品） | **完了** |
+| 2 | 1,026字バッチ生成＋メタデータ自動付与＋品質チェッカー | 次 |
 | 3 | 児童向け5モード（画タップ／かんじお医者さん／赤ペン先生／16マス・ニセモノ探し／じわじわアハ） | |
 | 4 | 5モード全部のせ統合＋配布用単一HTML書き出し | |
 
@@ -26,9 +26,16 @@
 - `data/sample_recipes_v1.json` Phase 0サンプル3字（作・黒・春）
 - `scripts/` 取得・生成・検証スクリプト（外部依存なし）
 - `docs/engine-id-mapping.md` 旧エンジンIDとの対応表
-- `studio/` `src/` `dist/` Phase 1以降の開発・配布物
+- `studio/template.html`＋`studio/core.js`（エンジン核）＋`studio/app.js`（UI） スタジオv3のソース
+- `scripts/build_studio.py` KanjiVG 1,026字・学年表・ガード辞書・エンジン台帳を埋め込み、完全オフライン単一HTMLを生成
+- `dist/kanji_studio_v3.html`／`studio/kanji_studio_v3.html`／ルート`index.html` 生成物（同一内容、Pages公開用はルート）
+- `verify/` 検証スクリプト（Node数値検証・headless Chromium操作検証）とスクリーンショット・書き出しサンプル
+- `src/` Phase 3以降の開発
 
-検証：`python3 scripts/validate_schema.py`（スキーマ準拠・誤爆テスト・1,026字充足）
+ビルド：`python3 scripts/build_studio.py`
+検証：`python3 scripts/validate_schema.py`（スキーマ準拠・誤爆テスト・1,026字充足）、
+`node verify/coverage_check.mjs`（全1,026字候補生成・NaN/枠外・カバレッジ）、
+`node verify/browser_check.mjs`（1366×768で3タブ操作・コンソールエラー・1画面収まり）
 
 ## ライセンスと帰属
 
