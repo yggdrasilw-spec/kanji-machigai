@@ -188,8 +188,10 @@ function doctorAction(recipe, info) {
   const isAddition = p.addedDots > 0 ||
     (p.dotCount !== undefined && p.baseDotCount !== undefined && p.dotCount > p.baseDotCount) ||
     virtual.some((v) => v.role === 'added_stroke');
-  if (isRemoval) type = 'tap_remove_dot';
-  else if (isAddition) type = 'tap_add_dot';
+  // doctor.type は「治療アクション」: 点が足りない誤字はタップで点を打ち、
+  // 余分な点がある誤字はタップで点を消す（Phase 3 工程2仕様）。
+  if (isRemoval) type = 'tap_add_dot';
+  else if (isAddition) type = 'tap_remove_dot';
 
   const clampPt = (pt) => [Core.r2(Core.clamp(pt[0], -20, 129)), Core.r2(Core.clamp(pt[1], -20, 129))];
   let handleStart;

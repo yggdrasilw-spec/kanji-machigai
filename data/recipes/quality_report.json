@@ -198,32 +198,32 @@
   },
   "fileStats": {
     "1": {
-      "bytes": 1082080,
+      "bytes": 1077914,
       "recipeCount": 244,
       "charCount": 67
     },
     "2": {
-      "bytes": 4222869,
+      "bytes": 4219597,
       "recipeCount": 730,
       "charCount": 145
     },
     "3": {
-      "bytes": 6455553,
+      "bytes": 6455156,
       "recipeCount": 1076,
       "charCount": 199
     },
     "4": {
-      "bytes": 7093457,
+      "bytes": 7091014,
       "recipeCount": 1118,
       "charCount": 199
     },
     "5": {
-      "bytes": 7606919,
+      "bytes": 7606661,
       "recipeCount": 1156,
       "charCount": 191
     },
     "6": {
-      "bytes": 7132416,
+      "bytes": 7132529,
       "recipeCount": 1100,
       "charCount": 190
     }
@@ -244,7 +244,7 @@
     "変形量が大きい": 668,
     "交差ずれは検出が広い": 24
   },
-  "sentenceTotal": 5564,
+  "sentenceTotal": 5424,
   "fallbackSentences": 0,
   "maxDeviationPx": -1.73,
   "sentenceSets": 12,
