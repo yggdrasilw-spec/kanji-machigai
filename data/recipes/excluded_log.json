@@ -787,16 +787,6 @@
       "key": "北|E_HANE_TOME|4|{\"direction\":\"remove_hane\"}"
     },
     {
-      "char": "万",
-      "grade": 2,
-      "engineId": "E_CROSS_SHIFT",
-      "label": "3画目左払いが下がって横画と離れる",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [],
-      "key": "万|E_CROSS_SHIFT|2|{\"shift\":7.5}"
-    },
-    {
       "char": "門",
       "grade": 2,
       "engineId": "E_STROKE_DETACH",
@@ -3378,71 +3368,5 @@
       "key": "翌|E_STROKE_DETACH|6|{\"gap\":6}"
     }
   ],
-  "noCandidateChars": [
-    {
-      "char": "一",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "気",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "九",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "七",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "人",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "入",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "力",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "万",
-      "grade": 2,
-      "reason": "採用可能な候補なし（EXEMPT・自動除外のみ）"
-    },
-    {
-      "char": "友",
-      "grade": 2,
-      "reason": "候補なし"
-    },
-    {
-      "char": "区",
-      "grade": 3,
-      "reason": "候補なし"
-    },
-    {
-      "char": "欠",
-      "grade": 4,
-      "reason": "候補なし"
-    },
-    {
-      "char": "久",
-      "grade": 5,
-      "reason": "候補なし"
-    },
-    {
-      "char": "処",
-      "grade": 6,
-      "reason": "候補なし"
-    }
-  ]
+  "noCandidateChars": []
 }

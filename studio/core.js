@@ -1759,13 +1759,23 @@ function buildManualCandidate(K, guard, engineId, targetIdx, opts) {
           apply: () => ({ strokes: { [ti]: fadeOutStroke(s) },
             virtual: [{ index: ti, pts: s.ptsN, role: 'missing_dot' }] }) });
       }
-      const from = [clamp(s.centroid[0] + 8, 4, 98), clamp(s.centroid[1] - 14, 4, 98)];
-      const to = [from[0] + 10, from[1] + 8.5];
-      return mk({ targetIndices: [K.strokes.length],
-        params: engineId === 'E_DOT_COUNT' ? { baseDotCount: 1, dotCount: 2 } : { addedDots: 1 },
-        missingDot: { cx: r2((from[0] + to[0]) / 2), cy: r2((from[1] + to[1]) / 2), r: 9 },
-        apply: () => ({ extra: [{ pts: makeDotPts(from, to), opacity: 1, role: 'extra_dot' }],
-          virtual: [{ index: K.strokes.length, pts: makeDotPts(from, to), role: 'extra_dot' }] }) });
+      // opts.dots: [[x1,y1,x2,y2], ...] で点の位置・個数を手動指定できる
+      // （九→丸化の点、欠→次化の2点など、固定配置では合わない字用）。
+      const dotDefs = Array.isArray(opts.dots) && opts.dots.length ? opts.dots
+        : (() => {
+          const from = [clamp(s.centroid[0] + 8, 4, 98), clamp(s.centroid[1] - 14, 4, 98)];
+          return [[from[0], from[1], from[0] + 10, from[1] + 8.5]];
+        })();
+      const dotPts = dotDefs.map(([x1, y1, x2, y2]) => makeDotPts([x1, y1], [x2, y2]));
+      return mk({ targetIndices: dotPts.map((_, k) => K.strokes.length + k),
+        params: engineId === 'E_DOT_COUNT'
+          ? { baseDotCount: 1, dotCount: 1 + dotPts.length } : { addedDots: dotPts.length },
+        missingDot: { cx: r2((dotDefs[0][0] + dotDefs[0][2]) / 2),
+          cy: r2((dotDefs[0][1] + dotDefs[0][3]) / 2), r: 9 },
+        apply: () => ({
+          extra: dotPts.map((pts) => ({ pts, opacity: 1, role: 'extra_dot' })),
+          virtual: dotPts.map((pts, k) => ({ index: K.strokes.length + k, pts, role: 'extra_dot' })),
+        }) });
     }
     case 'E_TSUKURI_ONE_POINT': {
       const dx = opts.amount || -10;
@@ -1802,12 +1812,24 @@ function buildManualCandidate(K, guard, engineId, targetIdx, opts) {
     case 'E_SHORT_HARAI_TO_HBAR':
       return mk({ targetIndices: [ti], params: { lengthRatio: 1 }, scaleKeys: ['lengthRatio'],
         apply: (sc) => ({ strokes: { [ti]: { pts: shortHaraiToHBarPts(K, s, sc) } } }) });
-    case 'E_RIGHT_HARAI_ORIGIN':
+    case 'E_RIGHT_HARAI_ORIGIN': {
+      // opts.startShift: [dx,dy] で始点の移動先を手動指定できる
+      // （人↔入の右払い始点位置の混同など、横画交点が無い字用）。
+      if (Array.isArray(opts.startShift)) {
+        const [sdx, sdy] = opts.startShift;
+        return mk({ targetIndices: [ti],
+          params: { originBarIndex: 0, correctBarIndex: 0, startShift: [sdx, sdy] },
+          apply: (sc) => ({ strokes: { [ti]: { pts: mapPts(s.ptsN, (p, t) => {
+            const w = Math.exp(-Math.pow(t / 0.42, 2));
+            return [p[0] + sdx * w * sc, p[1] + sdy * w * sc];
+          }) } } }) });
+      }
       return mk({ targetIndices: [ti], params: { originBarIndex: 3, correctBarIndex: 2 },
         apply: (sc) => ({ strokes: { [ti]: { pts: mapPts(s.ptsN, (p, t) => {
           const w = Math.exp(-Math.pow(t / 0.42, 2));
           return [p[0] - 14 * w * sc + 4 * Math.sin(Math.PI * t) * sc, p[1] + 10 * w * sc];
         }) } } }) });
+    }
     case 'E_RADICAL_ONE_STROKE_DIFF': {
       if (opts.variant === 'add') {
         const from = [clamp(s.centroid[0] + 6, 4, 98), clamp(s.centroid[1] - 12, 4, 98)];
@@ -1842,9 +1864,45 @@ function buildManualCandidate(K, guard, engineId, targetIdx, opts) {
         apply: (sc) => ({ strokes: { [ti]: { pts: haneTransform(s, direction, sc) } } }) });
     }
     case 'E_STROKE_DETACH': {
-      const gap = 6;
+      // opts.startShift: [dx,dy] で始点だけを大きく動かす（人↔入の始点位置混同など）。
+      // 終点は不動で、始点側へガウス重みで減衰させる。
+      if (Array.isArray(opts.startShift)) {
+        const [sdx, sdy] = opts.startShift;
+        const gap = r2(Math.hypot(sdx, sdy));
+        return mk({ targetIndices: [ti], params: { gap, startShift: [sdx, sdy] }, scaleKeys: ['gap'],
+          apply: (sc) => ({ strokes: { [ti]: { pts: mapPts(s.ptsN, (p, t) => {
+            const w = Math.exp(-Math.pow(t / 0.42, 2));
+            return [p[0] + sdx * w * sc, p[1] + sdy * w * sc];
+          }) } } }) });
+      }
+      const gap = opts.gap || 6;
+      const dx = opts.dx == null ? gap : opts.dx;
+      const dy = opts.dy == null ? -gap * 0.4 : opts.dy;
       return mk({ targetIndices: [ti], params: { gap }, scaleKeys: ['gap'],
-        apply: (sc) => ({ strokes: { [ti]: { pts: translatePts(s.ptsN, gap * sc, -gap * 0.4 * sc) } } }) });
+        apply: (sc) => ({ strokes: { [ti]: { pts: translatePts(s.ptsN, dx * sc, dy * sc) } } }) });
+    }
+    case 'E_HBAR_COUNT':
+    case 'E_VBAR_COUNT': {
+      // 手動指定の横画・縦画本数増減（一→二化、気の横画1本抜け、人→大化など）。
+      // variant:'remove' は対象画を消す。'add' は対象画を opts.dx/dy だけずらして
+      // 複製する（opts.pts: [[x1,y1],[x2,y2]] で追加画そのものを指定も可）。
+      const base = opts.baseBarCount || 1;
+      if (opts.variant === 'remove') {
+        return mk({ targetIndices: [ti],
+          params: { baseBarCount: base, barCount: base - 1 },
+          missingDot: { cx: r2(s.centroid[0]), cy: r2(s.centroid[1]), r: 12 },
+          apply: () => ({ strokes: { [ti]: fadeOutStroke(s) },
+            virtual: [{ index: ti, pts: s.ptsN, role: 'missing_dot' }] }) });
+      }
+      const pts = Array.isArray(opts.pts)
+        ? makeDotPts(opts.pts[0], opts.pts[1], 0.8)
+        : translatePts(s.ptsN, opts.dx || 0, opts.dy || 0);
+      const c = centroid(pts);
+      return mk({ targetIndices: [K.strokes.length],
+        params: { baseBarCount: base, barCount: base + 1 },
+        missingDot: { cx: r2(c[0]), cy: r2(c[1]), r: 12 },
+        apply: () => ({ extra: [{ pts, opacity: 1, role: 'added_stroke' }],
+          virtual: [{ index: K.strokes.length, pts, role: 'added_stroke' }] }) });
     }
     case 'E_CROSS_SHIFT': {
       const shift = 7.5;

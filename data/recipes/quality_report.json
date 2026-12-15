@@ -1,108 +1,55 @@
 {
   "dataset": "kanji-machigai-phase2",
   "ok": true,
-  "totalRecipes": 5648,
-  "charsWithRecipes": 1013,
-  "coverageRate": 98.7,
-  "missingChars": [
-    {
-      "char": "一",
-      "grade": 1
-    },
-    {
-      "char": "気",
-      "grade": 1
-    },
-    {
-      "char": "九",
-      "grade": 1
-    },
-    {
-      "char": "七",
-      "grade": 1
-    },
-    {
-      "char": "人",
-      "grade": 1
-    },
-    {
-      "char": "入",
-      "grade": 1
-    },
-    {
-      "char": "力",
-      "grade": 1
-    },
-    {
-      "char": "万",
-      "grade": 2
-    },
-    {
-      "char": "友",
-      "grade": 2
-    },
-    {
-      "char": "区",
-      "grade": 3
-    },
-    {
-      "char": "欠",
-      "grade": 4
-    },
-    {
-      "char": "久",
-      "grade": 5
-    },
-    {
-      "char": "処",
-      "grade": 6
-    }
-  ],
+  "totalRecipes": 5665,
+  "charsWithRecipes": 1026,
+  "coverageRate": 100,
+  "missingChars": [],
   "tierCount": {
-    "TIER_1_TYPO": 4455,
-    "TIER_2_CALLIGRAPHY": 1193
+    "TIER_1_TYPO": 4469,
+    "TIER_2_CALLIGRAPHY": 1196
   },
   "gradeTier": {
     "1": {
-      "TIER_1_TYPO": 222,
-      "TIER_2_CALLIGRAPHY": 60
+      "TIER_1_TYPO": 231,
+      "TIER_2_CALLIGRAPHY": 62
     },
     "2": {
       "TIER_2_CALLIGRAPHY": 163,
-      "TIER_1_TYPO": 611
+      "TIER_1_TYPO": 613
     },
     "3": {
-      "TIER_1_TYPO": 889,
+      "TIER_1_TYPO": 890,
       "TIER_2_CALLIGRAPHY": 219
     },
     "4": {
-      "TIER_1_TYPO": 914,
+      "TIER_1_TYPO": 915,
       "TIER_2_CALLIGRAPHY": 250
     },
     "5": {
-      "TIER_1_TYPO": 931,
+      "TIER_1_TYPO": 932,
       "TIER_2_CALLIGRAPHY": 260
     },
     "6": {
       "TIER_1_TYPO": 888,
-      "TIER_2_CALLIGRAPHY": 241
+      "TIER_2_CALLIGRAPHY": 242
     }
   },
   "engineCount": {
-    "E_HBAR_PIERCE_CLOSE": 1572,
+    "E_HBAR_COUNT": 398,
+    "E_HBAR_PIERCE_CLOSE": 1574,
     "E_STROKE_DETACH": 449,
     "E_VBAR_PIERCE_CLOSE": 455,
     "E_HEN_HARAIAGE_FLAT": 204,
-    "E_DOT_ADD_REMOVE": 635,
+    "E_DOT_ADD_REMOVE": 642,
     "E_HBAR_LENGTH_SWAP": 286,
     "E_VERTICAL_BALANCE": 212,
     "E_VBAR_COUNT": 83,
-    "E_HANE_TOME": 217,
-    "E_HBAR_COUNT": 395,
+    "E_HANE_TOME": 220,
     "E_HEN_TSUKURI_SWAP": 464,
     "E_KIHEN_LONG_HARAI": 32,
     "E_RADICAL_ONE_STROKE_DIFF": 98,
-    "E_RIGHT_HARAI_ORIGIN": 120,
+    "E_RIGHT_HARAI_ORIGIN": 122,
     "E_SHORT_HARAI_TO_HBAR": 175,
     "E_VERTICAL_SPLIT": 60,
     "E_TSUKURI_ONE_POINT": 105,
@@ -110,37 +57,37 @@
   },
   "fileStats": {
     "1": {
-      "bytes": 1267739,
-      "recipeCount": 282,
-      "charCount": 73
+      "bytes": 1309992,
+      "recipeCount": 293,
+      "charCount": 80
     },
     "2": {
-      "bytes": 4494195,
-      "recipeCount": 774,
-      "charCount": 158
+      "bytes": 4503193,
+      "recipeCount": 776,
+      "charCount": 160
     },
     "3": {
-      "bytes": 6693393,
-      "recipeCount": 1108,
-      "charCount": 199
+      "bytes": 6697038,
+      "recipeCount": 1109,
+      "charCount": 200
     },
     "4": {
-      "bytes": 7416566,
-      "recipeCount": 1164,
-      "charCount": 201
+      "bytes": 7423052,
+      "recipeCount": 1165,
+      "charCount": 202
     },
     "5": {
-      "bytes": 7868596,
-      "recipeCount": 1191,
-      "charCount": 192
+      "bytes": 7872932,
+      "recipeCount": 1192,
+      "charCount": 193
     },
     "6": {
-      "bytes": 7380767,
-      "recipeCount": 1129,
-      "charCount": 190
+      "bytes": 7384651,
+      "recipeCount": 1130,
+      "charCount": 191
     }
   },
-  "exemptExcluded": 289,
+  "exemptExcluded": 288,
   "autoExcluded": 2,
   "autoExcludedByReason": {
     "同一要素の左右入替": 2
@@ -161,7 +108,7 @@
     "閉じ込みが幾何で確認できない": 1,
     "右払い曲線の交差増加が大きい": 1
   },
-  "sentenceTotal": 5648,
+  "sentenceTotal": 5665,
   "fallbackSentences": 0,
   "maxDeviationPx": -1.73,
   "sentenceSets": 24,

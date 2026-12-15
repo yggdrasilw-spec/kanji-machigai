@@ -340,6 +340,9 @@ export function enrichRecipe(recipe, ctx = {}) {
     body = prm.barCount > prm.baseBarCount ? 'よこ画が 1本 多いよ。' : 'よこ画が 1本 たりないよ。';
   else if (out.engineId === 'E_VBAR_COUNT')
     body = prm.barCount > prm.baseBarCount ? 'たて画が 1本 多いよ。' : 'たて画が 1本 たりないよ。';
+  // Tier1へ上書きしたレシピ（人↔入など）に「きれいな字チェック」を付けない。
+  if (out.tier !== 'TIER_2_CALLIGRAPHY')
+    body = body.replace('きれいな字チェックだよ。', '');
   const explanation = `「${out.char}」の字は、${body}`;
   out.shortExplanation = explanation.slice(0, 80);
   return out;

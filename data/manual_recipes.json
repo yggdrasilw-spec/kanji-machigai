@@ -1,6 +1,6 @@
 {
  "meta": {
-  "note": "候補なし35字への手作りレシピ定義（2026-12-15）。batch_generate_1026.mjs が buildManualCandidate で生成し、品質okとして組み込む。tierOverride は長短・接筆の揺れに近いものを Tier2 へ隔離するため。skipped は無理に作らなかった字と理由。",
+  "note": "候補なし字への手作りレシピ定義。batch_generate_1026.mjs が buildManualCandidate で生成し、品質okとして組み込む。tierOverride は長短・接筆の揺れに近いものを Tier2 へ隔離するため（人↔入は別字化のためTier1）。2026-12-16に品質ok無し17字（一気九子七十人入木立力万友区欠久処）を追加し、全1,026字に品質okレシピが揃った。skipped は無理に作らなかった字と理由（現在なし）。",
   "source": "KanjiVG r20260714 筆画に対する既存エンジン18種の手動指定"
  },
  "recipes": [
@@ -186,15 +186,6 @@
    "targetIdx": 0
   },
   {
-   "char": "万",
-   "engineId": "E_CROSS_SHIFT",
-   "label": "3画目左払いが下がって横画と離れる",
-   "opts": {},
-   "reason": "接筆の有無は許容寄りのためTier2隔離",
-   "targetIdx": 2,
-   "tierOverride": "TIER_2_CALLIGRAPHY"
-  },
-  {
    "char": "衣",
    "engineId": "E_DOT_ADD_REMOVE",
    "label": "1画目の点を抜く",
@@ -239,60 +230,236 @@
    },
    "reason": "交差ずれEXEMPT化（2026-12-16）で候補がなくなったため追加。点忘れは明確な誤字",
    "targetIdx": 3
-  }
- ],
- "skipped": [
+  },
   {
    "char": "一",
-   "reason": "二化には横画追加エンジンがなく、点追加では二にならない。長短のみは許容範囲"
+   "engineId": "E_HBAR_COUNT",
+   "label": "よこ画を1本多くする（二化）",
+   "opts": {
+    "dy": 27,
+    "baseBarCount": 1
+   },
+   "reason": "横画本数エンジン追加（2026-12-16）で二化が表現可能になった",
+   "targetIdx": 0
   },
   {
    "char": "気",
-   "reason": "画省略はエンジンの意味論外。はね除去は複合画で形が崩壊する"
+   "engineId": "E_HBAR_COUNT",
+   "label": "2画目のよこ画を1本少なくする",
+   "opts": {
+    "variant": "remove",
+    "baseBarCount": 2
+   },
+   "reason": "气の横画2本のうち1本抜け。横画本数エンジンで表現可能",
+   "targetIdx": 2
   },
   {
    "char": "九",
-   "reason": "丸化の点位置が手動固定配置と合わず、はね除去で形が崩壊する"
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "余分な点を打つ（丸化）",
+   "opts": {
+    "dots": [
+     [
+      64,
+      24,
+      75,
+      35
+     ]
+    ]
+   },
+   "reason": "点位置を手動指定し丸化の点配置に合わせた",
+   "targetIdx": 1
+  },
+  {
+   "char": "子",
+   "engineId": "E_HBAR_PIERCE_CLOSE",
+   "label": "3画目よこ画がたて画で止まる",
+   "opts": {
+    "amount": -40
+   },
+   "reason": "横画が縦画を突き抜けずに止まる定番の誤字",
+   "targetIdx": 2
   },
   {
    "char": "七",
-   "reason": "はね除去で形が崩壊し、縦画始点の短縮エンジンがない"
+   "engineId": "E_HANE_TOME",
+   "label": "2画目のはねをなくす",
+   "opts": {
+    "direction": "remove_hane"
+   },
+   "reason": "はね除去でも形が崩壊しないことを目視確認。Tier2隔離",
+   "targetIdx": 1
+  },
+  {
+   "char": "十",
+   "engineId": "E_HBAR_COUNT",
+   "label": "よこ画を1本多くする",
+   "opts": {
+    "dy": 29,
+    "baseBarCount": 1
+   },
+   "reason": "横画1本追加。縦画バランス（要検品のみ）に頼らない明確な誤字",
+   "targetIdx": 0
   },
   {
    "char": "人",
-   "reason": "入化には右払い始点を頂点へ上げる移動が必要でエンジンにない。接筆離れはEXEMPT"
+   "engineId": "E_RIGHT_HARAI_ORIGIN",
+   "label": "右はらいの始点が頂点から出る（入化）",
+   "opts": {
+    "startShift": [
+     8,
+     -30
+    ]
+   },
+   "reason": "人↔入の始点位置混同。別字化のためTier1",
+   "targetIdx": 1,
+   "tierOverride": "TIER_1_TYPO"
   },
   {
    "char": "入",
-   "reason": "人化には始点を大きく下げる必要があり固定シフトでは不足。接筆はEXEMPT"
+   "engineId": "E_RIGHT_HARAI_ORIGIN",
+   "label": "右はらいの始点が下がる（人化）",
+   "opts": {
+    "startShift": [
+     10,
+     30
+    ]
+   },
+   "reason": "人↔入の始点位置混同。別字化のためTier1",
+   "targetIdx": 1,
+   "tierOverride": "TIER_1_TYPO"
+  },
+  {
+   "char": "木",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "余分な点を打つ（本化）",
+   "opts": {
+    "dots": [
+     [
+      59,
+      63,
+      70,
+      74
+     ]
+    ]
+   },
+   "reason": "点位置を手動指定し本化の点配置に合わせた",
+   "targetIdx": 1
+  },
+  {
+   "char": "立",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "1画目の点を抜く",
+   "opts": {
+    "variant": "remove"
+   },
+   "reason": "亠の点抜き",
+   "targetIdx": 0
   },
   {
    "char": "力",
-   "reason": "はね除去で下部斜画が消失し、左払い始点を下げる手段がない"
-  },
-  {
-   "char": "友",
-   "reason": "画省略は意味論外、横画左端の突き抜けは手動に始点ストレッチがなく、交差ずれは揺れ範囲"
-  },
-  {
-   "char": "区",
-   "reason": "乂省略は意味論外、かくしがまえの折れ・接筆はEXEMPT、点追加は不自然"
-  },
-  {
-   "char": "欠",
-   "reason": "次との混同は2点追加が必要で手動DOTは1点のみ"
-  },
-  {
-   "char": "久",
-   "reason": "右払い始点・交差ずれは揺れ範囲で、短左払い横画化も傾きが急で不自然"
-  },
-  {
-   "char": "処",
-   "reason": "几のはね除去で形が崩壊し、他は交差・長短の揺れのみ"
+   "engineId": "E_HANE_TOME",
+   "label": "1画目のはねをなくす",
+   "opts": {
+    "direction": "remove_hane"
+   },
+   "reason": "はね除去でも形が読めることを目視確認。Tier2隔離",
+   "targetIdx": 0
   },
   {
    "char": "万",
-   "reason": "交差ずれEXEMPT化（2026-12-16）で候補なし。既存エンジンで自然な誤字が作れないため見送り"
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "余分な点を打つ（方化）",
+   "opts": {
+    "dots": [
+     [
+      48,
+      3,
+      57,
+      13
+     ]
+    ]
+   },
+   "reason": "交差ずれEXEMPT化の代替。方との混同",
+   "targetIdx": 0
+  },
+  {
+   "char": "友",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "余分な点を打つ",
+   "opts": {
+    "dots": [
+     [
+      57,
+      40,
+      68,
+      51
+     ]
+    ]
+   },
+   "reason": "又の上に余分な点。点位置手動指定",
+   "targetIdx": 2
+  },
+  {
+   "char": "区",
+   "engineId": "E_HBAR_PIERCE_CLOSE",
+   "label": "底のよこ画が右端まで届かない",
+   "opts": {
+    "amount": -20
+   },
+   "reason": "かくしがまえ底辺が右端に届かない誤字",
+   "targetIdx": 3
+  },
+  {
+   "char": "欠",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "余分な点を2つ打つ（次化）",
+   "opts": {
+    "dots": [
+     [
+      23,
+      7,
+      32,
+      18
+     ],
+     [
+      24,
+      50,
+      33,
+      61
+     ]
+    ]
+   },
+   "reason": "2点追加を手動指定で次化",
+   "targetIdx": 0
+  },
+  {
+   "char": "久",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "余分な点を打つ",
+   "opts": {
+    "dots": [
+     [
+      57,
+      22,
+      68,
+      33
+     ]
+    ]
+   },
+   "reason": "右上に余分な点。点位置手動指定",
+   "targetIdx": 2
+  },
+  {
+   "char": "処",
+   "engineId": "E_HANE_TOME",
+   "label": "几のはねをなくす",
+   "opts": {
+    "direction": "remove_hane"
+   },
+   "reason": "はね除去でも形が読めることを目視確認。Tier2隔離",
+   "targetIdx": 4
   }
- ]
+ ],
+ "skipped": []
 }

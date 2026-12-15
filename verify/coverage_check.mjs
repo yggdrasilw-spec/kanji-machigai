@@ -96,7 +96,7 @@ check(!!find('和', 'E_HEN_TSUKURI_SWAP'), '和・左右入替候補');
 check(!!find('黒', 'E_VBAR_PIERCE_CLOSE'), '黒・縦画突き抜け候補');
 check(!!find('女', 'E_HBAR_PIERCE_CLOSE'), '女・横画閉じ候補（舟は配当外のため女で代替）');
 
-/* 手動上書き: 検出の無いエンジン×対象画でも生成できるか（全18エンジン×作） */
+/* 手動上書き: 検出の無いエンジン×対象画でも生成できるか（全20エンジン×作） */
 {
   const rec = EMBEDDED.chars.find((r) => r[0] === '作');
   const K = Core.makeKanji(rec);
@@ -105,7 +105,7 @@ check(!!find('女', 'E_HBAR_PIERCE_CLOSE'), '女・横画閉じ候補（舟は�
     const cand = Core.buildManualCandidate(K, guard, id, 4);
     if (cand && cand.apply(1)) okCount++;
   }
-  check(okCount === 18, '手動上書きで全18エンジン生成可（作）', `${okCount}/18`);
+  check(okCount === 20, '手動上書きで全20エンジン生成可（作）', `${okCount}/20`);
 }
 
 /* デモ22字レシピ書き出し（スキーマ検証用） */

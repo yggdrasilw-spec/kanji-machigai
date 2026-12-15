@@ -11,34 +11,34 @@
     "guardVersion": "2.0.0",
     "candidateCapPerChar": 8
   },
-  "totalRecipes": 5648,
-  "charsWithRecipes": 1013,
+  "totalRecipes": 5665,
+  "charsWithRecipes": 1026,
   "tierCount": {
-    "TIER_1_TYPO": 4455,
-    "TIER_2_CALLIGRAPHY": 1193
+    "TIER_1_TYPO": 4469,
+    "TIER_2_CALLIGRAPHY": 1196
   },
   "engineCount": {
-    "E_HBAR_PIERCE_CLOSE": 1572,
+    "E_HBAR_COUNT": 398,
+    "E_HBAR_PIERCE_CLOSE": 1574,
     "E_STROKE_DETACH": 449,
     "E_VBAR_PIERCE_CLOSE": 455,
     "E_HEN_HARAIAGE_FLAT": 204,
-    "E_DOT_ADD_REMOVE": 635,
+    "E_DOT_ADD_REMOVE": 642,
     "E_HBAR_LENGTH_SWAP": 286,
     "E_VERTICAL_BALANCE": 212,
     "E_VBAR_COUNT": 83,
-    "E_HANE_TOME": 217,
-    "E_HBAR_COUNT": 395,
+    "E_HANE_TOME": 220,
     "E_HEN_TSUKURI_SWAP": 464,
     "E_KIHEN_LONG_HARAI": 32,
     "E_RADICAL_ONE_STROKE_DIFF": 98,
-    "E_RIGHT_HARAI_ORIGIN": 120,
+    "E_RIGHT_HARAI_ORIGIN": 122,
     "E_SHORT_HARAI_TO_HBAR": 175,
     "E_VERTICAL_SPLIT": 60,
     "E_TSUKURI_ONE_POINT": 105,
     "E_DOT_COUNT": 86
   },
   "qualityCount": {
-    "ok": 5269,
+    "ok": 5286,
     "review": 379
   },
   "qualityReasonCount": {
@@ -56,126 +56,60 @@
     "閉じ込みが幾何で確認できない": 1,
     "右払い曲線の交差増加が大きい": 1
   },
-  "excludedCount": 291,
+  "excludedCount": 290,
   "excludedByReason": {
-    "例外ガードEXEMPT（許容字形）": 289,
+    "例外ガードEXEMPT（許容字形）": 288,
     "同一要素の左右入替": 2
   },
-  "noCandidateChars": [
-    {
-      "char": "一",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "気",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "九",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "七",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "人",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "入",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "力",
-      "grade": 1,
-      "reason": "候補なし"
-    },
-    {
-      "char": "万",
-      "grade": 2,
-      "reason": "採用可能な候補なし（EXEMPT・自動除外のみ）"
-    },
-    {
-      "char": "友",
-      "grade": 2,
-      "reason": "候補なし"
-    },
-    {
-      "char": "区",
-      "grade": 3,
-      "reason": "候補なし"
-    },
-    {
-      "char": "欠",
-      "grade": 4,
-      "reason": "候補なし"
-    },
-    {
-      "char": "久",
-      "grade": 5,
-      "reason": "候補なし"
-    },
-    {
-      "char": "処",
-      "grade": 6,
-      "reason": "候補なし"
-    }
-  ],
+  "noCandidateChars": [],
   "grades": {
     "1": {
       "file": "grade1.json",
-      "bytes": 1267739,
-      "sha256": "e535d1047d3aef864ed10445670798b595d082452b0109cd4f49dd65fe9b98d5",
-      "recipeCount": 282,
-      "charCount": 73,
+      "bytes": 1309992,
+      "sha256": "6ecd9ad1a73de13ee1686d941a767ac8dff4619e21459f1d7c8f1b1fc201be5a",
+      "recipeCount": 293,
+      "charCount": 80,
       "tierCount": {
-        "TIER_1_TYPO": 222,
-        "TIER_2_CALLIGRAPHY": 60
+        "TIER_1_TYPO": 231,
+        "TIER_2_CALLIGRAPHY": 62
       },
       "engineCount": {
-        "E_HBAR_PIERCE_CLOSE": 71,
+        "E_HBAR_COUNT": 30,
+        "E_HBAR_PIERCE_CLOSE": 72,
         "E_STROKE_DETACH": 25,
         "E_VBAR_PIERCE_CLOSE": 35,
         "E_HEN_HARAIAGE_FLAT": 14,
-        "E_DOT_ADD_REMOVE": 24,
+        "E_DOT_ADD_REMOVE": 27,
         "E_HBAR_LENGTH_SWAP": 18,
         "E_VERTICAL_BALANCE": 24,
         "E_VBAR_COUNT": 8,
-        "E_HANE_TOME": 11,
-        "E_HBAR_COUNT": 27,
+        "E_HANE_TOME": 13,
         "E_HEN_TSUKURI_SWAP": 6,
         "E_KIHEN_LONG_HARAI": 3,
         "E_RADICAL_ONE_STROKE_DIFF": 3,
-        "E_RIGHT_HARAI_ORIGIN": 4,
+        "E_RIGHT_HARAI_ORIGIN": 6,
         "E_SHORT_HARAI_TO_HBAR": 4,
         "E_VERTICAL_SPLIT": 4,
         "E_TSUKURI_ONE_POINT": 1
       },
       "qualityCount": {
-        "ok": 243,
+        "ok": 254,
         "review": 39
       }
     },
     "2": {
       "file": "grade2.json",
-      "bytes": 4494195,
-      "sha256": "863309c25f12533d322b2a05b5f02a548ad1e181724d60264399fb1ad522a412",
-      "recipeCount": 774,
-      "charCount": 158,
+      "bytes": 4503193,
+      "sha256": "eff6bbfcd23b77776cfaa826cb70933f5cc329f317abfd780da4fa11e55acc87",
+      "recipeCount": 776,
+      "charCount": 160,
       "tierCount": {
         "TIER_2_CALLIGRAPHY": 163,
-        "TIER_1_TYPO": 611
+        "TIER_1_TYPO": 613
       },
       "engineCount": {
         "E_STROKE_DETACH": 69,
-        "E_DOT_ADD_REMOVE": 82,
+        "E_DOT_ADD_REMOVE": 84,
         "E_HBAR_PIERCE_CLOSE": 213,
         "E_HBAR_LENGTH_SWAP": 46,
         "E_VBAR_PIERCE_CLOSE": 65,
@@ -193,22 +127,22 @@
         "E_VERTICAL_SPLIT": 11
       },
       "qualityCount": {
-        "ok": 708,
+        "ok": 710,
         "review": 66
       }
     },
     "3": {
       "file": "grade3.json",
-      "bytes": 6693393,
-      "sha256": "3390c0ca37b7ba3540c6892e5cd7b577c2bf4b794d73b61a75ff118ab9f06e69",
-      "recipeCount": 1108,
-      "charCount": 199,
+      "bytes": 6697038,
+      "sha256": "ba293a0bfd33a58aed7f85710124f50041a086c01193a4f23a0bca437e1449e2",
+      "recipeCount": 1109,
+      "charCount": 200,
       "tierCount": {
-        "TIER_1_TYPO": 889,
+        "TIER_1_TYPO": 890,
         "TIER_2_CALLIGRAPHY": 219
       },
       "engineCount": {
-        "E_HBAR_PIERCE_CLOSE": 329,
+        "E_HBAR_PIERCE_CLOSE": 330,
         "E_VBAR_PIERCE_CLOSE": 94,
         "E_HBAR_LENGTH_SWAP": 61,
         "E_VERTICAL_BALANCE": 42,
@@ -228,22 +162,22 @@
         "E_VERTICAL_SPLIT": 15
       },
       "qualityCount": {
-        "ok": 1029,
+        "ok": 1030,
         "review": 79
       }
     },
     "4": {
       "file": "grade4.json",
-      "bytes": 7416566,
-      "sha256": "9cf03bc6240e17da568cfbeb2680e7e287769f2e3d758b17c7abec6041181230",
-      "recipeCount": 1164,
-      "charCount": 201,
+      "bytes": 7423052,
+      "sha256": "b4aad37000cf782b0307d5ce029dc0f48369c150dfebf0f2bfc1c8dbcef8249d",
+      "recipeCount": 1165,
+      "charCount": 202,
       "tierCount": {
-        "TIER_1_TYPO": 914,
+        "TIER_1_TYPO": 915,
         "TIER_2_CALLIGRAPHY": 250
       },
       "engineCount": {
-        "E_DOT_ADD_REMOVE": 138,
+        "E_DOT_ADD_REMOVE": 139,
         "E_SHORT_HARAI_TO_HBAR": 37,
         "E_HBAR_PIERCE_CLOSE": 313,
         "E_RIGHT_HARAI_ORIGIN": 22,
@@ -263,18 +197,18 @@
         "E_DOT_COUNT": 24
       },
       "qualityCount": {
-        "ok": 1096,
+        "ok": 1097,
         "review": 68
       }
     },
     "5": {
       "file": "grade5.json",
-      "bytes": 7868596,
-      "sha256": "6eef886c60f92901d9b305cfd4c6dee27ae1e05eded546b254283d0055d7dde4",
-      "recipeCount": 1191,
-      "charCount": 192,
+      "bytes": 7872932,
+      "sha256": "d0fba15821854f45fa25f8caf9a6d09b4f80fb2b7be32cd7bd8d6eb4ec99e472",
+      "recipeCount": 1192,
+      "charCount": 193,
       "tierCount": {
-        "TIER_1_TYPO": 931,
+        "TIER_1_TYPO": 932,
         "TIER_2_CALLIGRAPHY": 260
       },
       "engineCount": {
@@ -286,7 +220,7 @@
         "E_VERTICAL_BALANCE": 43,
         "E_VERTICAL_SPLIT": 8,
         "E_HEN_TSUKURI_SWAP": 115,
-        "E_DOT_ADD_REMOVE": 144,
+        "E_DOT_ADD_REMOVE": 145,
         "E_STROKE_DETACH": 90,
         "E_SHORT_HARAI_TO_HBAR": 46,
         "E_TSUKURI_ONE_POINT": 36,
@@ -298,19 +232,19 @@
         "E_RIGHT_HARAI_ORIGIN": 23
       },
       "qualityCount": {
-        "ok": 1121,
+        "ok": 1122,
         "review": 70
       }
     },
     "6": {
       "file": "grade6.json",
-      "bytes": 7380767,
-      "sha256": "80e2e8041d6285855d33d2be42f6cf9c15b174b95d0a1216a63256ef0c56edc7",
-      "recipeCount": 1129,
-      "charCount": 190,
+      "bytes": 7384651,
+      "sha256": "436bf6e7cdd10875eea59207f9149e6dd78d420e4c2b8afa6162957585c40c93",
+      "recipeCount": 1130,
+      "charCount": 191,
       "tierCount": {
         "TIER_1_TYPO": 888,
-        "TIER_2_CALLIGRAPHY": 241
+        "TIER_2_CALLIGRAPHY": 242
       },
       "engineCount": {
         "E_HBAR_PIERCE_CLOSE": 323,
@@ -324,7 +258,7 @@
         "E_SHORT_HARAI_TO_HBAR": 41,
         "E_HEN_HARAIAGE_FLAT": 41,
         "E_HEN_TSUKURI_SWAP": 100,
-        "E_HANE_TOME": 46,
+        "E_HANE_TOME": 47,
         "E_VERTICAL_BALANCE": 30,
         "E_RADICAL_ONE_STROKE_DIFF": 21,
         "E_VERTICAL_SPLIT": 7,
@@ -333,7 +267,7 @@
         "E_TSUKURI_ONE_POINT": 23
       },
       "qualityCount": {
-        "ok": 1072,
+        "ok": 1073,
         "review": 57
       }
     }
