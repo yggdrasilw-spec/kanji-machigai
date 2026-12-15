@@ -1,13 +1,13 @@
 {
   "dataset": "kanji-machigai-phase2",
   "ok": true,
-  "totalRecipes": 5665,
+  "totalRecipes": 5679,
   "charsWithRecipes": 1026,
   "coverageRate": 100,
   "missingChars": [],
   "tierCount": {
-    "TIER_1_TYPO": 4469,
-    "TIER_2_CALLIGRAPHY": 1196
+    "TIER_1_TYPO": 4482,
+    "TIER_2_CALLIGRAPHY": 1197
   },
   "gradeTier": {
     "1": {
@@ -16,22 +16,22 @@
     },
     "2": {
       "TIER_2_CALLIGRAPHY": 163,
-      "TIER_1_TYPO": 613
+      "TIER_1_TYPO": 617
     },
     "3": {
-      "TIER_1_TYPO": 890,
+      "TIER_1_TYPO": 893,
       "TIER_2_CALLIGRAPHY": 219
     },
     "4": {
-      "TIER_1_TYPO": 915,
+      "TIER_1_TYPO": 916,
       "TIER_2_CALLIGRAPHY": 250
     },
     "5": {
-      "TIER_1_TYPO": 932,
-      "TIER_2_CALLIGRAPHY": 260
+      "TIER_1_TYPO": 933,
+      "TIER_2_CALLIGRAPHY": 261
     },
     "6": {
-      "TIER_1_TYPO": 888,
+      "TIER_1_TYPO": 892,
       "TIER_2_CALLIGRAPHY": 242
     }
   },
@@ -39,7 +39,7 @@
     "E_HBAR_COUNT": 398,
     "E_HBAR_PIERCE_CLOSE": 1574,
     "E_STROKE_DETACH": 449,
-    "E_VBAR_PIERCE_CLOSE": 455,
+    "E_VBAR_PIERCE_CLOSE": 456,
     "E_HEN_HARAIAGE_FLAT": 204,
     "E_DOT_ADD_REMOVE": 642,
     "E_HBAR_LENGTH_SWAP": 286,
@@ -50,10 +50,11 @@
     "E_KIHEN_LONG_HARAI": 32,
     "E_RADICAL_ONE_STROKE_DIFF": 98,
     "E_RIGHT_HARAI_ORIGIN": 122,
-    "E_SHORT_HARAI_TO_HBAR": 175,
+    "E_SHORT_HARAI_TO_HBAR": 176,
     "E_VERTICAL_SPLIT": 60,
     "E_TSUKURI_ONE_POINT": 105,
-    "E_DOT_COUNT": 86
+    "E_DOT_COUNT": 86,
+    "E_LONG_HARAI_CROSS_SHIFT": 12
   },
   "fileStats": {
     "1": {
@@ -62,32 +63,32 @@
       "charCount": 80
     },
     "2": {
-      "bytes": 4503193,
-      "recipeCount": 776,
+      "bytes": 4526478,
+      "recipeCount": 780,
       "charCount": 160
     },
     "3": {
-      "bytes": 6697038,
-      "recipeCount": 1109,
+      "bytes": 6713060,
+      "recipeCount": 1112,
       "charCount": 200
     },
     "4": {
-      "bytes": 7423052,
-      "recipeCount": 1165,
+      "bytes": 7430089,
+      "recipeCount": 1166,
       "charCount": 202
     },
     "5": {
-      "bytes": 7872932,
-      "recipeCount": 1192,
+      "bytes": 7884839,
+      "recipeCount": 1194,
       "charCount": 193
     },
     "6": {
-      "bytes": 7384651,
-      "recipeCount": 1130,
+      "bytes": 7406592,
+      "recipeCount": 1134,
       "charCount": 191
     }
   },
-  "exemptExcluded": 288,
+  "exemptExcluded": 276,
   "autoExcluded": 2,
   "autoExcludedByReason": {
     "同一要素の左右入替": 2
@@ -108,7 +109,7 @@
     "閉じ込みが幾何で確認できない": 1,
     "右払い曲線の交差増加が大きい": 1
   },
-  "sentenceTotal": 5665,
+  "sentenceTotal": 5679,
   "fallbackSentences": 0,
   "maxDeviationPx": -1.73,
   "sentenceSets": 24,
@@ -146,7 +147,6 @@
   },
   "errors": [],
   "warnings": [
-    "エンジン E_LONG_HARAI_CROSS_SHIFT のレシピが0件",
     "エンジン E_CROSS_SHIFT のレシピが0件"
   ]
 }

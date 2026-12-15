@@ -214,12 +214,12 @@
   {
    "char": "忘",
    "engineId": "E_DOT_ADD_REMOVE",
-   "targetIdx": 0,
+   "label": "1画目の点を抜く",
    "opts": {
     "variant": "remove"
    },
-   "label": "1画目の点を抜く",
-   "reason": "亠の点忘れ。心の点位置ずれレシピを許容字形として除外した結果、候補なしになるため追加"
+   "reason": "亠の点忘れ。心の点位置ずれレシピを許容字形として除外した結果、候補なしになるため追加",
+   "targetIdx": 0
   },
   {
    "char": "不",
@@ -236,8 +236,8 @@
    "engineId": "E_HBAR_COUNT",
    "label": "よこ画を1本多くする（二化）",
    "opts": {
-    "dy": 27,
-    "baseBarCount": 1
+    "baseBarCount": 1,
+    "dy": 27
    },
    "reason": "横画本数エンジン追加（2026-12-16）で二化が表現可能になった",
    "targetIdx": 0
@@ -247,8 +247,8 @@
    "engineId": "E_HBAR_COUNT",
    "label": "2画目のよこ画を1本少なくする",
    "opts": {
-    "variant": "remove",
-    "baseBarCount": 2
+    "baseBarCount": 2,
+    "variant": "remove"
    },
    "reason": "气の横画2本のうち1本抜け。横画本数エンジンで表現可能",
    "targetIdx": 2
@@ -295,8 +295,8 @@
    "engineId": "E_HBAR_COUNT",
    "label": "よこ画を1本多くする",
    "opts": {
-    "dy": 29,
-    "baseBarCount": 1
+    "baseBarCount": 1,
+    "dy": 29
    },
    "reason": "横画1本追加。縦画バランス（要検品のみ）に頼らない明確な誤字",
    "targetIdx": 0
@@ -459,6 +459,44 @@
    },
    "reason": "はね除去でも形が読めることを目視確認。Tier2隔離",
    "targetIdx": 4
+  },
+  {
+   "char": "黒",
+   "engineId": "E_VBAR_PIERCE_CLOSE",
+   "label": "5画目縦画突き抜け＋れっか3点化（複合）",
+   "opts": {
+    "compound": [
+     {
+      "engineId": "E_VBAR_PIERCE_CLOSE",
+      "targetIdx": 4
+     },
+     {
+      "engineId": "E_DOT_COUNT",
+      "targetIdx": 7
+     }
+    ]
+   },
+   "reason": "モック複合エンジン同時掛け合わせの代表例（突き抜け＋れっか3点化）。2026-12-16照合で未実装が判明し追加",
+   "targetIdx": 4
+  },
+  {
+   "char": "質",
+   "engineId": "E_SHORT_HARAI_TO_HBAR",
+   "label": "斤2つの短左払いを両方横画化（複合）",
+   "opts": {
+    "compound": [
+     {
+      "engineId": "E_SHORT_HARAI_TO_HBAR",
+      "targetIdx": 0
+     },
+     {
+      "engineId": "E_SHORT_HARAI_TO_HBAR",
+      "targetIdx": 4
+     }
+    ]
+   },
+   "reason": "短左払いモックの質「両方／左のみ／右のみ」切替のうち両方。左のみ・右のみは単独レシピで既存",
+   "targetIdx": 0
   }
  ],
  "skipped": []

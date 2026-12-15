@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-15T22:01:55.000Z",
-  "htmlBytes": 1415076,
+  "generatedAt": "2026-12-15T22:48:55.009Z",
+  "htmlBytes": 1418628,
   "chars": 1026,
   "strokes": 9662,
   "charsWithCandidates": 1001,
@@ -33,9 +33,9 @@
   ],
   "totalCandidates": 5914,
   "tierCount": {
-    "TIER_1_TYPO": 4436,
+    "TIER_1_TYPO": 4448,
     "TIER_2_CALLIGRAPHY": 1190,
-    "EXEMPT": 288
+    "EXEMPT": 276
   },
   "engineCount": {
     "E_HBAR_PIERCE_CLOSE": 1591,
@@ -85,9 +85,9 @@
   "outFrameOver8px": 0,
   "maxDeviationPx": -1.73,
   "demoTierCount": {
-    "TIER_1_TYPO": 84,
+    "TIER_1_TYPO": 86,
     "TIER_2_CALLIGRAPHY": 18,
-    "EXEMPT": 9
+    "EXEMPT": 7
   },
-  "elapsedMs": 1294
+  "elapsedMs": 1210
 }

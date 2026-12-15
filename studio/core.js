@@ -421,10 +421,10 @@ const ENGINE_META = {
   E_TSUKURI_ONE_POINT: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_slide', category: '線の位置・くっつき方',
     explanation: 'つくりの たて画が 左はしに よりすぎているよ。',
     advice: 'つくりの たて画は、上の よこ画の まん中あたりから 下ろそう。', distractors: ['つくりの たて画は、左はしに くっつけよう。', 'よこ画を もっと 長くしよう。'] },
-  // 左払いの通る交点位置は微妙すぎて間違いとは言えない（2026-12-16篠崎判断）。
-  // 許容字形としてEXEMPTにし、出題レシピには含めない。右払いの始点位置
-  // （E_RIGHT_HARAI_ORIGIN、Tier2隔離）とは別物で、そちらは残す。
-  E_LONG_HARAI_CROSS_SHIFT: { defaultTier: 'EXEMPT', doctor: 'drag_slide', category: '線の通る場所',
+  // 左払いの通る交点位置は、微差なら間違いと言えないが、交点が明らかに
+  // 上へ大きくずれる場合は明らかな誤字（2026-12-16篠崎判断）。
+  // ずれ量（shiftPx）7.5px以上をTIER_1、未満をEXEMPTとして候補ごとに判定する。
+  E_LONG_HARAI_CROSS_SHIFT: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_slide', category: '線の通る場所',
     explanation: '長い 左はらいが 通る 交わる所が ちがうよ。',
     advice: '長い 左はらいは、下の よこ画と 交わる所を 通ろう。', distractors: ['左はらいは 一番上を 通ろう。', '左はらいを 短くしよう。'] },
   E_KIHEN_LONG_HARAI: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_stretch', category: '線の長さ・はらい方',
@@ -939,9 +939,20 @@ function detectLongHaraiCrossShift(K, guard) {
     const upper = uniq[uniq.length - 2], lower = uniq[uniq.length - 1];
     const shiftY = -(lower.y - upper.y) * 0.92;
     const tc = lower.ta;
+    // ずれ量は描画上の最大偏差（誤字画→正字画のHausdorff距離）で実測する。
+    // 交点間距離や点対応の移動量は、斜め画では見た目のずれを過大評価する。
+    const warped = mapPts(s.ptsN, (p, t) => {
+      const w = Math.exp(-Math.pow((t - tc) / 0.3, 2));
+      return [p[0] + 3 * w, p[1] + shiftY * w];
+    });
+    const shiftPx = Math.max(...warped.map((p) => distToPolyline(p, s.ptsN).d));
     out.push(makeCandidate(K, guard, {
       engineId: 'E_LONG_HARAI_CROSS_SHIFT', targetIndices: [s.index],
-      params: { crossShift: 1 }, score: 76 + (K.elementsOfStroke(s.index).includes('耂') ? 10 : 0),
+      // ずれ量で判定: 最大偏差7.5px以上（考7.9・者9.8・矢12.8・在14.5等、
+      // 交点が明らかに上へグッとずれる）はTIER_1、未満（春4.2px等）はEXEMPT。
+      defaultTier: shiftPx >= 7.5 ? 'TIER_1_TYPO' : 'EXEMPT',
+      params: { crossShift: 1, shiftPx: r2(shiftPx), crossGapPx: r2(lower.y - upper.y) },
+      score: 76 + (K.elementsOfStroke(s.index).includes('耂') ? 10 : 0),
       label: `${s.index + 1}画目長左払いを1つ上の交点へ`,
       apply: (sc) => ({
         strokes: { [s.index]: { pts: mapPts(s.ptsN, (p, t) => {
@@ -1728,6 +1739,52 @@ function detectCandidates(K, guard, cap) {
 function buildManualCandidate(K, guard, engineId, targetIdx, opts) {
   opts = opts || {};
   engineId = normalizeEngineId(engineId);
+  // 複合エンジン同時掛け合わせ（例: 黒=縦画突き抜け＋れっか3点化、
+  // 質=斤2つの短左払い両方横画化）。各部品候補の変形を合成し、
+  // ティアは最上位（EXEMPT>TIER_2>TIER_1）、ガード判定も全成分で行う。
+  if (Array.isArray(opts.compound) && opts.compound.length) {
+    const parts = opts.compound.map((p) =>
+      buildManualCandidate(K, guard, p.engineId, p.targetIdx, p.opts || {}));
+    if (parts.some((p) => !p)) return null;
+    const targets = [...new Set(parts.flatMap((p) => p.targetIndices))];
+    const cand = makeCandidate(K, guard, {
+      engineId, targetIndices: targets, score: 90, label: '複合誤字',
+      params: Object.assign({}, parts[0].params, {
+        compound: parts.map((p) => ({ engineId: p.engineId, targetIndices: p.targetIndices, params: p.params })),
+      }),
+      missingDot: parts.find((p) => p.missingDot)?.missingDot || null,
+      apply: (sc) => {
+        const strokes = {}, extra = [], virtual = [];
+        for (const p of parts) {
+          const r = p.apply(sc);
+          Object.assign(strokes, r.strokes);
+          extra.push(...r.extra); virtual.push(...r.virtual);
+        }
+        return { strokes, extra, virtual };
+      },
+    });
+    cand.guardAt = (scale) => {
+      const matched = []; let tier = 'TIER_1_TYPO';
+      for (const p of parts) {
+        const g = p.guardAt(scale);
+        matched.push(...g.matched);
+        if (TIER_RANK[g.tier] > TIER_RANK[tier]) tier = g.tier;
+      }
+      return { tier, matched };
+    };
+    cand.tierAt = (scale) => {
+      let tier = cand.guardAt(scale).tier;
+      for (const p of parts) {
+        const t = p.tierAt(scale);
+        if (TIER_RANK[t] > TIER_RANK[tier]) tier = t;
+      }
+      return tier;
+    };
+    const g = cand.guardAt(1);
+    cand.guardTier = g.tier; cand.matchedRules = g.matched; cand.tier = cand.tierAt(1);
+    cand.defaultTier = cand.tier;
+    return cand;
+  }
   const detected = detectCandidates(K, guard, 99).filter((c) => c.engineId === engineId);
   if (targetIdx != null) {
     const hit = detected.find((c) => c.targetIndices.includes(targetIdx));

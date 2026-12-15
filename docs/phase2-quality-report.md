@@ -3,45 +3,46 @@
 生成: `node scripts/validate_dataset.mjs`（数値は実行時点のデータセットに対する実測）
 
 ## 概要
-- レシピ総数: 5665件／収録字数 1026/1,026字（網羅率 100%）
-- Tier内訳: Tier1 4469件／Tier2 1196件
-- EXEMPT除外: 288件（混入ゼロを検証済み）／自動除外: 2件
+- レシピ総数: 5679件／収録字数 1026/1,026字（網羅率 100%）
+- Tier内訳: Tier1 4482件／Tier2 1197件
+- EXEMPT除外: 276件（混入ゼロを検証済み）／自動除外: 2件
 - 要検品フラグ: 379件
-- 例文: 5665件（定型文フォールバック 0件）
+- 例文: 5679件（定型文フォールバック 0件）
 - 枠外逸脱の最大: -1.73px（許容8px、負は全て枠内）
-- エラー: 0件／警告: 2件
+- エラー: 0件／警告: 1件
 
 ## 学年別
 | 学年 | レシピ | 字数 | Tier1 | Tier2 | サイズ |
 |---|---|---|---|---|---|
 | 1年 | 293 | 80 | 231 | 62 | 1.25MB |
-| 2年 | 776 | 160 | 613 | 163 | 4.29MB |
-| 3年 | 1109 | 200 | 890 | 219 | 6.39MB |
-| 4年 | 1165 | 202 | 915 | 250 | 7.08MB |
-| 5年 | 1192 | 193 | 932 | 260 | 7.51MB |
-| 6年 | 1130 | 191 | 888 | 242 | 7.04MB |
+| 2年 | 780 | 160 | 617 | 163 | 4.32MB |
+| 3年 | 1112 | 200 | 893 | 219 | 6.40MB |
+| 4年 | 1166 | 202 | 916 | 250 | 7.09MB |
+| 5年 | 1194 | 193 | 933 | 261 | 7.52MB |
+| 6年 | 1134 | 191 | 892 | 242 | 7.06MB |
 
 ## エンジン別
 | エンジン | 件数 | 割合 |
 |---|---|---|
-| E_HBAR_PIERCE_CLOSE | 1574 | 27.8% |
+| E_HBAR_PIERCE_CLOSE | 1574 | 27.7% |
 | E_DOT_ADD_REMOVE | 642 | 11.3% |
 | E_HEN_TSUKURI_SWAP | 464 | 8.2% |
-| E_VBAR_PIERCE_CLOSE | 455 | 8.0% |
+| E_VBAR_PIERCE_CLOSE | 456 | 8.0% |
 | E_STROKE_DETACH | 449 | 7.9% |
 | E_HBAR_COUNT | 398 | 7.0% |
 | E_HBAR_LENGTH_SWAP | 286 | 5.0% |
 | E_HANE_TOME | 220 | 3.9% |
 | E_VERTICAL_BALANCE | 212 | 3.7% |
 | E_HEN_HARAIAGE_FLAT | 204 | 3.6% |
-| E_SHORT_HARAI_TO_HBAR | 175 | 3.1% |
-| E_RIGHT_HARAI_ORIGIN | 122 | 2.2% |
-| E_TSUKURI_ONE_POINT | 105 | 1.9% |
+| E_SHORT_HARAI_TO_HBAR | 176 | 3.1% |
+| E_RIGHT_HARAI_ORIGIN | 122 | 2.1% |
+| E_TSUKURI_ONE_POINT | 105 | 1.8% |
 | E_RADICAL_ONE_STROKE_DIFF | 98 | 1.7% |
 | E_DOT_COUNT | 86 | 1.5% |
 | E_VBAR_COUNT | 83 | 1.5% |
 | E_VERTICAL_SPLIT | 60 | 1.1% |
 | E_KIHEN_LONG_HARAI | 32 | 0.6% |
+| E_LONG_HARAI_CROSS_SHIFT | 12 | 0.2% |
 
 ## 要検品の理由
 | 理由 | 件数 |
@@ -70,5 +71,4 @@
 - なし
 
 ## 警告
-- エンジン E_LONG_HARAI_CROSS_SHIFT のレシピが0件
 - エンジン E_CROSS_SHIFT のレシピが0件

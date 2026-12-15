@@ -297,10 +297,12 @@ function autoReview(recipe, metrics, geo) {
       return { verified: false, fail: '交差ずれが幾何で確認できない' };
     }
     case 'E_LONG_HARAI_CROSS_SHIFT': {
-      if (metrics.maxMove >= 4.2) {
-        return { verified: true, rule: '長左払いの最大移動4.2px以上' };
+      // 交点ずれ量7.5px以上のみ明らかな誤字（TIER_1）。未満はEXEMPTで
+      // 生成側で除外されるため、ここに来るのは閾値以上のものだけ。
+      if ((params.shiftPx ?? 0) >= 7.5) {
+        return { verified: true, rule: '長左払いの交点ずれ7.5px以上' };
       }
-      return { verified: false, fail: '長左払いの変形量が小さい' };
+      return { verified: false, fail: '長左払いの交点ずれが7.5px未満' };
     }
     default:
       return { verified: true, rule: '従来基準' };
