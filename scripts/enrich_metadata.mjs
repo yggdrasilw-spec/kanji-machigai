@@ -82,7 +82,7 @@ function categoryHint(recipe) {
     case 'E_LONG_HARAI_CROSS_SHIFT': return '左はらいの通る場所';
     case 'E_KIHEN_LONG_HARAI': return 'きへんの4画目の長さ';
     case 'E_HEN_HARAIAGE_FLAT': return 'へんの最後の画の向き（書写）';
-    case 'E_SHORT_HARAI_TO_HBAR': return '短い左はらいの向き（書写）';
+    case 'E_SHORT_HARAI_TO_HBAR': return '短い左はらいの向き';
     case 'E_RIGHT_HARAI_ORIGIN': return '右はらいの始まる場所（書写）';
     case 'E_RADICAL_ONE_STROKE_DIFF': return '部首の形・画数';
     case 'E_HEN_TSUKURI_SWAP': return 'へんとつくりの位置';

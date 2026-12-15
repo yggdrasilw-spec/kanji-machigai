@@ -433,8 +433,11 @@ const ENGINE_META = {
   E_HEN_HARAIAGE_FLAT: { defaultTier: 'TIER_2_CALLIGRAPHY', doctor: 'drag_angle', category: '線の向き（書写）',
     explanation: 'へんの 最後の画が ねてしまって、はらい上げに なっていないよ。きれいな字チェックだよ。',
     advice: 'へんの 最後の画は、右上がりに はらい上げよう。', distractors: ['へんの 最後の画は ねかせて 書こう。', 'へんを 大きくしよう。'] },
-  E_SHORT_HARAI_TO_HBAR: { defaultTier: 'TIER_2_CALLIGRAPHY', doctor: 'drag_angle', category: '線の向き（書写）',
-    explanation: '短い 左はらいが よこ画に なっているよ。きれいな字チェックだよ。',
+  // 短い左払いの横画化は多くがTIER_1（2026-12-16篠崎決定・表どおり）。
+  // 反系（反・坂・板・飯・返・仮）はガードCHR_HAN_SHORT_HARAIでTIER_2隔離、
+  // 化・花・貨はCHR_KA_HI_STROKE、たけかんむりはRAD_TAKE_KANMURIでEXEMPT。
+  E_SHORT_HARAI_TO_HBAR: { defaultTier: 'TIER_1_TYPO', doctor: 'drag_angle', category: '線の向き',
+    explanation: '短い 左はらいが よこ画に なっているよ。',
     advice: '短い 左はらいは、右上から 左下へ はらおう。', distractors: ['短い 左はらいは 左から右へ 引こう。', '左はらいを なくそう。'] },
   E_RIGHT_HARAI_ORIGIN: { defaultTier: 'TIER_2_CALLIGRAPHY', doctor: 'drag_slide', category: '線の始まる場所（書写）',
     explanation: '右はらいの 始まる場所が ちがうよ。きれいな字チェックだよ。',
@@ -937,28 +940,34 @@ function detectLongHaraiCrossShift(K, guard) {
     }
     if (uniq.length < 2) continue;
     const upper = uniq[uniq.length - 2], lower = uniq[uniq.length - 1];
-    const shiftY = -(lower.y - upper.y) * 0.92;
-    const tc = lower.ta;
-    // ずれ量は描画上の最大偏差（誤字画→正字画のHausdorff距離）で実測する。
-    // 交点間距離や点対応の移動量は、斜め画では見た目のずれを過大評価する。
-    const warped = mapPts(s.ptsN, (p, t) => {
-      const w = Math.exp(-Math.pow((t - tc) / 0.3, 2));
-      return [p[0] + 3 * w, p[1] + shiftY * w];
-    });
-    const shiftPx = Math.max(...warped.map((p) => distToPolyline(p, s.ptsN).d));
+    // 変形は左払い全体の平行移動（支点・終点とも同量移動、2026-12-16篠崎指摘）。
+    // 交点付近だけを曲げると画が不自然に折れるため、形を保ったまま
+    // 上主体（右へ少し）にずらし、交点が明らかに上へずれて見える形にする。
+    // 縦移動量は交点間距離の0.92倍（1つ上の交点付近まで上がる量）。
+    // 上限14px: 交点間距離が大きい字で字形が崩れるほど上げない。
+    const shiftMag = Math.min((lower.y - upper.y) * 0.92, 14);
+    let shiftDy = -shiftMag;
+    let shiftDx = shiftMag * 0.24;
+    // 字枠からはみ出さないよう、始点が上端に当たる場合は移動量を抑える。
+    if (s.bbox.y0 + shiftDy < 3) {
+      const k = Math.max(0, (s.bbox.y0 - 3) / Math.abs(shiftDy));
+      shiftDy *= k; shiftDx *= k;
+    }
+    // 判定量は平行移動後の描画上の最大偏差（Hausdorff距離）。
+    // 縦移動量そのものは斜め画では見た目のずれを過大評価する。
+    const moved = translatePts(s.ptsN, shiftDx, shiftDy);
+    const shiftPx = Math.max(...moved.map((p) => distToPolyline(p, s.ptsN).d));
     out.push(makeCandidate(K, guard, {
       engineId: 'E_LONG_HARAI_CROSS_SHIFT', targetIndices: [s.index],
-      // ずれ量で判定: 最大偏差7.5px以上（考7.9・者9.8・矢12.8・在14.5等、
-      // 交点が明らかに上へグッとずれる）はTIER_1、未満（春4.2px等）はEXEMPT。
+      // ずれ量で判定: 最大偏差7.5px以上（交点が明らかに上へグッとずれる）は
+      // TIER_1、未満（春等の微差）はEXEMPT。
       defaultTier: shiftPx >= 7.5 ? 'TIER_1_TYPO' : 'EXEMPT',
-      params: { crossShift: 1, shiftPx: r2(shiftPx), crossGapPx: r2(lower.y - upper.y) },
+      params: { crossShift: 1, dx: r2(shiftDx), dy: r2(shiftDy), shiftPx: r2(shiftPx), crossGapPx: r2(lower.y - upper.y) },
+      scaleKeys: ['dx', 'dy', 'shiftPx'],
       score: 76 + (K.elementsOfStroke(s.index).includes('耂') ? 10 : 0),
-      label: `${s.index + 1}画目長左払いを1つ上の交点へ`,
+      label: `${s.index + 1}画目長左払い全体を上へ平行移動`,
       apply: (sc) => ({
-        strokes: { [s.index]: { pts: mapPts(s.ptsN, (p, t) => {
-          const w = Math.exp(-Math.pow((t - tc) / 0.3, 2));
-          return [p[0] + 3 * w * sc, p[1] + shiftY * w * sc];
-        }) } },
+        strokes: { [s.index]: { pts: translatePts(s.ptsN, shiftDx * sc, shiftDy * sc) } },
       }),
     }));
   }
@@ -1845,11 +1854,10 @@ function buildManualCandidate(K, guard, engineId, targetIdx, opts) {
           return { strokes }; } });
     }
     case 'E_LONG_HARAI_CROSS_SHIFT':
-      return mk({ targetIndices: [ti], params: { crossShift: 1 },
-        apply: (sc) => ({ strokes: { [ti]: { pts: mapPts(s.ptsN, (p, t) => {
-          const w = Math.exp(-Math.pow((t - 0.45) / 0.3, 2));
-          return [p[0] + 3 * w * sc, p[1] - 13 * w * sc];
-        }) } } }) });
+      // 手動適用も全体の平行移動（上主体・右へ少し）
+      return mk({ targetIndices: [ti], params: { crossShift: 1, dx: 3, dy: -13, shiftPx: 13 },
+        scaleKeys: ['dx', 'dy', 'shiftPx'],
+        apply: (sc) => ({ strokes: { [ti]: { pts: translatePts(s.ptsN, 3 * sc, -13 * sc) } } }) });
     case 'E_KIHEN_LONG_HARAI': {
       const haraiLength = 24, from = s.start;
       const to = [from[0] + haraiLength, from[1] + haraiLength * 0.46];
@@ -1986,7 +1994,7 @@ function buildManualCandidate(K, guard, engineId, targetIdx, opts) {
 const MORPH_FORMULA = {
   E_VBAR_PIERCE_CLOSE: 'cubic_lerp', E_HBAR_PIERCE_CLOSE: 'cubic_lerp',
   E_DOT_ADD_REMOVE: 'fade_scale', E_DOT_COUNT: 'fade_scale',
-  E_TSUKURI_ONE_POINT: 'translate', E_LONG_HARAI_CROSS_SHIFT: 'cubic_lerp',
+  E_TSUKURI_ONE_POINT: 'translate', E_LONG_HARAI_CROSS_SHIFT: 'translate',
   E_KIHEN_LONG_HARAI: 'cubic_lerp', E_HEN_HARAIAGE_FLAT: 'pivot_rotate',
   E_SHORT_HARAI_TO_HBAR: 'cubic_lerp', E_RIGHT_HARAI_ORIGIN: 'cubic_lerp',
   E_RADICAL_ONE_STROKE_DIFF: 'fade_scale', E_HEN_TSUKURI_SWAP: 'swap_remap',

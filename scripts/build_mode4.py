@@ -37,7 +37,7 @@ CURATED = [
     ("春", "E_RIGHT_HARAI_ORIGIN", "TIER_2_CALLIGRAPHY"),  # 春の右払い交点（2年）
     ("道", "E_DOT_COUNT", "TIER_2_CALLIGRAPHY"),      # しんにょう2点（2年）
     ("神", "E_RADICAL_ONE_STROKE_DIFF", "TIER_1_TYPO"),  # 部首1画違い（3年）
-    ("紙", "E_SHORT_HARAI_TO_HBAR", "TIER_2_CALLIGRAPHY"),  # 短い左払い横画化（2年。反は自動検品で要検品へ降格のため差し替え）
+    ("紙", "E_SHORT_HARAI_TO_HBAR", "TIER_1_TYPO"),  # 短い左払い横画化（2年。反は自動検品で要検品へ降格のため差し替え）
     ("建", "E_DOT_ADD_REMOVE", "TIER_1_TYPO"),        # 余分な点（4年）
     ("好", "E_HEN_HARAIAGE_FLAT", "TIER_2_CALLIGRAPHY"),  # 払い上げ真横化（4年）
 ]

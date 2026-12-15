@@ -1,38 +1,38 @@
 {
   "dataset": "kanji-machigai-phase2",
   "ok": true,
-  "totalRecipes": 5679,
+  "totalRecipes": 5712,
   "charsWithRecipes": 1026,
   "coverageRate": 100,
   "missingChars": [],
   "tierCount": {
-    "TIER_1_TYPO": 4482,
-    "TIER_2_CALLIGRAPHY": 1197
+    "TIER_1_TYPO": 4685,
+    "TIER_2_CALLIGRAPHY": 1027
   },
   "gradeTier": {
     "1": {
-      "TIER_1_TYPO": 231,
-      "TIER_2_CALLIGRAPHY": 62
+      "TIER_1_TYPO": 235,
+      "TIER_2_CALLIGRAPHY": 58
     },
     "2": {
-      "TIER_2_CALLIGRAPHY": 163,
-      "TIER_1_TYPO": 617
+      "TIER_2_CALLIGRAPHY": 142,
+      "TIER_1_TYPO": 640
     },
     "3": {
-      "TIER_1_TYPO": 893,
-      "TIER_2_CALLIGRAPHY": 219
+      "TIER_1_TYPO": 925,
+      "TIER_2_CALLIGRAPHY": 197
     },
     "4": {
-      "TIER_1_TYPO": 916,
-      "TIER_2_CALLIGRAPHY": 250
+      "TIER_1_TYPO": 961,
+      "TIER_2_CALLIGRAPHY": 214
     },
     "5": {
-      "TIER_1_TYPO": 933,
-      "TIER_2_CALLIGRAPHY": 261
+      "TIER_1_TYPO": 981,
+      "TIER_2_CALLIGRAPHY": 215
     },
     "6": {
-      "TIER_1_TYPO": 892,
-      "TIER_2_CALLIGRAPHY": 242
+      "TIER_1_TYPO": 943,
+      "TIER_2_CALLIGRAPHY": 201
     }
   },
   "engineCount": {
@@ -54,41 +54,41 @@
     "E_VERTICAL_SPLIT": 60,
     "E_TSUKURI_ONE_POINT": 105,
     "E_DOT_COUNT": 86,
-    "E_LONG_HARAI_CROSS_SHIFT": 12
+    "E_LONG_HARAI_CROSS_SHIFT": 45
   },
   "fileStats": {
     "1": {
-      "bytes": 1309992,
+      "bytes": 1315039,
       "recipeCount": 293,
       "charCount": 80
     },
     "2": {
-      "bytes": 4526478,
-      "recipeCount": 780,
+      "bytes": 4543123,
+      "recipeCount": 782,
       "charCount": 160
     },
     "3": {
-      "bytes": 6713060,
-      "recipeCount": 1112,
+      "bytes": 6773593,
+      "recipeCount": 1122,
       "charCount": 200
     },
     "4": {
-      "bytes": 7430089,
-      "recipeCount": 1166,
+      "bytes": 7480863,
+      "recipeCount": 1175,
       "charCount": 202
     },
     "5": {
-      "bytes": 7884839,
-      "recipeCount": 1194,
+      "bytes": 7900805,
+      "recipeCount": 1196,
       "charCount": 193
     },
     "6": {
-      "bytes": 7406592,
-      "recipeCount": 1134,
+      "bytes": 7465802,
+      "recipeCount": 1144,
       "charCount": 191
     }
   },
-  "exemptExcluded": 276,
+  "exemptExcluded": 243,
   "autoExcluded": 2,
   "autoExcludedByReason": {
     "同一要素の左右入替": 2
@@ -109,7 +109,7 @@
     "閉じ込みが幾何で確認できない": 1,
     "右払い曲線の交差増加が大きい": 1
   },
-  "sentenceTotal": 5679,
+  "sentenceTotal": 5971,
   "fallbackSentences": 0,
   "maxDeviationPx": -1.73,
   "sentenceSets": 24,
