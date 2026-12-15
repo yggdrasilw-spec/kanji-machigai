@@ -441,6 +441,11 @@
     var solved = state.history.filter(function (h) { return h.solved; });
     var avgMs = solved.length
       ? solved.reduce(function (a, h) { return a + h.findMs; }, 0) / solved.length : 0;
+    Core.saveModeRecord('mode4', {
+      rate: accuracy() / 100,
+      label: 'スコア ' + state.score + '点・正確率 ' + accuracy() + '%',
+      combo: state.bestCombo, score: state.score
+    });
     state.newRecord = saveBest(state.format === 'attack'
       ? { questions: solved.length, score: state.score }
       : { completed: solved.length >= RTA_QUESTIONS, timeMs: Math.round(state.sessionPlayMs),

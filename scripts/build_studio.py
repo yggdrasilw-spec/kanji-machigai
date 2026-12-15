@@ -9,7 +9,7 @@ studio/template.html（＋ studio/core.js / studio/app.js）から
 出力（同一内容）:
   dist/kanji_studio_v3.html
   studio/kanji_studio_v3.html
-  index.html（GitHub Pages公開用）
+  studio/index.html（GitHub Pages公開用: /studio/。ルートはPhase 4統合版）
 
 外部依存なし（標準ライブラリのみ）。
 """
@@ -157,7 +157,7 @@ def main():
     outputs = [
         ROOT / "dist/kanji_studio_v3.html",
         ROOT / "studio/kanji_studio_v3.html",
-        ROOT / "index.html",
+        ROOT / "studio/index.html",
     ]
     for out in outputs:
         out.parent.mkdir(parents=True, exist_ok=True)

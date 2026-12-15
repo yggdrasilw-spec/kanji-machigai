@@ -197,6 +197,11 @@
     nextQuestion();
   }
   function showResult() {
+    Core.saveModeRecord('mode1', {
+      rate: SESSION_LEN ? state.firstTryCount / SESSION_LEN : 0,
+      label: '一発正解 ' + state.firstTryCount + '/' + SESSION_LEN + '問',
+      combo: state.bestCombo
+    });
     renderDots(); renderHeader();
     $('resultText').innerHTML =
       SESSION_LEN + '問中 <b>' + state.firstTryCount + '問</b> 一発正解！<br>' +

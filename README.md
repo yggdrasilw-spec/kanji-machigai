@@ -9,8 +9,8 @@
 | 0 | 統一レシピJSONスキーマ＋例外ガード辞書v2＋サンプル3字 | **完了** |
 | 1 | 全エンジン統合スタジオv3（生成・1,026字バッチ検品） | **完了** |
 | 2 | 1,026字バッチ生成＋メタデータ自動付与＋品質チェッカー | **完了** |
-| 3 | 児童向け5モード（画タップ／かんじお医者さん／赤ペン先生／16マス・ニセモノ探し／じわじわアハ） | 工程1〜4（画タップ／かんじお医者さん／赤ペン先生／16マス・ニセモノ探し）完了 |
-| 4 | 5モード全部のせ統合＋配布用単一HTML書き出し | |
+| 3 | 児童向け5モード（画タップ／かんじお医者さん／赤ペン先生／16マス・ニセモノ探し／じわじわアハ） | **完了**（工程1〜5） |
+| 4 | 5モード全部のせ統合＋配布用単一HTML書き出し | **完了**（最終レビューは `REVIEW.md`） |
 
 方針の詳細は `prompts/`（00_master_context.md が共通仕様、01〜09が工程別仕様）。画面前提は Chromebook 1366×768 横長・スクロールなし。配布物は完全オフライン単一HTML（外部CDN・フォント・API禁止）、児童の個人情報は保存しない（localStorageの匿名進捗のみ）。
 
@@ -33,7 +33,7 @@
 - `docs/engine-id-mapping.md` 旧エンジンIDとの対応表
 - `studio/template.html`＋`studio/core.js`（エンジン核）＋`studio/app.js`（UI） スタジオv3のソース
 - `scripts/build_studio.py` KanjiVG 1,026字・学年表・ガード辞書・エンジン台帳を埋め込み、完全オフライン単一HTMLを生成
-- `dist/kanji_studio_v3.html`／`studio/kanji_studio_v3.html`／ルート`index.html` 生成物（同一内容、Pages公開用はルート）
+- `dist/kanji_studio_v3.html`／`studio/kanji_studio_v3.html`／`studio/index.html` スタジオv3生成物（同一内容、Pages公開は `/studio/`。ルートはPhase 4統合版）
 - `verify/` 検証スクリプト（Node数値検証・headless Chromium操作検証）とスクリーンショット・書き出しサンプル
 - `src/core/kanji_mistake_core.js` 児童向け5モード共通コア（SVG描画・morph・ヒットエリア・RecipeStore）
 - `src/mode1/` 工程1「どこが変？ピンポイント画タップ」ソース（template.html＋app.js）
@@ -42,15 +42,18 @@
 - `src/mode2/` 工程2「かんじお医者さん」ソース、`scripts/build_mode2.py` ビルド、生成物は `dist/mode2_kanji_doctor.html`／`mode2/index.html`（Pages公開は `/mode2/`）
 - `src/mode3/` 工程3「赤ペン先生になりきり添削」ソース、`scripts/build_mode3.py` ビルド、生成物は `dist/mode3_redpen_teacher.html`／`mode3/index.html`（Pages公開は `/mode3/`）
 - `src/mode4/` 工程4「16マス・ニセモノ探し」ソース、`scripts/build_mode4.py` ビルド、生成物は `dist/mode4_16grid_spot_diff.html`／`mode4/index.html`（Pages公開は `/mode4/`）。3×3/4×4/5×5/スペシャル4×4（ニセモノ3つ）、60秒タイムアタック（お手つき-2秒・コンボ）/10問クリアRTA、正解時の左右比較＋解説（すぐ次へ1.2秒自動／じっくり手動）、10秒で解放されるエリアヒント→部分ヒント、リザルト「今回のニセモノ図鑑」。タイマーは探している間だけ進み、解説表示中は止まる（発見時間を公平に測るため）。内蔵は品質okのみ180件（学年ごとTier1 24＋Tier2 6、要検品は内蔵・出題とも除外）
+- `src/mode5/` 工程5「じわじわアハ体験」ソース、`scripts/build_mode5.py` ビルド、生成物は `dist/mode5_aha_morphing.html`／`mode5/index.html`（Pages公開は `/mode5/`）
+- `src/allinone/` Phase 4統合ランチャー（ホーム・図鑑・先生用設定）ソース、`scripts/build_all_in_one.py` ビルド。工程1〜5の内蔵選定の和集合348問（重複排除・圧縮形式）＋短文セット12冊＋5モード本体を埋め込み、`dist/kanji_master_all_in_one.html`／ルート`index.html`（Pages公開はルート）を生成。学年別JSONインポート（IndexedDB保持、EXEMPT・要検品は安全ガードで除外）と配布用単一HTMLセルフビルド書き出し付き
+- `REVIEW.md` Phase 4最終品質・教材レビュー（実動作確認／コードレビュー確認を明記）
 
-ビルド：`python3 scripts/build_studio.py`（スタジオ）／`python3 scripts/build_mode1.py`（工程1）／`python3 scripts/build_mode2.py`（工程2）／`python3 scripts/build_mode3.py`（工程3）／`python3 scripts/build_mode4.py`（工程4）
+ビルド：`python3 scripts/build_studio.py`（スタジオ）／`python3 scripts/build_mode1.py`〜`build_mode5.py`（工程1〜5）／`python3 scripts/build_all_in_one.py`（Phase 4統合版＋スタジオを `/studio/` へ配置）
 Phase 2パイプライン：`node scripts/batch_generate_1026.mjs` → `node scripts/merge_sentences.mjs --write` → `node scripts/validate_dataset.mjs`（詳細は `docs/phase2-dataset.md`）
 検証：`python3 scripts/validate_schema.py`（スキーマ準拠・誤爆テスト・1,026字充足）、
 `node verify/coverage_check.mjs`（全1,026字候補生成・NaN/枠外・カバレッジ）、
 `node verify/browser_check.mjs`（1366×768で3タブ操作・コンソールエラー・1画面収まり）、
 `node verify/mode1_check.mjs`（画タップ）、`node verify/mode2_check.mjs`（かんじお医者さん）、
 `node verify/mode3_check.mjs`（赤ペン先生：縦書きノート・赤丸・アドバイス診断・同時修復・スタンプ）、
-`node verify/mode4_check.mjs`（ニセモノ探し：グリッド切替・比較オーバーレイ・お手つき-2秒・エリアヒント・タイムアタック/RTA・図鑑）
+`node verify/mode4_check.mjs`（ニセモノ探し）、`node verify/mode5_check.mjs`（じわじわアハ）、`node verify/allinone_check.mjs`（統合版：ホーム・5モード起動・図鑑・学年別JSONフルインポート・セルフビルド書き出し単体動作・1024×768）
 
 ## ライセンスと帰属
 

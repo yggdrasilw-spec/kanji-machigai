@@ -443,6 +443,11 @@
     nextQuestion();
   }
   function showResult() {
+    Core.saveModeRecord('mode2', {
+      rate: SESSION_LEN ? state.firstTryCount / SESSION_LEN : 0,
+      label: '一発かんち ' + state.firstTryCount + '/' + SESSION_LEN + '人',
+      combo: state.bestCombo
+    });
     renderDots(); renderHeader();
     $('resultText').innerHTML =
       SESSION_LEN + '人中 <b>' + state.firstTryCount + '人</b> 一発で かんち！<br>' +

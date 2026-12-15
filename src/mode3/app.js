@@ -408,6 +408,11 @@
   }
   function showResult() {
     var done = state.results.filter(Boolean).length;
+    Core.saveModeRecord('mode3', {
+      rate: SESSION_LEN ? done / SESSION_LEN : 0,
+      label: '添削できたノート ' + done + '/' + SESSION_LEN + '冊',
+      combo: state.bestCombo
+    });
     $('resultText').innerHTML =
       SESSION_LEN + '冊のノートのうち <b>' + done + '冊</b> を 添削できたよ。<br>' +
       '一発で直し方を当てた漢字：<b>' + state.firstTryCount + '字</b>／' +

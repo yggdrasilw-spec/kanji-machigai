@@ -307,6 +307,7 @@
     renderHeader(); renderStats();
   }
   function finishSession() {
+    if (state.phase === 'result') return;
     stopPingpong();
     cancelMorph();
     state.phase = 'result';
@@ -314,6 +315,12 @@
     var avg = done
       ? state.history.reduce(function (s, h) { return s + h.stopRatio; }, 0) / done
       : 1;
+    if (done) {
+      Core.saveModeRecord('mode5', {
+        rate: 1 - avg,
+        label: '平均 ' + pct(avg) + 'で気づいた'
+      });
+    }
     state.newRecord = done === SESSION_QUESTIONS ? saveBest(avg) : false;
     $('resultStats').innerHTML =
       '<span class="rank">' + titleFor(avg) + '</span><br>' +

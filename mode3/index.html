@@ -525,6 +525,10 @@ window.__KANJI_STROKES__ = {"花":["M17,29.77c3,0.73,6.35,0.54,9.37,0.29c16.22-1
       Array.isArray(r.mistakeStrokes) && Array.isArray(r.targetStrokeIndices);
   }
 
+  /* 安全ガード（ランタイム最終防衛）: EXEMPT（許容字形）は
+   * 外部JSONに紛れ込んでいても絶対に出題プールへ入れない。 */
+  function isPlayableTier(r) { return r && r.tier !== 'EXEMPT'; }
+
   /* Phase 2 学年別形式 {meta, recipes, quality} / 配列 / 単体レシピ を受け付ける。
    * quality がある場合は各レシピに _qualityLevel を付ける（要検品の出し分け用）。 */
   function extractRecipes(json) {
@@ -534,7 +538,7 @@ window.__KANJI_STROKES__ = {"花":["M17,29.77c3,0.73,6.35,0.54,9.37,0.29c16.22-1
       list = json.recipes;
       (json.quality || []).forEach(function (q) { if (q && q.id) quality[q.id] = q.level; });
     } else if (isRecipe(json)) list = [json];
-    return list.filter(isRecipe).map(function (r) {
+    return list.filter(isRecipe).filter(isPlayableTier).map(function (r) {
       if (quality[r.id]) {
         r = Object.assign({}, r, { _qualityLevel: quality[r.id] });
       }
@@ -551,7 +555,7 @@ window.__KANJI_STROKES__ = {"花":["M17,29.77c3,0.73,6.35,0.54,9.37,0.29c16.22-1
   RecipeStore.prototype.addRecipes = function (list) {
     var added = 0, self = this;
     (list || []).forEach(function (r) {
-      if (!isRecipe(r)) return;
+      if (!isRecipe(r) || !isPlayableTier(r)) return;
       if (r.id && self.byId[r.id]) {
         var i = self.recipes.indexOf(self.byId[r.id]);
         if (i >= 0) self.recipes[i] = r;
@@ -597,15 +601,48 @@ window.__KANJI_STROKES__ = {"花":["M17,29.77c3,0.73,6.35,0.54,9.37,0.29c16.22-1
     try { global.localStorage.removeItem(PROGRESS_KEY); } catch (e) {}
   };
 
+  /* ---------- モード別セッション記録（統合ホーム／図鑑用） ----------
+   * 匿名の集計のみ。record: {rate:0〜1, label:表示文字列, combo, score} */
+  var MODE_RECORDS_KEY = 'kanji_machigai_mode_records_v1';
+  function loadModeRecords() {
+    try {
+      var raw = global.localStorage && global.localStorage.getItem(MODE_RECORDS_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) { return {}; }
+  }
+  function saveModeRecord(modeKey, record) {
+    if (!modeKey || !record) return;
+    var all = loadModeRecords();
+    var prev = all[modeKey] || { plays: 0, bestRate: -1, bestLabel: '', bestCombo: 0, bestScore: 0 };
+    prev.plays++;
+    prev.lastRate = record.rate;
+    prev.lastLabel = record.label || '';
+    if (typeof record.rate === 'number' && record.rate > prev.bestRate) {
+      prev.bestRate = record.rate;
+      prev.bestLabel = record.label || '';
+    }
+    if (record.combo) prev.bestCombo = Math.max(prev.bestCombo || 0, record.combo);
+    if (record.score) prev.bestScore = Math.max(prev.bestScore || 0, record.score);
+    all[modeKey] = prev;
+    try { global.localStorage.setItem(MODE_RECORDS_KEY, JSON.stringify(all)); } catch (e) {}
+  }
+  function resetModeRecords() {
+    try { global.localStorage.removeItem(MODE_RECORDS_KEY); } catch (e) {}
+  }
+
   global.KanjiMistakeCore = {
     renderKanjiSVG: renderKanjiSVG,
     animateMorph: animateMorph,
     RecipeStore: RecipeStore,
     extractRecipes: extractRecipes,
+    isPlayableTier: isPlayableTier,
+    loadModeRecords: loadModeRecords,
+    saveModeRecord: saveModeRecord,
+    resetModeRecords: resetModeRecords,
     normalizedStrokes: normalizedStrokes,
     morphD: morphD,
     parsePath: parsePath,
-    VERSION: '1.0.0'
+    VERSION: '1.1.0'
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1021,6 +1058,11 @@ window.__KANJI_STROKES__ = {"花":["M17,29.77c3,0.73,6.35,0.54,9.37,0.29c16.22-1
   }
   function showResult() {
     var done = state.results.filter(Boolean).length;
+    Core.saveModeRecord('mode3', {
+      rate: SESSION_LEN ? done / SESSION_LEN : 0,
+      label: '添削できたノート ' + done + '/' + SESSION_LEN + '冊',
+      combo: state.bestCombo
+    });
     $('resultText').innerHTML =
       SESSION_LEN + '冊のノートのうち <b>' + done + '冊</b> を 添削できたよ。<br>' +
       '一発で直し方を当てた漢字：<b>' + state.firstTryCount + '字</b>／' +

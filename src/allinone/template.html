@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>漢字まちがいマスター（全部のせ完全版）</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", sans-serif;
+    background: linear-gradient(160deg, #fff7e6 0%, #ffeef4 55%, #e8f4ff 100%);
+    color: #263238; user-select: none; -webkit-user-select: none;
+  }
+  #stage { width: 1366px; height: 768px; position: absolute; left: 50%; top: 50%;
+           transform-origin: center center; }
+  #homeView, #modeView { width: 1366px; height: 768px; display: flex;
+           flex-direction: column; padding: 14px 24px 10px; }
+  .hidden { display: none !important; }
+  header { height: 64px; flex: none; display: flex; align-items: center; gap: 18px; }
+  h1 { font-size: 34px; letter-spacing: 1px; white-space: nowrap; }
+  h1 .accent { color: #e53935; }
+  h1 .sub { font-size: 17px; color: #607d8b; letter-spacing: 0; }
+  .headBtns { margin-left: auto; display: flex; gap: 10px; }
+  .headBtn { font-family: inherit; font-size: 18px; font-weight: bold; cursor: pointer;
+             border: 3px solid #90a4ae; background: #fff; color: #37474f;
+             border-radius: 999px; padding: 9px 20px; touch-action: manipulation; }
+  .headBtn:active { transform: scale(.96); }
+  #filterBar { height: 58px; flex: none; display: flex; align-items: center; gap: 22px;
+               background: rgba(255,255,255,.75); border: 3px solid #cfd8dc;
+               border-radius: 18px; padding: 6px 18px; }
+  .filterLabel { font-size: 17px; font-weight: bold; color: #455a64; white-space: nowrap; }
+  .btnRow { display: flex; gap: 6px; }
+  .btnRow button { font-family: inherit; font-size: 16px; font-weight: bold; cursor: pointer;
+                   border: 3px solid #b0bec5; background: #fff; color: #455a64;
+                   border-radius: 999px; padding: 6px 14px; touch-action: manipulation;
+                   white-space: nowrap; }
+  .btnRow button.on { background: #e53935; border-color: #b71c1c; color: #fff; }
+  #tierRow button.on.tier2 { background: #6a1b9a; border-color: #4a148c; }
+  #poolInfo { margin-left: auto; font-size: 16px; font-weight: bold; color: #1565c0;
+              white-space: nowrap; }
+  main { flex: 1; display: flex; flex-direction: column; justify-content: center;
+         gap: 18px; min-height: 0; padding: 10px 0 4px; }
+  .cardRow { display: flex; gap: 18px; justify-content: center; }
+  .modeCard { width: 418px; height: 238px; flex: none; text-align: left; cursor: pointer;
+              font-family: inherit; background: #fff; border: 5px solid #b0bec5;
+              border-radius: 26px; padding: 20px 24px; color: #263238;
+              display: flex; flex-direction: column; gap: 8px;
+              touch-action: manipulation; }
+  .modeCard:active { transform: scale(.98); }
+  .modeCard .icon { font-size: 52px; line-height: 1.1; }
+  .modeCard .title { font-size: 29px; font-weight: bold; letter-spacing: .5px; }
+  .modeCard .desc { font-size: 18px; color: #455a64; line-height: 1.35; height: 48px; }
+  .modeCard .record { margin-top: auto; font-size: 16px; font-weight: bold; color: #ef6c00;
+                      height: 24px; white-space: nowrap; overflow: hidden; }
+  .modeCard.c1 { border-color: #ef9a9a; } .modeCard.c2 { border-color: #a5d6a7; }
+  .modeCard.c3 { border-color: #f48fb1; } .modeCard.c4 { border-color: #90caf9; }
+  .modeCard.c5 { border-color: #ce93d8; }
+  footer { height: 30px; flex: none; display: flex; align-items: center; gap: 16px;
+           font-size: 13px; color: #78909c; }
+  footer .right { margin-left: auto; }
+
+  /* モード表示 */
+  #modeBar { height: 48px; flex: none; display: flex; align-items: center; gap: 16px; }
+  #homeBtn { font-family: inherit; font-size: 19px; font-weight: bold; cursor: pointer;
+             border: 3px solid #b71c1c; background: #e53935; color: #fff;
+             border-radius: 999px; padding: 7px 22px; touch-action: manipulation; }
+  #homeBtn:active { transform: scale(.96); }
+  #modeTitle { font-size: 24px; font-weight: bold; }
+  #modeFilterInfo { font-size: 16px; font-weight: bold; color: #1565c0; }
+  #frameWrap { flex: 1; position: relative; min-height: 0; }
+  #modeFrame { width: 1366px; height: 768px; border: 0; background: transparent;
+               position: absolute; top: 0; transform-origin: top left; }
+
+  /* モーダル */
+  .modalBack { position: absolute; inset: 0; background: rgba(38,50,56,.45);
+               display: flex; align-items: center; justify-content: center; z-index: 20; }
+  .modal { width: 1060px; height: 660px; background: #fffdf7; border: 5px solid #b0bec5;
+           border-radius: 26px; padding: 22px 30px; display: flex; flex-direction: column;
+           gap: 14px; }
+  .modalHead { height: 48px; flex: none; display: flex; align-items: center; gap: 16px; }
+  .modalHead h2 { font-size: 28px; }
+  .closeBtn { margin-left: auto; font-family: inherit; font-size: 18px; font-weight: bold;
+              cursor: pointer; border: 3px solid #90a4ae; background: #fff; color: #37474f;
+              border-radius: 999px; padding: 7px 20px; touch-action: manipulation; }
+  .modalBody { flex: 1; min-height: 0; overflow-y: auto; display: flex;
+               flex-direction: column; gap: 16px; padding-right: 6px; }
+  .modal h3 { font-size: 20px; color: #c62828; }
+  .summaryLine { font-size: 19px; font-weight: bold; line-height: 1.5; }
+  .recordTable { width: 100%; border-collapse: collapse; font-size: 17px; }
+  .recordTable th, .recordTable td { border: 2px solid #cfd8dc; padding: 7px 12px;
+                                     text-align: left; background: #fff; }
+  .recordTable th { background: #fff3e0; }
+  .chipRow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font-size: 24px; font-weight: bold; background: #fff; border: 3px solid #a5d6a7;
+          border-radius: 14px; padding: 4px 12px; position: relative; }
+  .chip .stamp { color: #e53935; font-size: 15px; margin-left: 4px; }
+  .chip.weak { border-color: #ffb74d; }
+  .emptyNote { font-size: 17px; color: #607d8b; }
+  .bigBtn { font-family: inherit; font-size: 19px; font-weight: bold; cursor: pointer;
+            border: 3px solid #1565c0; background: #1e88e5; color: #fff;
+            border-radius: 999px; padding: 10px 26px; touch-action: manipulation; }
+  .bigBtn:active { transform: scale(.96); }
+  .bigBtn.sub { background: #fff; color: #37474f; border-color: #90a4ae; }
+  .bigBtn.danger { background: #fff; color: #c62828; border-color: #e57373; }
+  .btnLine { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  #dropZone { border: 4px dashed #90caf9; border-radius: 20px; background: #e3f2fd;
+              padding: 26px; text-align: center; font-size: 19px; font-weight: bold;
+              color: #1565c0; line-height: 1.6; }
+  #dropZone.over { background: #bbdefb; border-color: #1e88e5; }
+  .note { font-size: 15px; color: #607d8b; line-height: 1.6; }
+  #teacherStatus, #exportStatus { font-size: 17px; font-weight: bold; color: #2e7d32;
+                                  min-height: 26px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="homeView">
+    <header>
+      <h1>漢字<span class="accent">まちがい</span>マスター <span class="sub">全部のせ完全版</span></h1>
+      <div class="headBtns">
+        <button class="headBtn" id="zukanBtn">📖 漢字まちがい図鑑</button>
+        <button class="headBtn" id="teacherBtn">🧑‍🏫 先生用設定</button>
+      </div>
+    </header>
+    <div id="filterBar">
+      <span class="filterLabel">学年</span>
+      <div class="btnRow" id="gradeRow"></div>
+      <span class="filterLabel">コース</span>
+      <div class="btnRow" id="tierRow">
+        <button data-tier="tier1" class="on">まちがい漢字</button>
+        <button data-tier="tier2" class="tier2">教科書体チェック</button>
+      </div>
+      <span id="poolInfo"></span>
+    </div>
+    <main id="cardArea"></main>
+    <footer>
+      <span>筆画データ: KanjiVG（CC BY-SA 3.0）を改変して使用しています。</span>
+      <span class="right" id="dataInfo"></span>
+    </footer>
+  </div>
+
+  <div id="modeView" class="hidden">
+    <div id="modeBar">
+      <button id="homeBtn">🏠 ホームへ</button>
+      <span id="modeTitle"></span>
+      <span id="modeFilterInfo"></span>
+    </div>
+    <div id="frameWrap">
+      <iframe id="modeFrame" title="学習モード"></iframe>
+    </div>
+  </div>
+
+  <div class="modalBack hidden" id="zukanModal">
+    <div class="modal">
+      <div class="modalHead">
+        <h2>📖 漢字まちがい図鑑</h2>
+        <button class="closeBtn" data-close="zukanModal">とじる</button>
+      </div>
+      <div class="modalBody" id="zukanBody"></div>
+    </div>
+  </div>
+
+  <div class="modalBack hidden" id="teacherModal">
+    <div class="modal">
+      <div class="modalHead">
+        <h2>🧑‍🏫 先生用設定（データ管理）</h2>
+        <button class="closeBtn" data-close="teacherModal">とじる</button>
+      </div>
+      <div class="modalBody">
+        <p class="summaryLine" id="teacherPoolInfo"></p>
+        <div>
+          <h3>学年別レシピJSONのインポート</h3>
+          <p class="note">スタジオv3／Phase 2バッチが出力した学年別JSON（grade1.json〜grade6.json）や
+            統合JSONを読み込むと、全5モードの問題プールに即時反映され、この端末に保持されます。
+            EXEMPT（許容字形）と要検品（quality=review）のレシピは安全ガードで自動的に除外されます。</p>
+        </div>
+        <div id="dropZone">ここにJSONファイルをドロップ<br>または下のボタンでファイルを選んでください（複数可）</div>
+        <div class="btnLine">
+          <button class="bigBtn" id="importBtn">📂 JSONファイルを選ぶ</button>
+          <button class="bigBtn sub" id="clearImportBtn">インポートを消して内蔵データに戻す</button>
+          <input type="file" id="importInput" accept=".json,application/json" multiple hidden>
+        </div>
+        <p id="teacherStatus"></p>
+        <div>
+          <h3>児童配布用・単一HTML書き出し（セルフビルド）</h3>
+          <p class="note">現在読み込んでいる問題プールを埋め込んだ、完全オフラインの単一HTMLを
+            ブラウザ上で生成してダウンロードします。Google Classroom等でそのまま1ファイル配布できます。
+            書き出したHTML単体で全5モードが動きます。</p>
+        </div>
+        <div class="btnLine">
+          <button class="bigBtn" id="exportBtn">⬇ 配布用HTMLを書き出す</button>
+        </div>
+        <p id="exportStatus"></p>
+        <p class="note">筆画データは KanjiVG（Copyright (C) Ulrich Apel and contributors,
+          https://kanjivg.tagaini.net ）由来で CC BY-SA 3.0 です。書き出したHTMLにも帰属表示が含まれます。
+          児童の個人情報は保存されません（進捗はこの端末のlocalStorage内の匿名記録のみ）。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="embeddedPool">__POOL_JSON__</script>
+<script type="application/json" id="modeSources">__MODE_SOURCES_JSON__</script>
+<script>
+/*__CORE_JS__*/
+</script>
+<script>
+/*__APP_JS__*/
+</script>
+</body>
+</html>
