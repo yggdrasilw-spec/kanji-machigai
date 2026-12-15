@@ -11,17 +11,17 @@
     "guardVersion": "2.0.0",
     "candidateCapPerChar": 8
   },
-  "totalRecipes": 5405,
+  "totalRecipes": 5399,
   "charsWithRecipes": 1014,
   "tierCount": {
     "TIER_1_TYPO": 4147,
-    "TIER_2_CALLIGRAPHY": 1258
+    "TIER_2_CALLIGRAPHY": 1252
   },
   "engineCount": {
     "E_HBAR_PIERCE_CLOSE": 1620,
     "E_STROKE_DETACH": 499,
     "E_VBAR_PIERCE_CLOSE": 497,
-    "E_HEN_HARAIAGE_FLAT": 210,
+    "E_HEN_HARAIAGE_FLAT": 204,
     "E_HBAR_LENGTH_SWAP": 294,
     "E_VERTICAL_BALANCE": 243,
     "E_DOT_ADD_REMOVE": 634,
@@ -38,22 +38,20 @@
     "E_CROSS_SHIFT": 5
   },
   "qualityCount": {
-    "ok": 4797,
-    "review": 608
+    "ok": 4976,
+    "review": 423
   },
   "qualityReasonCount": {
-    "真横化の角度変化が小さい": 95,
-    "変形量が小さい": 86,
+    "寝かせる角度変化が小さい": 98,
+    "変形量が小さい": 92,
+    "お医者さん操作のドラッグ距離が短い": 74,
     "縦画バランスはTier2候補として要検品": 243,
     "検出スコアが低い": 277,
-    "お医者さん操作のドラッグ距離が短い": 96,
-    "入替後の部品の重なりが大きい": 180,
-    "変形量が大きい": 191,
     "接筆の間隔が小さい／別画に近い": 27,
     "追加・伸長部分が他の画に重なってほぼ見えない": 26,
     "突き抜け先が幾何で確認できない": 8,
     "入替前の部品の重なりが大きい（slotGap）": 2,
-    "左右入替の部品幅比が3倍を超える極端な変形": 8,
+    "変形量が大きい": 3,
     "長左払いの変形量が小さい": 11,
     "向きの変化が小さい": 6,
     "閉じ込みが幾何で確認できない": 1,
@@ -130,19 +128,19 @@
   "grades": {
     "1": {
       "file": "grade1.json",
-      "bytes": 1104140,
-      "sha256": "9c659391bc541a7457b52222bf6b90af2b489a321c39876ce8c69c055a0276fc",
-      "recipeCount": 250,
+      "bytes": 1097645,
+      "sha256": "3739e18c955752ad0fc26d3a42fc7f516f4d58a78fd3e94243633f3c053d9864",
+      "recipeCount": 248,
       "charCount": 73,
       "tierCount": {
         "TIER_1_TYPO": 188,
-        "TIER_2_CALLIGRAPHY": 62
+        "TIER_2_CALLIGRAPHY": 60
       },
       "engineCount": {
         "E_HBAR_PIERCE_CLOSE": 71,
         "E_STROKE_DETACH": 25,
         "E_VBAR_PIERCE_CLOSE": 35,
-        "E_HEN_HARAIAGE_FLAT": 16,
+        "E_HEN_HARAIAGE_FLAT": 14,
         "E_HBAR_LENGTH_SWAP": 18,
         "E_VERTICAL_BALANCE": 25,
         "E_DOT_ADD_REMOVE": 23,
@@ -156,18 +154,18 @@
         "E_TSUKURI_ONE_POINT": 1
       },
       "qualityCount": {
-        "ok": 207,
-        "review": 43
+        "ok": 208,
+        "review": 40
       }
     },
     "2": {
       "file": "grade2.json",
-      "bytes": 4250242,
-      "sha256": "1fa4df11629de27ca7592ea29cc334b9a1678b1564ae7296126c5f98ff03b3ec",
-      "recipeCount": 739,
+      "bytes": 4248678,
+      "sha256": "baa275a468bd20e26a201729e438cf5ec63fa3daf644cb2d96a2a55708852b62",
+      "recipeCount": 738,
       "charCount": 159,
       "tierCount": {
-        "TIER_2_CALLIGRAPHY": 175,
+        "TIER_2_CALLIGRAPHY": 174,
         "TIER_1_TYPO": 564
       },
       "engineCount": {
@@ -184,25 +182,25 @@
         "E_SHORT_HARAI_TO_HBAR": 21,
         "E_TSUKURI_ONE_POINT": 14,
         "E_RIGHT_HARAI_ORIGIN": 13,
-        "E_HEN_HARAIAGE_FLAT": 29,
+        "E_HEN_HARAIAGE_FLAT": 28,
         "E_VERTICAL_SPLIT": 13,
         "E_LONG_HARAI_CROSS_SHIFT": 5,
         "E_CROSS_SHIFT": 2
       },
       "qualityCount": {
-        "ok": 657,
-        "review": 82
+        "ok": 666,
+        "review": 72
       }
     },
     "3": {
       "file": "grade3.json",
-      "bytes": 6388933,
-      "sha256": "0f8ff86bbc739d5970e82ac4d6d6c358755ff9af50f104a97d1463a6adb4ebc4",
-      "recipeCount": 1066,
+      "bytes": 6385127,
+      "sha256": "791afe89dfc1da2c416152dedb54c7f881ca49977e022f4e05d46548d7b7de66",
+      "recipeCount": 1065,
       "charCount": 199,
       "tierCount": {
         "TIER_1_TYPO": 831,
-        "TIER_2_CALLIGRAPHY": 235
+        "TIER_2_CALLIGRAPHY": 234
       },
       "engineCount": {
         "E_HBAR_PIERCE_CLOSE": 340,
@@ -220,18 +218,18 @@
         "E_RIGHT_HARAI_ORIGIN": 28,
         "E_KIHEN_LONG_HARAI": 8,
         "E_RADICAL_ONE_STROKE_DIFF": 23,
-        "E_HEN_HARAIAGE_FLAT": 31,
+        "E_HEN_HARAIAGE_FLAT": 30,
         "E_VERTICAL_SPLIT": 17
       },
       "qualityCount": {
-        "ok": 948,
-        "review": 118
+        "ok": 975,
+        "review": 90
       }
     },
     "4": {
       "file": "grade4.json",
-      "bytes": 7052694,
-      "sha256": "a23caa94d8d0b8edbdf038c98dbcd38543796296d3bc6b030977cb9143b492ec",
+      "bytes": 7052185,
+      "sha256": "cf696df8d07912fb5fa5d5f41ffe8eae6fcbce9b157a1e60cd0a44bf3b574f24",
       "recipeCount": 1113,
       "charCount": 201,
       "tierCount": {
@@ -259,19 +257,19 @@
         "E_CROSS_SHIFT": 2
       },
       "qualityCount": {
-        "ok": 989,
-        "review": 124
+        "ok": 1036,
+        "review": 77
       }
     },
     "5": {
       "file": "grade5.json",
-      "bytes": 7558257,
-      "sha256": "6d1d81d6227aedc532d6425ea6ee391036b2156806ea52f127cbdeb7d7684e33",
-      "recipeCount": 1149,
+      "bytes": 7546558,
+      "sha256": "0e3ba96c415cd9842818f754a1882753349c5ffcaa882e7b6e1b901ecf5d5e8e",
+      "recipeCount": 1147,
       "charCount": 192,
       "tierCount": {
         "TIER_1_TYPO": 874,
-        "TIER_2_CALLIGRAPHY": 275
+        "TIER_2_CALLIGRAPHY": 273
       },
       "engineCount": {
         "E_RADICAL_ONE_STROKE_DIFF": 20,
@@ -287,20 +285,20 @@
         "E_TSUKURI_ONE_POINT": 36,
         "E_HANE_TOME": 47,
         "E_KIHEN_LONG_HARAI": 5,
-        "E_HEN_HARAIAGE_FLAT": 50,
+        "E_HEN_HARAIAGE_FLAT": 48,
         "E_DOT_COUNT": 15,
         "E_RIGHT_HARAI_ORIGIN": 23,
         "E_LONG_HARAI_CROSS_SHIFT": 3
       },
       "qualityCount": {
-        "ok": 1019,
-        "review": 130
+        "ok": 1069,
+        "review": 78
       }
     },
     "6": {
       "file": "grade6.json",
-      "bytes": 7057999,
-      "sha256": "74dcd19f65f06a0e47380f80b3f7daf1271799e033e62bae3d2059ce0182f5c1",
+      "bytes": 7057928,
+      "sha256": "e1c0765d08a132d9efac42c06f1c7fcc10083afdb162de5140c4f2abb50141d2",
       "recipeCount": 1088,
       "charCount": 190,
       "tierCount": {
@@ -328,8 +326,8 @@
         "E_CROSS_SHIFT": 1
       },
       "qualityCount": {
-        "ok": 977,
-        "review": 111
+        "ok": 1022,
+        "review": 66
       }
     }
   }

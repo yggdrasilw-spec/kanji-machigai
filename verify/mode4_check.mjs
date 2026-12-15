@@ -140,10 +140,10 @@ try {
         r.modeData && r.modeData.strokeTap && r.modeData.strokeTap.partPositionHint).length,
       perGrade: [1,2,3,4,5,6].map(g => rs.filter(r => r.grade === g).length) };
   })()`);
-  check(embedded.total === 4797 && embedded.tier1 === 3668 && embedded.tier2 === 1129 &&
-    embedded.meta === 4797 &&
-    JSON.stringify(embedded.perGrade) === JSON.stringify([207, 657, 948, 989, 1019, 977]),
-    '内蔵4,797件（品質ok全件・Tier1 3,668/Tier2 1,129）・メタデータ完備', JSON.stringify(embedded));
+  check(embedded.total === 4976 && embedded.tier1 === 3856 && embedded.tier2 === 1120 &&
+    embedded.meta === 4976 &&
+    JSON.stringify(embedded.perGrade) === JSON.stringify([208, 666, 975, 1036, 1069, 1022]),
+    '内蔵4,976件（品質ok全件・Tier1 3,856/Tier2 1,120）・メタデータ完備', JSON.stringify(embedded));
   check(embedded.review === 0, '要検品（review）は内蔵されていない');
   check(await evaluate(`window.__mode4.state.phase === 'playing' &&
     document.querySelectorAll('#grid .cell').length === 16 &&

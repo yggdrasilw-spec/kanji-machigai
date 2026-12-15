@@ -1,7 +1,7 @@
 {
   "dataset": "kanji-machigai-phase2",
   "ok": true,
-  "totalRecipes": 5405,
+  "totalRecipes": 5399,
   "charsWithRecipes": 1014,
   "coverageRate": 98.8,
   "missingChars": [
@@ -56,20 +56,20 @@
   ],
   "tierCount": {
     "TIER_1_TYPO": 4147,
-    "TIER_2_CALLIGRAPHY": 1258
+    "TIER_2_CALLIGRAPHY": 1252
   },
   "gradeTier": {
     "1": {
       "TIER_1_TYPO": 188,
-      "TIER_2_CALLIGRAPHY": 62
+      "TIER_2_CALLIGRAPHY": 60
     },
     "2": {
-      "TIER_2_CALLIGRAPHY": 175,
+      "TIER_2_CALLIGRAPHY": 174,
       "TIER_1_TYPO": 564
     },
     "3": {
       "TIER_1_TYPO": 831,
-      "TIER_2_CALLIGRAPHY": 235
+      "TIER_2_CALLIGRAPHY": 234
     },
     "4": {
       "TIER_1_TYPO": 855,
@@ -77,7 +77,7 @@
     },
     "5": {
       "TIER_1_TYPO": 874,
-      "TIER_2_CALLIGRAPHY": 275
+      "TIER_2_CALLIGRAPHY": 273
     },
     "6": {
       "TIER_1_TYPO": 835,
@@ -88,7 +88,7 @@
     "E_HBAR_PIERCE_CLOSE": 1620,
     "E_STROKE_DETACH": 499,
     "E_VBAR_PIERCE_CLOSE": 497,
-    "E_HEN_HARAIAGE_FLAT": 210,
+    "E_HEN_HARAIAGE_FLAT": 204,
     "E_HBAR_LENGTH_SWAP": 294,
     "E_VERTICAL_BALANCE": 243,
     "E_DOT_ADD_REMOVE": 634,
@@ -106,32 +106,32 @@
   },
   "fileStats": {
     "1": {
-      "bytes": 1104140,
-      "recipeCount": 250,
+      "bytes": 1097645,
+      "recipeCount": 248,
       "charCount": 73
     },
     "2": {
-      "bytes": 4250242,
-      "recipeCount": 739,
+      "bytes": 4248678,
+      "recipeCount": 738,
       "charCount": 159
     },
     "3": {
-      "bytes": 6388933,
-      "recipeCount": 1066,
+      "bytes": 6385127,
+      "recipeCount": 1065,
       "charCount": 199
     },
     "4": {
-      "bytes": 7052694,
+      "bytes": 7052185,
       "recipeCount": 1113,
       "charCount": 201
     },
     "5": {
-      "bytes": 7558257,
-      "recipeCount": 1149,
+      "bytes": 7546558,
+      "recipeCount": 1147,
       "charCount": 192
     },
     "6": {
-      "bytes": 7057999,
+      "bytes": 7057928,
       "recipeCount": 1088,
       "charCount": 190
     }
@@ -142,26 +142,24 @@
     "同一要素の左右入替": 2,
     "心の点の位置ずれは許容字形": 20
   },
-  "reviewCount": 608,
+  "reviewCount": 423,
   "reviewReasons": {
-    "真横化の角度変化が小さい": 95,
-    "変形量が小さい": 86,
+    "寝かせる角度変化が小さい": 98,
+    "変形量が小さい": 92,
+    "お医者さん操作のドラッグ距離が短い": 74,
     "縦画バランスはTier2候補として要検品": 243,
     "検出スコアが低い": 277,
-    "お医者さん操作のドラッグ距離が短い": 96,
-    "入替後の部品の重なりが大きい": 180,
-    "変形量が大きい": 191,
     "接筆の間隔が小さい／別画に近い": 27,
     "追加・伸長部分が他の画に重なってほぼ見えない": 26,
     "突き抜け先が幾何で確認できない": 8,
     "入替前の部品の重なりが大きい（slotGap）": 2,
-    "左右入替の部品幅比が3倍を超える極端な変形": 8,
+    "変形量が大きい": 3,
     "長左払いの変形量が小さい": 11,
     "向きの変化が小さい": 6,
     "閉じ込みが幾何で確認できない": 1,
     "右払い曲線の交差増加が大きい": 1
   },
-  "sentenceTotal": 5405,
+  "sentenceTotal": 5399,
   "fallbackSentences": 0,
   "maxDeviationPx": -1.73,
   "sentenceSets": 24,

@@ -308,6 +308,38 @@ function rotatePts(pts, pivot, ang) {
     return [pivot[0] + dx * c - dy * s, pivot[1] + dx * s + dy * c];
   });
 }
+/* 画の主部（始筆・終筆を除く中央部）の角度[deg]。右上がりが負。
+ * 横画は全体に右上がり（中央値約-6度）で書かれているため、
+ * 払い上げを「真横（0度）」にすると周囲から浮く。 */
+function mainAngleDeg(pts) {
+  const q = pts.slice(Math.floor(pts.length * 0.15), Math.ceil(pts.length * 0.85));
+  const mx = q.reduce((a, b) => a + b[0], 0) / q.length;
+  const my = q.reduce((a, b) => a + b[1], 0) / q.length;
+  let sxy = 0, sxx = 0;
+  for (const [x, y] of q) { sxy += (x - mx) * (y - my); sxx += (x - mx) * (x - mx); }
+  return Math.atan2(sxy, Math.max(sxx, 1e-6)) * 180 / Math.PI;
+}
+/* 払い上げを寝かせる目標角度: 同じ字の通常横画の中央値より3.5度寝かせ、
+ * -4.5〜-1度に収める。通常横画よりは寝ているので「払い上げに
+ * なっていない」ことは分かるが、字全体の右上がり基調は保たれる。 */
+function haraiageTargetDeg(K, targetIndex) {
+  const angs = K.strokes
+    .filter((o) => o.index !== targetIndex && typeBase(o) === '㇐' && o.bbox.w >= 18)
+    .map((o) => mainAngleDeg(o.ptsN)).sort((a, b) => a - b);
+  const med = angs.length ? angs[Math.floor(angs.length / 2)] : -6.5;
+  return clamp(med + 3.5, -4.5, -1);
+}
+/* 横画の左右伸縮。縮めるときはy方向の偏差（右上がりの傾き・始筆と
+ * 終筆の上下差）も同じ比率で縮め、傾きを保った自然な1本の横棒にする。
+ * xだけ縮めると傾きが急になり、始筆・終筆が二重に見える。 */
+function scaleHBarPts(s, targetW, sc) {
+  const ratio = 1 + (targetW / s.bbox.w - 1) * sc;
+  const yRatio = ratio < 1 ? ratio : 1;
+  return mapPts(s.ptsN, (p) => [
+    s.bbox.cx + (p[0] - s.bbox.cx) * ratio,
+    s.bbox.cy + (p[1] - s.bbox.cy) * yRatio,
+  ]);
+}
 /* 消える画: 中心へ縮小＋透明化（fade_scale） */
 function fadeOutStroke(s) {
   const c = s.centroid;
@@ -396,8 +428,8 @@ const ENGINE_META = {
     explanation: 'きへんの 4画目が 長く はらいすぎているよ。',
     advice: 'きへんの 4画目は 短く とめよう。', distractors: ['きへんの 4画目は 長く はらおう。', 'きへんの たて画を へらそう。'] },
   E_HEN_HARAIAGE_FLAT: { defaultTier: 'TIER_2_CALLIGRAPHY', doctor: 'drag_angle', category: '線の向き（書写）',
-    explanation: 'へんの 最後の画が 真横に なっているよ。きれいな字チェックだよ。',
-    advice: 'へんの 最後の画は、右上がりに はらい上げよう。', distractors: ['へんの 最後の画は 真横に しよう。', 'へんを 大きくしよう。'] },
+    explanation: 'へんの 最後の画が ねてしまって、はらい上げに なっていないよ。きれいな字チェックだよ。',
+    advice: 'へんの 最後の画は、右上がりに はらい上げよう。', distractors: ['へんの 最後の画は ねかせて 書こう。', 'へんを 大きくしよう。'] },
   E_SHORT_HARAI_TO_HBAR: { defaultTier: 'TIER_2_CALLIGRAPHY', doctor: 'drag_angle', category: '線の向き（書写）',
     explanation: '短い 左はらいが よこ画に なっているよ。きれいな字チェックだよ。',
     advice: '短い 左はらいは、右上から 左下へ はらおう。', distractors: ['短い 左はらいは 左から右へ 引こう。', '左はらいを なくそう。'] },
@@ -907,7 +939,7 @@ function detectKihenLongHarai(K, guard) {
   return out.slice(0, 1);
 }
 
-/* 8. 払い上げ偏の真横化（交差支点ピボット回転） */
+/* 8. 払い上げ偏を寝かせる（交差支点ピボット回転。真横にはしない） */
 const HEN_CHARS = '女金土王手子牛車馬足舟立';
 function detectHenHaraiageFlat(K, guard) {
   const out = [];
@@ -932,11 +964,15 @@ function detectHenHaraiageFlat(K, guard) {
     if (!pivot) pivot = s.ptsN[Math.floor(MORPH_N * 0.4)];
     const ang = Math.atan2(s.end[1] - pivot[1], s.end[0] - pivot[0]);
     if (ang > -0.03) continue; // ほぼ水平なら対象外
+    // 真横（0度）ではなく、周囲の横画より少し寝た角度まで回す
+    const targetDeg = haraiageTargetDeg(K, s.index);
+    const rotDeg = targetDeg - mainAngleDeg(s.ptsN);
+    if (rotDeg < 2) continue; // 寝かせる余地が小さい
     out.push(makeCandidate(K, guard, {
       engineId: 'E_HEN_HARAIAGE_FLAT', targetIndices: [s.index],
-      params: { angleDeg: r2(-ang * 180 / Math.PI), pivot: [r2(pivot[0]), r2(pivot[1])] },
-      scaleKeys: ['angleDeg'], score: 74 + Math.min(8, rise), label: `${s.index + 1}画目払い上げを真横化`,
-      apply: (sc) => ({ strokes: { [s.index]: { pts: rotatePts(s.ptsN, pivot, -ang * sc) } } }),
+      params: { angleDeg: r2(rotDeg), targetAngleDeg: r2(targetDeg), pivot: [r2(pivot[0]), r2(pivot[1])] },
+      scaleKeys: ['angleDeg'], score: 74 + Math.min(8, rise), label: `${s.index + 1}画目払い上げを寝かせる`,
+      apply: (sc) => ({ strokes: { [s.index]: { pts: rotatePts(s.ptsN, pivot, rotDeg * Math.PI / 180 * sc) } } }),
     }));
   }
   return out.sort((a, b) => b.score - a.score).slice(0, 2);
@@ -1108,14 +1144,19 @@ function detectRadicalOneStrokeDiff(K, guard) {
   return out.sort((a, b) => b.score - a.score).slice(0, 2);
 }
 
-/* 12. 偏とつくりの左右入れ替え（スロット境界リマップ） */
+/* 12. 偏とつくりの左右入れ替え（部品の幅を保ったまま位置だけ交換） */
 function detectHenTsukuriSwap(K, guard) {
   const left = K.groups.find((g) => g.depth === 1 && g.position === 'left');
   const right = K.groups.find((g) => g.depth === 1 && g.position === 'right');
   if (!left || !right) return [];
   const lb = left.bbox, rb = right.bbox;
   if (lb.w < 8 || rb.w < 8) return [];
-  const remap = (pts, from, to) => mapPts(pts, (p) => [to.x0 + (p[0] - from.x0) * (to.w / from.w), p[1]]);
+  // 部品を相手のスロット幅へ押し込むと、横画がぎゅっと縮んで始筆・終筆が
+  // 重なり二重に見える。幅は保ったまま左右の順序だけ交換する
+  // （合計幅と間隔は元のままなので字枠に収まる）。
+  const gap = rb.x0 - lb.x1;
+  const dxLeft = rb.w + gap;   // 偏は右へ
+  const dxRight = -(lb.w + gap); // つくりは左へ
   const targets = [...left.indices, ...right.indices];
   const ratio = Math.max(lb.w, rb.w) / Math.min(lb.w, rb.w);
   return [makeCandidate(K, guard, {
@@ -1127,14 +1168,10 @@ function detectHenTsukuriSwap(K, guard) {
     apply: (sc) => {
       const strokes = {};
       for (const i of left.indices) {
-        const target = remap(K.strokes[i].ptsN, lb, rb);
-        strokes[i] = { pts: mapPts(K.strokes[i].ptsN, (p, t, k) =>
-          [p[0] + (target[k][0] - p[0]) * sc, p[1]]) };
+        strokes[i] = { pts: translatePts(K.strokes[i].ptsN, dxLeft * sc, 0) };
       }
       for (const i of right.indices) {
-        const target = remap(K.strokes[i].ptsN, rb, lb);
-        strokes[i] = { pts: mapPts(K.strokes[i].ptsN, (p, t, k) =>
-          [p[0] + (target[k][0] - p[0]) * sc, p[1]]) };
+        strokes[i] = { pts: translatePts(K.strokes[i].ptsN, dxRight * sc, 0) };
       }
       return { strokes };
     },
@@ -1161,10 +1198,7 @@ function detectHBarLengthSwap(K, guard) {
   }
   if (!best) return [];
   const { a, b, diff } = best;
-  const scaleX = (s, targetW, sc) => {
-    const ratio = 1 + (targetW / s.bbox.w - 1) * sc;
-    return mapPts(s.ptsN, (p) => [s.bbox.cx + (p[0] - s.bbox.cx) * ratio, p[1]]);
-  };
+  const scaleX = scaleHBarPts;
   return [makeCandidate(K, guard, {
     engineId: 'E_HBAR_LENGTH_SWAP', targetIndices: [a.index, b.index],
     params: { lengthDelta: r2(diff), mode: 'swap' }, scaleKeys: ['lengthDelta'],
@@ -1488,11 +1522,12 @@ function buildManualCandidate(K, guard, engineId, targetIdx, opts) {
     }
     case 'E_HEN_HARAIAGE_FLAT': {
       const pivot = s.ptsN[Math.floor(MORPH_N * 0.4)];
-      const ang = Math.atan2(s.end[1] - pivot[1], s.end[0] - pivot[0]);
+      const targetDeg = haraiageTargetDeg(K, ti);
+      const rotDeg = targetDeg - mainAngleDeg(s.ptsN);
       return mk({ targetIndices: [ti],
-        params: { angleDeg: r2(-ang * 180 / Math.PI), pivot: [r2(pivot[0]), r2(pivot[1])] },
+        params: { angleDeg: r2(rotDeg), targetAngleDeg: r2(targetDeg), pivot: [r2(pivot[0]), r2(pivot[1])] },
         scaleKeys: ['angleDeg'],
-        apply: (sc) => ({ strokes: { [ti]: { pts: rotatePts(s.ptsN, pivot, -ang * sc) } } }) });
+        apply: (sc) => ({ strokes: { [ti]: { pts: rotatePts(s.ptsN, pivot, rotDeg * Math.PI / 180 * sc) } } }) });
     }
     case 'E_SHORT_HARAI_TO_HBAR':
       return mk({ targetIndices: [ti], params: { lengthRatio: 1 }, scaleKeys: ['lengthRatio'],
@@ -1523,10 +1558,7 @@ function buildManualCandidate(K, guard, engineId, targetIdx, opts) {
       const other = K.strokes.filter((o) => o.index !== ti && isHBar(o))
         .sort((a, b) => Math.abs(a.centroid[1] - s.centroid[1]) - Math.abs(b.centroid[1] - s.centroid[1]))[0];
       if (!other) return null;
-      const scaleX = (st, targetW, sc) => {
-        const ratio = 1 + (targetW / st.bbox.w - 1) * sc;
-        return mapPts(st.ptsN, (p) => [st.bbox.cx + (p[0] - st.bbox.cx) * ratio, p[1]]);
-      };
+      const scaleX = scaleHBarPts;
       return mk({ targetIndices: [ti, other.index],
         params: { lengthDelta: r2(Math.abs(s.bbox.w - other.bbox.w)), mode: 'swap' }, scaleKeys: ['lengthDelta'],
         apply: (sc) => ({ strokes: {

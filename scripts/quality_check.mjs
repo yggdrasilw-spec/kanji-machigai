@@ -180,8 +180,11 @@ export function recipeGeometry(recipe) {
   g.minTargetWidthRatio = Math.min(...targets.filter((i) => base.has(i) && mis.has(i))
     .map((i) => bboxOf(mis.get(i).pts).w / Math.max(1, bboxOf(base.get(i)).w)));
   if (recipe.engineId === 'E_HEN_TSUKURI_SWAP') {
-    const leftIdx = targets.filter((i) => base.has(i) && centroidOf(base.get(i))[0] < kanjiBox.cx);
-    const rightIdx = targets.filter((i) => base.has(i) && centroidOf(base.get(i))[0] >= kanjiBox.cx);
+    // 部品の所属は移動方向で判定する（右へ動いた画＝偏、左へ動いた画＝つくり）。
+    // 重心位置で分けると、幅の広いつくりの左寄りの画を偏と誤認する。
+    const dxOf = (i) => centroidOf(mis.get(i).pts)[0] - centroidOf(base.get(i))[0];
+    const leftIdx = targets.filter((i) => base.has(i) && mis.has(i) && dxOf(i) > 0);
+    const rightIdx = targets.filter((i) => base.has(i) && mis.has(i) && dxOf(i) < 0);
     const partBox = (idxs, src) => idxs.length
       ? bboxOf(idxs.flatMap((i) => (src === 'base' ? base.get(i) : mis.get(i).pts))) : null;
     g.swap = {
@@ -253,14 +256,8 @@ function autoReview(recipe, metrics, geo) {
       if ((params.slotGap ?? 0) < -12) {
         return { verified: false, fail: '入替前の部品の重なりが大きい（slotGap）' };
       }
-      // 極端な変形だけ要検品へ（部品幅比3倍超は入替で字が崩れすぎる）。
-      if (s && s.leftBase && s.rightBase) {
-        const ratio = Math.max(s.leftBase.w, s.rightBase.w) /
-          Math.max(1, Math.min(s.leftBase.w, s.rightBase.w));
-        if (ratio > 3) {
-          return { verified: false, fail: '左右入替の部品幅比が3倍を超える極端な変形' };
-        }
-      }
+      // 部品の幅を保ったまま位置だけ交換する方式のため、部品幅比が
+      // 大きくても字は崩れない（旧方式の幅比3倍超の要検品は廃止）。
       if (s && s.leftCount && s.rightCount && s.inverted && s.overlapW <= 18) {
         return { verified: true, rule: '左右重心が反転し部品の重なり18px以下' };
       }
@@ -288,9 +285,9 @@ function autoReview(recipe, metrics, geo) {
       const drag = metrics.doctorDragDistance ?? 99;
       if ((geo.angleDelta >= 8 && metrics.maxMove >= 2.2 && drag >= 3) ||
           (geo.angleDelta >= 5.5 && drag >= 4)) {
-        return { verified: true, rule: '払い上げ角度が8度以上真横化' };
+        return { verified: true, rule: '払い上げ角度が8度以上寝ている' };
       }
-      return { verified: false, fail: '真横化の角度変化が小さい' };
+      return { verified: false, fail: '寝かせる角度変化が小さい' };
     }
     case 'E_CROSS_SHIFT': {
       if (geo.crossBase >= 1 && metrics.maxMove >= 6) {

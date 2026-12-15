@@ -1347,13 +1347,13 @@
       "char": "洋",
       "grade": 3,
       "engineId": "E_HEN_HARAIAGE_FLAT",
-      "label": "3画目払い上げを真横化",
+      "label": "3画目払い上げを寝かせる",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
         "RAD_SANZUI_ANGLE"
       ],
-      "key": "洋|E_HEN_HARAIAGE_FLAT|2|{\"angleDeg\":56.63,\"pivot\":[20.54,82.17]}"
+      "key": "洋|E_HEN_HARAIAGE_FLAT|2|{\"angleDeg\":52.75,\"pivot\":[20.54,82.17],\"targetAngleDeg\":-2.31}"
     },
     {
       "char": "流",
