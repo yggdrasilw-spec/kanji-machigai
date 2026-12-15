@@ -331,6 +331,21 @@ const batch = {
   generating: false,
 };
 function itemStatus(item) { return statusMap[item.cand.key()] || {}; }
+/* Phase 2データセット読み込み時のメタデータ・品質フラグ（候補キー→{recipe, quality}） */
+const importedMeta = new Map();
+function canonicalJson(value) {
+  if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';
+  if (value && typeof value === 'object') {
+    return '{' + Object.keys(value).sort().map((k) => JSON.stringify(k) + ':' + canonicalJson(value[k])).join(',') + '}';
+  }
+  return JSON.stringify(value);
+}
+function importedKey(char, engineId, targetIndices, params) {
+  return [char, engineId, (targetIndices || []).join('.'), canonicalJson(params || {})].join('|');
+}
+function itemImported(item) {
+  return importedMeta.get(importedKey(item.char, item.cand.engineId, item.cand.targetIndices, item.cand.params)) || null;
+}
 function itemTier(item) { return itemStatus(item).tierOverride || item.cand.tier; }
 function currentItem() { return batch.filtered[batch.index] || null; }
 
@@ -370,6 +385,7 @@ function applyBatchFilters() {
   const fg = $('filterGrade').value;
   const ft = $('filterTier').value;
   const fs = $('filterStatus').value;
+  const fq = $('filterQuality') ? $('filterQuality').value : 'all';
   batch.filtered = batch.items.filter((it) => {
     if (fg === 'demo' && !DEMO_ALL.includes(it.char)) return false;
     if (fg !== 'all' && fg !== 'demo' && it.grade !== parseInt(fg, 10)) return false;
@@ -378,6 +394,12 @@ function applyBatchFilters() {
     if (ft !== 'all' && tier !== ft) return false;
     const st = itemStatus(it).status || 'none';
     if (fs !== 'all' && st !== fs) return false;
+    if (fq !== 'all') {
+      const imp = itemImported(it);
+      const level = imp && imp.quality ? imp.quality.level : null;
+      if (fq === 'review' && level !== 'review') return false;
+      if (fq === 'ok' && level === 'review') return false;
+    }
     return true;
   });
   batch.index = Core.clamp(batch.index, 0, Math.max(0, batch.filtered.length - 1));
@@ -404,8 +426,11 @@ function renderBatchList() {
     const st = itemStatus(it).status;
     const stBadge = st === 'ok' ? '<span class="badge ok">採用</span>'
       : st === 'ng' ? '<span class="badge ng">却下</span>' : '<span class="badge none">未</span>';
+    const imp = itemImported(it);
+    const qBadge = imp && imp.quality && imp.quality.level === 'review'
+      ? '<span class="badge review">要検品</span>' : '';
     return `<button class="batch-item ${idx === batch.index ? 'sel' : ''}" data-i="${idx}">
-      <span class="ch">${esc(it.char)}</span>${tierBadge(itemTier(it))}${stBadge}
+      <span class="ch">${esc(it.char)}</span>${tierBadge(itemTier(it))}${stBadge}${qBadge}
       <span class="sub">${esc(it.cand.label)}<br>${esc(ENGINE_NAME[it.cand.engineId])}</span></button>`;
   }).join('') + (total > win ? `<div style="font-size:11.5px;color:#6b6450;font-weight:700;padding:4px">全${total}件中 ${start + 1}〜${start + slice.length}件を表示（←→で移動）</div>` : '');
   list.querySelectorAll('.batch-item').forEach((el) => {
@@ -438,9 +463,27 @@ function renderBatchDetail() {
     `<div style="margin-top:6px"><b>${esc(it.char)}</b>（${it.grade}年・${K.strokes.length}画） ${esc(it.cand.label)}</div>` +
     `<div class="mono">${esc(it.cand.engineId)}<br>params: ${esc(JSON.stringify(it.cand.params))}<br>対象画: ${it.cand.targetIndices.map((i) => i >= K.strokes.length ? '追加画' : (i + 1) + '画目').join('、')}</div>` +
     `<div style="margin-top:6px">${esc(it.cand.explanation)}</div>` +
+    importedDetailHtml(it) +
     (g.matched.length
       ? g.matched.map((r) => `<div class="rule"><b>${esc(r.id)}</b> ${esc(r.name)} ${tierBadge(r.tierOverride)}<br>${esc(r.reason)}${r.safeguardNote ? `<br><span style="color:#7c2115">${esc(r.safeguardNote)}</span>` : ''}</div>`).join('')
       : '<div class="rule">例外ガード一致なし（既定Tierで判定）</div>');
+}
+function importedDetailHtml(item) {
+  const imp = itemImported(item);
+  if (!imp) return '';
+  const r = imp.recipe;
+  const q = imp.quality;
+  const sentence = r.modeData && r.modeData.redPen && r.modeData.redPen.sampleSentences &&
+    r.modeData.redPen.sampleSentences[0];
+  let h = '<div class="rule"><b>Phase 2データ</b> ' + esc(r.id);
+  if (q && q.level === 'review') h += ' <span class="badge review">要検品</span>';
+  if (q && q.reasons && q.reasons.length) h += `<br>要検品理由: ${esc(q.reasons.join('／'))}`;
+  if (r.modeData) {
+    h += `<br>ヒント: ${esc(r.modeData.strokeTap.partPositionHint)}／${esc(r.modeData.strokeTap.categoryHint)}`;
+    h += `<br>アドバイス: ${esc(r.modeData.redPen.adviceCorrect)}`;
+    if (sentence) h += `<br>例文: ${esc(sentence.text)}`;
+  }
+  return h + '</div>';
 }
 function setItemStatus(status) {
   const it = currentItem();
@@ -485,6 +528,18 @@ function adoptedRecipes() {
     if (itemStatus(it).status !== 'ok') continue;
     const K = getKanji(it.char);
     seqByChar[it.char] = (seqByChar[it.char] || 0) + 1;
+    const imp = itemImported(it);
+    if (imp && imp.recipe) {
+      const recipe = JSON.parse(JSON.stringify(imp.recipe));
+      recipe.id = Core.recipeId(it.char, seqByChar[it.char]);
+      const tierOverride = itemStatus(it).tierOverride;
+      if (tierOverride && tierOverride !== recipe.tier) {
+        recipe.tier = tierOverride;
+        recipe.guardCheck.status = tierOverride === 'TIER_2_CALLIGRAPHY' ? 'TIER_2_ISOLATED' : 'PASSED';
+      }
+      recipes.push(recipe);
+      continue;
+    }
     const res = Core.buildRecipe(K, it.cand, {
       seq: seqByChar[it.char], tierOverride: itemStatus(it).tierOverride,
       guardVersion: GUARD.meta.version,
@@ -509,7 +564,7 @@ function initBatch() {
     generateBatch([...EMBEDDED.grades[g]], `${g}年`);
   });
   $('btnAllBatch').addEventListener('click', () => generateBatch([...charRecs.keys()], '全1,026字'));
-  for (const id of ['filterGrade', 'filterTier', 'filterStatus']) {
+  for (const id of ['filterGrade', 'filterTier', 'filterStatus', 'filterQuality']) {
     $(id).addEventListener('change', () => { batch.index = 0; applyBatchFilters(); });
   }
   $('batchMorph').addEventListener('input', (e) => { batch.morph = e.target.value / 100; renderBatchDetail(); });
@@ -602,7 +657,7 @@ function toStudioFromBatch() {
   selectCandidate(cand, false);
   toast(`「${it.char}」をスタジオで微調整できます`);
 }
-function resumeFromData(data) {
+async function resumeFromData(data) {
   const { converted } = Core.normalizeImportedData(data);
   let applied = 0;
   if (data && data.type === 'kanji-studio-v3-progress' && data.status) {
@@ -612,19 +667,47 @@ function resumeFromData(data) {
       statusMap[parts.join('|')] = val;
       applied++;
     }
-  } else {
-    const recipes = Array.isArray(data) ? data : (data.recipes || []);
+    saveStatus();
+    applyBatchFilters();
+    $('batchMsg').textContent = '';
+    toast(`再読み込み完了: ${applied}件の検品状態を復元` +
+      (converted.length ? `（旧エンジンID変換: ${[...new Set(converted)].join(', ')}）` : ''));
+    return;
+  }
+  const recipes = Array.isArray(data) ? data : (data.recipes || []);
+  const isDataset = !!(data && data.meta && data.meta.dataset === 'kanji-machigai-phase2');
+  if (isDataset) {
+    // Phase 2データセット: 対象字を解析し、メタデータ・品質フラグを候補へ紐付ける。
+    // 未検品データなので採用状態にはしない。
+    const qualityById = new Map((data.quality || []).map((q) => [q.id, q]));
+    const chars = [...new Set(recipes.map((r) => r.char).filter(Boolean))];
+    await generateBatch(chars, `Phase 2データセット${data.meta.grade ? ' ' + data.meta.grade + '年' : ''}`);
+    importedMeta.clear();
+    let matched = 0;
+    let review = 0;
     for (const r of recipes) {
-      if (!r.char || !r.engineId) continue;
-      // 現在の候補と照合して採用状態を復元
-      const cand = getCandidates(r.char).find((c) =>
-        c.engineId === r.engineId &&
-        JSON.stringify(c.targetIndices) === JSON.stringify(r.targetStrokeIndices || []));
-      if (cand) {
-        statusMap[cand.key()] = Object.assign({}, statusMap[cand.key()],
-          { status: 'ok', tierOverride: r.tier && r.tier !== cand.tier ? r.tier : undefined });
-        applied++;
-      }
+      const quality = qualityById.get(r.id) || null;
+      importedMeta.set(
+        importedKey(r.char, r.engineId, r.targetStrokeIndices, r.engineParams),
+        { recipe: r, quality });
+      if (quality && quality.level === 'review') review++;
+    }
+    for (const it of batch.items) if (itemImported(it)) matched++;
+    applyBatchFilters();
+    $('batchMsg').textContent = '';
+    toast(`Phase 2データセット読み込み完了: レシピ${recipes.length}件中${matched}件を候補へ紐付け（要検品${review}件）`);
+    return;
+  }
+  for (const r of recipes) {
+    if (!r.char || !r.engineId) continue;
+    // 現在の候補と照合して採用状態を復元
+    const cand = getCandidates(r.char).find((c) =>
+      c.engineId === r.engineId &&
+      JSON.stringify(c.targetIndices) === JSON.stringify(r.targetStrokeIndices || []));
+    if (cand) {
+      statusMap[cand.key()] = Object.assign({}, statusMap[cand.key()],
+        { status: 'ok', tierOverride: r.tier && r.tier !== cand.tier ? r.tier : undefined });
+      applied++;
     }
   }
   saveStatus();

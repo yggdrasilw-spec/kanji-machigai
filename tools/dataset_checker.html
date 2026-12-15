@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>漢字まちがい Phase 2 データセットチェッカー</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    background: #f2eee4; color: #23262e; padding: 18px; font-size: 14px; }
+  h1 { font-size: 19px; color: #26355e; margin-bottom: 6px; }
+  .note { color: #55503f; font-size: 12.5px; margin-bottom: 12px; line-height: 1.6; }
+  #drop { border: 2px dashed #b9b094; border-radius: 12px; padding: 26px; text-align: center;
+    background: #fffdf6; font-weight: 700; color: #6b6450; }
+  #drop.over { background: #fdf1dc; border-color: #d98a16; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 14px; }
+  .panel { background: #fffdf6; border: 1px solid #d8d0ba; border-radius: 12px; padding: 12px 14px; }
+  .panel h2 { font-size: 14px; color: #26355e; margin-bottom: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  td, th { border-bottom: 1px solid #e7e0cd; padding: 4px 6px; text-align: left; }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .err { color: #a3271a; font-weight: 700; }
+  .ok { color: #2e7d4f; font-weight: 800; }
+  ul { margin-left: 18px; line-height: 1.7; font-size: 12.5px; }
+  footer { margin-top: 14px; font-size: 11.5px; color: #55503f; }
+</style>
+</head>
+<body>
+<h1>漢字まちがい Phase 2 データセットチェッカー</h1>
+<p class="note">data/recipes/ の grade1.json〜grade6.json、manifest.json、quality_report.json、excluded_log.json を
+まとめてドロップすると、件数・Tier内訳・要検品・網羅率をブラウザ内で集計します（外部送信なし）。
+全件のスキーマ・ガード・幾何検証は CLI の <code>node scripts/validate_dataset.mjs</code> が正です。</p>
+<div id="drop">JSONファイルをここへドラッグ＆ドロップ<br>
+<input type="file" id="files" accept=".json,application/json" multiple style="margin-top:10px"></div>
+<div id="out"></div>
+<footer>KanjiVG (CC BY-SA 3.0) 由来の筆画を誤字生成のため改変したデータの確認用ツール。</footer>
+<script>
+'use strict';
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const countBy = (items, fn) => { const o = {}; for (const it of items) { const k = fn(it); o[k] = (o[k] || 0) + 1; } return o; };
+function table(title, rows) {
+  return `<div class="panel"><h2>${esc(title)}</h2><table>` +
+    rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${esc(v)}</td></tr>`).join('') + '</table></div>';
+}
+async function handle(fileList) {
+  const recipes = [];
+  const quality = [];
+  let manifest = null;
+  let report = null;
+  let excluded = null;
+  const names = [];
+  for (const file of fileList) {
+    names.push(file.name);
+    let data;
+    try { data = JSON.parse(await file.text()); } catch (e) { continue; }
+    if (Array.isArray(data.recipes)) {
+      recipes.push(...data.recipes);
+      quality.push(...(data.quality || []));
+    } else if (data.totalRecipes !== undefined && data.grades) manifest = data;
+    else if (data.coverageRate !== undefined) report = data;
+    else if (Array.isArray(data.excluded)) excluded = data;
+  }
+  const chars = new Set(recipes.map((r) => r.char));
+  const tier = countBy(recipes, (r) => r.tier);
+  const engine = countBy(recipes, (r) => r.engineId);
+  const review = quality.filter((q) => q.level === 'review');
+  const reasons = countBy(review.flatMap((q) => q.reasons || []), (r) => r);
+  const exemptIn = recipes.filter((r) => r.tier === 'EXEMPT').length;
+  const fallback = recipes.filter((r) => (r.modeData?.redPen?.sampleSentences || [])
+    .some((s) => /の字を|の字の/.test(s.text))).length;
+  let h = `<p class="note" style="margin-top:12px">読み込み: ${esc(names.join(', '))}</p><div class="grid">`;
+  h += table('概要', [
+    ['レシピ総数', recipes.length],
+    ['収録字数', `${chars.size} / 1026（${(chars.size / 1026 * 100).toFixed(1)}%）`],
+    ['Tier1', tier.TIER_1_TYPO || 0],
+    ['Tier2', tier.TIER_2_CALLIGRAPHY || 0],
+    ['EXEMPT混入', exemptIn],
+    ['要検品', review.length],
+    ['定型文フォールバック例文', fallback],
+  ]);
+  h += table('学年別', [1, 2, 3, 4, 5, 6].map((g) => {
+    const rs = recipes.filter((r) => r.grade === g);
+    return [`${g}年`, `${rs.length}件 / ${new Set(rs.map((r) => r.char)).size}字`];
+  }));
+  h += table('エンジン別', Object.entries(engine).sort((a, b) => b[1] - a[1]));
+  h += table('要検品の理由', Object.entries(reasons).sort((a, b) => b[1] - a[1]));
+  if (manifest) {
+    h += table('manifest.json', [
+      ['総レシピ', manifest.totalRecipes],
+      ['収録字数', manifest.charsWithRecipes],
+      ['除外', manifest.excludedCount],
+      ['候補なし字', (manifest.noCandidateChars || []).map((c) => c.char).join('')],
+    ]);
+  }
+  if (report) {
+    h += `<div class="panel"><h2>quality_report.json</h2>
+      <p class="${report.ok ? 'ok' : 'err'}">${report.ok ? 'ALL PASS' : 'エラーあり'}</p>
+      <table><tr><td>網羅率</td><td class="n">${report.coverageRate}%</td></tr>
+      <tr><td>エラー</td><td class="n">${(report.errors || []).length}</td></tr>
+      <tr><td>警告</td><td class="n">${(report.warnings || []).length}</td></tr>
+      <tr><td>枠外逸脱最大</td><td class="n">${report.maxDeviationPx}px</td></tr></table>
+      ${(report.errors || []).length ? '<ul>' + report.errors.slice(0, 20).map((e) => `<li class="err">${esc(e)}</li>`).join('') + '</ul>' : ''}
+      </div>`;
+  }
+  if (excluded) {
+    h += table('excluded_log.json', [
+      ['除外総数', excluded.excluded.length],
+      ['EXEMPT', excluded.excluded.filter((e) => e.tier === 'EXEMPT').length],
+      ['自動除外', excluded.excluded.filter((e) => e.tier !== 'EXEMPT').length],
+      ['候補なし字', (excluded.noCandidateChars || []).map((c) => c.char).join('')],
+    ]);
+  }
+  h += '</div>';
+  document.getElementById('out').innerHTML = h;
+}
+const drop = document.getElementById('drop');
+drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); handle([...e.dataTransfer.files]); });
+document.getElementById('files').addEventListener('change', (e) => handle([...e.target.files]));
+</script>
+</body>
+</html>

@@ -1,0 +1,444 @@
+{
+  "meta": {
+    "dataset": "kanji-machigai-phase2",
+    "datasetVersion": "1.0.0",
+    "schema": "kanji_recipe_schema_v1",
+    "schemaVersion": "1.0.0",
+    "license": "CC BY-SA 3.0",
+    "attribution": "KanjiVG (https://kanjivg.tagaini.net) 由来の筆画を誤字生成のため改変。データ部分は CC BY-SA 3.0。",
+    "scope": "grade1-6",
+    "kanjivgRelease": "r20260714",
+    "guardVersion": "2.0.0",
+    "candidateCapPerChar": 8
+  },
+  "totalRecipes": 5424,
+  "charsWithRecipes": 991,
+  "tierCount": {
+    "TIER_1_TYPO": 4165,
+    "TIER_2_CALLIGRAPHY": 1259
+  },
+  "engineCount": {
+    "E_HBAR_PIERCE_CLOSE": 1617,
+    "E_STROKE_DETACH": 504,
+    "E_VBAR_PIERCE_CLOSE": 493,
+    "E_HEN_HARAIAGE_FLAT": 210,
+    "E_HBAR_LENGTH_SWAP": 292,
+    "E_VERTICAL_BALANCE": 240,
+    "E_DOT_ADD_REMOVE": 617,
+    "E_HANE_TOME": 224,
+    "E_HEN_TSUKURI_SWAP": 464,
+    "E_KIHEN_LONG_HARAI": 36,
+    "E_RADICAL_ONE_STROKE_DIFF": 118,
+    "E_RIGHT_HARAI_ORIGIN": 120,
+    "E_VERTICAL_SPLIT": 70,
+    "E_SHORT_HARAI_TO_HBAR": 176,
+    "E_TSUKURI_ONE_POINT": 105,
+    "E_DOT_COUNT": 68,
+    "E_LONG_HARAI_CROSS_SHIFT": 46,
+    "E_CROSS_SHIFT": 24
+  },
+  "qualityCount": {
+    "review": 2501,
+    "ok": 2923
+  },
+  "qualityReasonCount": {
+    "横画突き抜けは検出が広い": 825,
+    "検出スコアが低い": 1698,
+    "接筆離れは検出が広い": 504,
+    "変形量が小さい": 91,
+    "縦画バランスは検出が広い": 240,
+    "お医者さん操作のドラッグ距離が短い": 111,
+    "変形量が大きい": 668,
+    "交差ずれは検出が広い": 24
+  },
+  "excludedCount": 234,
+  "excludedByReason": {
+    "例外ガードEXEMPT（許容字形）": 232,
+    "同一要素の左右入替／変形量が大きい": 2
+  },
+  "noCandidateChars": [
+    {
+      "char": "一",
+      "grade": 1,
+      "reason": "候補なし"
+    },
+    {
+      "char": "気",
+      "grade": 1,
+      "reason": "候補なし"
+    },
+    {
+      "char": "九",
+      "grade": 1,
+      "reason": "候補なし"
+    },
+    {
+      "char": "山",
+      "grade": 1,
+      "reason": "候補なし"
+    },
+    {
+      "char": "糸",
+      "grade": 1,
+      "reason": "採用可能な候補なし（EXEMPT・自動除外のみ）"
+    },
+    {
+      "char": "七",
+      "grade": 1,
+      "reason": "候補なし"
+    },
+    {
+      "char": "出",
+      "grade": 1,
+      "reason": "候補なし"
+    },
+    {
+      "char": "人",
+      "grade": 1,
+      "reason": "候補なし"
+    },
+    {
+      "char": "川",
+      "grade": 1,
+      "reason": "候補なし"
+    },
+    {
+      "char": "二",
+      "grade": 1,
+      "reason": "候補なし"
+    },
+    {
+      "char": "入",
+      "grade": 1,
+      "reason": "候補なし"
+    },
+    {
+      "char": "文",
+      "grade": 1,
+      "reason": "採用可能な候補なし（EXEMPT・自動除外のみ）"
+    },
+    {
+      "char": "力",
+      "grade": 1,
+      "reason": "候補なし"
+    },
+    {
+      "char": "丸",
+      "grade": 2,
+      "reason": "候補なし"
+    },
+    {
+      "char": "弓",
+      "grade": 2,
+      "reason": "候補なし"
+    },
+    {
+      "char": "公",
+      "grade": 2,
+      "reason": "候補なし"
+    },
+    {
+      "char": "今",
+      "grade": 2,
+      "reason": "候補なし"
+    },
+    {
+      "char": "市",
+      "grade": 2,
+      "reason": "採用可能な候補なし（EXEMPT・自動除外のみ）"
+    },
+    {
+      "char": "心",
+      "grade": 2,
+      "reason": "採用可能な候補なし（EXEMPT・自動除外のみ）"
+    },
+    {
+      "char": "刀",
+      "grade": 2,
+      "reason": "候補なし"
+    },
+    {
+      "char": "冬",
+      "grade": 2,
+      "reason": "候補なし"
+    },
+    {
+      "char": "内",
+      "grade": 2,
+      "reason": "候補なし"
+    },
+    {
+      "char": "肉",
+      "grade": 2,
+      "reason": "候補なし"
+    },
+    {
+      "char": "父",
+      "grade": 2,
+      "reason": "候補なし"
+    },
+    {
+      "char": "分",
+      "grade": 2,
+      "reason": "候補なし"
+    },
+    {
+      "char": "方",
+      "grade": 2,
+      "reason": "採用可能な候補なし（EXEMPT・自動除外のみ）"
+    },
+    {
+      "char": "万",
+      "grade": 2,
+      "reason": "候補なし"
+    },
+    {
+      "char": "友",
+      "grade": 2,
+      "reason": "候補なし"
+    },
+    {
+      "char": "区",
+      "grade": 3,
+      "reason": "候補なし"
+    },
+    {
+      "char": "衣",
+      "grade": 4,
+      "reason": "採用可能な候補なし（EXEMPT・自動除外のみ）"
+    },
+    {
+      "char": "欠",
+      "grade": 4,
+      "reason": "候補なし"
+    },
+    {
+      "char": "必",
+      "grade": 4,
+      "reason": "採用可能な候補なし（EXEMPT・自動除外のみ）"
+    },
+    {
+      "char": "久",
+      "grade": 5,
+      "reason": "候補なし"
+    },
+    {
+      "char": "布",
+      "grade": 5,
+      "reason": "候補なし"
+    },
+    {
+      "char": "処",
+      "grade": 6,
+      "reason": "候補なし"
+    }
+  ],
+  "grades": {
+    "1": {
+      "file": "grade1.json",
+      "bytes": 1082080,
+      "sha256": "e24aaf9223b6403406871e77975f843b9f84d9a26d0dd962523d8a007963d84d",
+      "recipeCount": 244,
+      "charCount": 67,
+      "tierCount": {
+        "TIER_1_TYPO": 184,
+        "TIER_2_CALLIGRAPHY": 60
+      },
+      "engineCount": {
+        "E_HBAR_PIERCE_CLOSE": 71,
+        "E_STROKE_DETACH": 25,
+        "E_VBAR_PIERCE_CLOSE": 32,
+        "E_HEN_HARAIAGE_FLAT": 16,
+        "E_HBAR_LENGTH_SWAP": 17,
+        "E_VERTICAL_BALANCE": 25,
+        "E_DOT_ADD_REMOVE": 21,
+        "E_HANE_TOME": 11,
+        "E_HEN_TSUKURI_SWAP": 6,
+        "E_KIHEN_LONG_HARAI": 3,
+        "E_RADICAL_ONE_STROKE_DIFF": 3,
+        "E_RIGHT_HARAI_ORIGIN": 4,
+        "E_VERTICAL_SPLIT": 5,
+        "E_SHORT_HARAI_TO_HBAR": 4,
+        "E_TSUKURI_ONE_POINT": 1
+      },
+      "qualityCount": {
+        "review": 126,
+        "ok": 118
+      }
+    },
+    "2": {
+      "file": "grade2.json",
+      "bytes": 4222869,
+      "sha256": "ab093a3071b211bf1de2f85955622a8ac4b1dc20445eb717492e1137919e742f",
+      "recipeCount": 730,
+      "charCount": 145,
+      "tierCount": {
+        "TIER_2_CALLIGRAPHY": 176,
+        "TIER_1_TYPO": 554
+      },
+      "engineCount": {
+        "E_STROKE_DETACH": 82,
+        "E_DOT_ADD_REMOVE": 71,
+        "E_HBAR_PIERCE_CLOSE": 220,
+        "E_HBAR_LENGTH_SWAP": 46,
+        "E_VBAR_PIERCE_CLOSE": 68,
+        "E_VERTICAL_BALANCE": 45,
+        "E_DOT_COUNT": 16,
+        "E_HEN_TSUKURI_SWAP": 51,
+        "E_HANE_TOME": 26,
+        "E_RADICAL_ONE_STROKE_DIFF": 9,
+        "E_SHORT_HARAI_TO_HBAR": 21,
+        "E_TSUKURI_ONE_POINT": 14,
+        "E_RIGHT_HARAI_ORIGIN": 13,
+        "E_HEN_HARAIAGE_FLAT": 29,
+        "E_VERTICAL_SPLIT": 13,
+        "E_LONG_HARAI_CROSS_SHIFT": 5,
+        "E_CROSS_SHIFT": 1
+      },
+      "qualityCount": {
+        "review": 363,
+        "ok": 367
+      }
+    },
+    "3": {
+      "file": "grade3.json",
+      "bytes": 6455553,
+      "sha256": "a398898d77d71f7c355fb5ee31f36c45b247e0d0c176443614380d0d06fecc37",
+      "recipeCount": 1076,
+      "charCount": 199,
+      "tierCount": {
+        "TIER_1_TYPO": 840,
+        "TIER_2_CALLIGRAPHY": 236
+      },
+      "engineCount": {
+        "E_HBAR_PIERCE_CLOSE": 340,
+        "E_VBAR_PIERCE_CLOSE": 105,
+        "E_HBAR_LENGTH_SWAP": 62,
+        "E_VERTICAL_BALANCE": 46,
+        "E_CROSS_SHIFT": 3,
+        "E_STROKE_DETACH": 105,
+        "E_DOT_ADD_REMOVE": 114,
+        "E_TSUKURI_ONE_POINT": 6,
+        "E_HEN_TSUKURI_SWAP": 88,
+        "E_LONG_HARAI_CROSS_SHIFT": 13,
+        "E_SHORT_HARAI_TO_HBAR": 27,
+        "E_HANE_TOME": 38,
+        "E_DOT_COUNT": 15,
+        "E_RIGHT_HARAI_ORIGIN": 28,
+        "E_KIHEN_LONG_HARAI": 10,
+        "E_RADICAL_ONE_STROKE_DIFF": 28,
+        "E_HEN_HARAIAGE_FLAT": 31,
+        "E_VERTICAL_SPLIT": 17
+      },
+      "qualityCount": {
+        "ok": 578,
+        "review": 498
+      }
+    },
+    "4": {
+      "file": "grade4.json",
+      "bytes": 7093457,
+      "sha256": "7c9e9f8fa41eb2c5ba1bbf4f0d6554ae1704a6e9ef5e4b30c1ce26ef61e19508",
+      "recipeCount": 1118,
+      "charCount": 199,
+      "tierCount": {
+        "TIER_1_TYPO": 859,
+        "TIER_2_CALLIGRAPHY": 259
+      },
+      "engineCount": {
+        "E_DOT_ADD_REMOVE": 135,
+        "E_SHORT_HARAI_TO_HBAR": 37,
+        "E_HBAR_PIERCE_CLOSE": 320,
+        "E_RIGHT_HARAI_ORIGIN": 22,
+        "E_HEN_HARAIAGE_FLAT": 43,
+        "E_HBAR_LENGTH_SWAP": 61,
+        "E_VERTICAL_BALANCE": 38,
+        "E_HEN_TSUKURI_SWAP": 104,
+        "E_STROKE_DETACH": 100,
+        "E_TSUKURI_ONE_POINT": 25,
+        "E_VBAR_PIERCE_CLOSE": 95,
+        "E_CROSS_SHIFT": 4,
+        "E_VERTICAL_SPLIT": 17,
+        "E_HANE_TOME": 53,
+        "E_KIHEN_LONG_HARAI": 9,
+        "E_RADICAL_ONE_STROKE_DIFF": 29,
+        "E_DOT_COUNT": 16,
+        "E_LONG_HARAI_CROSS_SHIFT": 10
+      },
+      "qualityCount": {
+        "ok": 638,
+        "review": 480
+      }
+    },
+    "5": {
+      "file": "grade5.json",
+      "bytes": 7606919,
+      "sha256": "2cbb3a81679e890eb64c57a88609fc649750667a644db25f2c577f2f5f5e13fc",
+      "recipeCount": 1156,
+      "charCount": 191,
+      "tierCount": {
+        "TIER_1_TYPO": 882,
+        "TIER_2_CALLIGRAPHY": 274
+      },
+      "engineCount": {
+        "E_RADICAL_ONE_STROKE_DIFF": 24,
+        "E_HBAR_PIERCE_CLOSE": 332,
+        "E_VBAR_PIERCE_CLOSE": 100,
+        "E_HBAR_LENGTH_SWAP": 48,
+        "E_VERTICAL_BALANCE": 50,
+        "E_VERTICAL_SPLIT": 10,
+        "E_HEN_TSUKURI_SWAP": 115,
+        "E_DOT_ADD_REMOVE": 143,
+        "E_STROKE_DETACH": 101,
+        "E_SHORT_HARAI_TO_HBAR": 46,
+        "E_TSUKURI_ONE_POINT": 36,
+        "E_HANE_TOME": 47,
+        "E_CROSS_SHIFT": 6,
+        "E_KIHEN_LONG_HARAI": 7,
+        "E_HEN_HARAIAGE_FLAT": 50,
+        "E_DOT_COUNT": 15,
+        "E_RIGHT_HARAI_ORIGIN": 23,
+        "E_LONG_HARAI_CROSS_SHIFT": 3
+      },
+      "qualityCount": {
+        "ok": 621,
+        "review": 535
+      }
+    },
+    "6": {
+      "file": "grade6.json",
+      "bytes": 7132416,
+      "sha256": "a4bee7ad3f3f9d386de5eb80f82b78c35df1b6f44989c76995548e7fdbaff710",
+      "recipeCount": 1100,
+      "charCount": 190,
+      "tierCount": {
+        "TIER_1_TYPO": 846,
+        "TIER_2_CALLIGRAPHY": 254
+      },
+      "engineCount": {
+        "E_HBAR_PIERCE_CLOSE": 334,
+        "E_VBAR_PIERCE_CLOSE": 93,
+        "E_STROKE_DETACH": 91,
+        "E_HBAR_LENGTH_SWAP": 58,
+        "E_DOT_COUNT": 6,
+        "E_DOT_ADD_REMOVE": 133,
+        "E_SHORT_HARAI_TO_HBAR": 41,
+        "E_HEN_HARAIAGE_FLAT": 41,
+        "E_HEN_TSUKURI_SWAP": 100,
+        "E_HANE_TOME": 49,
+        "E_VERTICAL_BALANCE": 36,
+        "E_CROSS_SHIFT": 10,
+        "E_RADICAL_ONE_STROKE_DIFF": 25,
+        "E_VERTICAL_SPLIT": 8,
+        "E_RIGHT_HARAI_ORIGIN": 30,
+        "E_KIHEN_LONG_HARAI": 7,
+        "E_LONG_HARAI_CROSS_SHIFT": 15,
+        "E_TSUKURI_ONE_POINT": 23
+      },
+      "qualityCount": {
+        "ok": 601,
+        "review": 499
+      }
+    }
+  }
+}

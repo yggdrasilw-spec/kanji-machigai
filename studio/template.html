@@ -69,6 +69,7 @@
   .badge.ok { background: #2e7d4f; }
   .badge.ng { background: #555; }
   .badge.none { background: #a79d83; }
+  .badge.review { background: #7a4d08; }
   .mono { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 11.5px; }
 
   /* ===== タブ1 スタジオ ===== */
@@ -299,6 +300,11 @@
             <option value="all">全て</option><option value="none">未検品</option>
             <option value="ok">採用OK</option><option value="ng">却下NG</option>
           </select></label>
+        <label style="font-weight:700;font-size:12.5px">品質
+          <select id="filterQuality">
+            <option value="all">全て</option><option value="review">要検品のみ</option>
+            <option value="ok">要検品以外</option>
+          </select></label>
         <span id="batchCount" style="font-weight:800;color:#26355e"></span>
       </div>
     </div>
@@ -344,7 +350,8 @@
           <button id="btnExportGrades">学年別JSON</button>
           <button id="btnSaveProgress">途中保存JSON</button>
         </div>
-        <h3>再読み込み（レジューム）</h3>
+        <h3>データセット／途中保存の読み込み</h3>
+        <div style="font-size:11.5px;color:#6b6450;font-weight:700;margin-bottom:5px">Phase 2学年別JSON（gradeN.json）を読み込むと、メタデータと要検品フラグ付きで検品できます。途中保存JSONは検品状態を復元します。</div>
         <div class="row">
           <input type="file" id="resumeFile" accept=".json,application/json" style="max-width:100%">
         </div>

@@ -1,0 +1,285 @@
+{
+  "dataset": "kanji-machigai-phase2",
+  "ok": true,
+  "totalRecipes": 5424,
+  "charsWithRecipes": 991,
+  "coverageRate": 96.6,
+  "missingChars": [
+    {
+      "char": "一",
+      "grade": 1
+    },
+    {
+      "char": "気",
+      "grade": 1
+    },
+    {
+      "char": "九",
+      "grade": 1
+    },
+    {
+      "char": "山",
+      "grade": 1
+    },
+    {
+      "char": "糸",
+      "grade": 1
+    },
+    {
+      "char": "七",
+      "grade": 1
+    },
+    {
+      "char": "出",
+      "grade": 1
+    },
+    {
+      "char": "人",
+      "grade": 1
+    },
+    {
+      "char": "川",
+      "grade": 1
+    },
+    {
+      "char": "二",
+      "grade": 1
+    },
+    {
+      "char": "入",
+      "grade": 1
+    },
+    {
+      "char": "文",
+      "grade": 1
+    },
+    {
+      "char": "力",
+      "grade": 1
+    },
+    {
+      "char": "丸",
+      "grade": 2
+    },
+    {
+      "char": "弓",
+      "grade": 2
+    },
+    {
+      "char": "公",
+      "grade": 2
+    },
+    {
+      "char": "今",
+      "grade": 2
+    },
+    {
+      "char": "市",
+      "grade": 2
+    },
+    {
+      "char": "心",
+      "grade": 2
+    },
+    {
+      "char": "刀",
+      "grade": 2
+    },
+    {
+      "char": "冬",
+      "grade": 2
+    },
+    {
+      "char": "内",
+      "grade": 2
+    },
+    {
+      "char": "肉",
+      "grade": 2
+    },
+    {
+      "char": "父",
+      "grade": 2
+    },
+    {
+      "char": "分",
+      "grade": 2
+    },
+    {
+      "char": "方",
+      "grade": 2
+    },
+    {
+      "char": "万",
+      "grade": 2
+    },
+    {
+      "char": "友",
+      "grade": 2
+    },
+    {
+      "char": "区",
+      "grade": 3
+    },
+    {
+      "char": "衣",
+      "grade": 4
+    },
+    {
+      "char": "欠",
+      "grade": 4
+    },
+    {
+      "char": "必",
+      "grade": 4
+    },
+    {
+      "char": "久",
+      "grade": 5
+    },
+    {
+      "char": "布",
+      "grade": 5
+    },
+    {
+      "char": "処",
+      "grade": 6
+    }
+  ],
+  "tierCount": {
+    "TIER_1_TYPO": 4165,
+    "TIER_2_CALLIGRAPHY": 1259
+  },
+  "gradeTier": {
+    "1": {
+      "TIER_1_TYPO": 184,
+      "TIER_2_CALLIGRAPHY": 60
+    },
+    "2": {
+      "TIER_2_CALLIGRAPHY": 176,
+      "TIER_1_TYPO": 554
+    },
+    "3": {
+      "TIER_1_TYPO": 840,
+      "TIER_2_CALLIGRAPHY": 236
+    },
+    "4": {
+      "TIER_1_TYPO": 859,
+      "TIER_2_CALLIGRAPHY": 259
+    },
+    "5": {
+      "TIER_1_TYPO": 882,
+      "TIER_2_CALLIGRAPHY": 274
+    },
+    "6": {
+      "TIER_1_TYPO": 846,
+      "TIER_2_CALLIGRAPHY": 254
+    }
+  },
+  "engineCount": {
+    "E_HBAR_PIERCE_CLOSE": 1617,
+    "E_STROKE_DETACH": 504,
+    "E_VBAR_PIERCE_CLOSE": 493,
+    "E_HEN_HARAIAGE_FLAT": 210,
+    "E_HBAR_LENGTH_SWAP": 292,
+    "E_VERTICAL_BALANCE": 240,
+    "E_DOT_ADD_REMOVE": 617,
+    "E_HANE_TOME": 224,
+    "E_HEN_TSUKURI_SWAP": 464,
+    "E_KIHEN_LONG_HARAI": 36,
+    "E_RADICAL_ONE_STROKE_DIFF": 118,
+    "E_RIGHT_HARAI_ORIGIN": 120,
+    "E_VERTICAL_SPLIT": 70,
+    "E_SHORT_HARAI_TO_HBAR": 176,
+    "E_TSUKURI_ONE_POINT": 105,
+    "E_DOT_COUNT": 68,
+    "E_LONG_HARAI_CROSS_SHIFT": 46,
+    "E_CROSS_SHIFT": 24
+  },
+  "fileStats": {
+    "1": {
+      "bytes": 1082080,
+      "recipeCount": 244,
+      "charCount": 67
+    },
+    "2": {
+      "bytes": 4222869,
+      "recipeCount": 730,
+      "charCount": 145
+    },
+    "3": {
+      "bytes": 6455553,
+      "recipeCount": 1076,
+      "charCount": 199
+    },
+    "4": {
+      "bytes": 7093457,
+      "recipeCount": 1118,
+      "charCount": 199
+    },
+    "5": {
+      "bytes": 7606919,
+      "recipeCount": 1156,
+      "charCount": 191
+    },
+    "6": {
+      "bytes": 7132416,
+      "recipeCount": 1100,
+      "charCount": 190
+    }
+  },
+  "exemptExcluded": 232,
+  "autoExcluded": 2,
+  "autoExcludedByReason": {
+    "同一要素の左右入替／変形量が大きい": 2
+  },
+  "reviewCount": 2501,
+  "reviewReasons": {
+    "横画突き抜けは検出が広い": 825,
+    "検出スコアが低い": 1698,
+    "接筆離れは検出が広い": 504,
+    "変形量が小さい": 91,
+    "縦画バランスは検出が広い": 240,
+    "お医者さん操作のドラッグ距離が短い": 111,
+    "変形量が大きい": 668,
+    "交差ずれは検出が広い": 24
+  },
+  "sentenceTotal": 5564,
+  "fallbackSentences": 0,
+  "maxDeviationPx": -1.73,
+  "sentenceSets": 12,
+  "wordbankStats": {
+    "1": {
+      "entries": 80,
+      "expected": 80,
+      "missing": ""
+    },
+    "2": {
+      "entries": 160,
+      "expected": 160,
+      "missing": ""
+    },
+    "3": {
+      "entries": 200,
+      "expected": 200,
+      "missing": ""
+    },
+    "4": {
+      "entries": 202,
+      "expected": 202,
+      "missing": ""
+    },
+    "5": {
+      "entries": 193,
+      "expected": 193,
+      "missing": ""
+    },
+    "6": {
+      "entries": 191,
+      "expected": 191,
+      "missing": ""
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

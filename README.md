@@ -8,7 +8,7 @@
 |---|---|---|
 | 0 | 統一レシピJSONスキーマ＋例外ガード辞書v2＋サンプル3字 | **完了** |
 | 1 | 全エンジン統合スタジオv3（生成・1,026字バッチ検品） | **完了** |
-| 2 | 1,026字バッチ生成＋メタデータ自動付与＋品質チェッカー | 次 |
+| 2 | 1,026字バッチ生成＋メタデータ自動付与＋品質チェッカー | **完了** |
 | 3 | 児童向け5モード（画タップ／かんじお医者さん／赤ペン先生／16マス・ニセモノ探し／じわじわアハ） | |
 | 4 | 5モード全部のせ統合＋配布用単一HTML書き出し | |
 
@@ -24,6 +24,11 @@
 - `data/engine_registry_v1.json` 正規エンジンID台帳（生成18種＋ガード専用タグ）
 - `data/exception_guard_v2.json` 例外ガード辞書v2（39ルール）
 - `data/sample_recipes_v1.json` Phase 0サンプル3字（作・黒・春）
+- `data/recipes/` Phase 2学年別レシピJSON（grade1〜6）＋manifest・除外ログ・品質レポート
+- `data/sentences/` ワードバンク（対象漢字ごとの語・読み・例文）＋赤ペン先生用短文セット
+- `tools/dataset_checker.html` データセット集計チェッカー（ブラウザ用、外部送信なし）
+- `docs/phase2-dataset.md` Phase 2パイプラインと検品の運用手順
+- `docs/phase2-quality-report.md` 品質レポート（自動生成）
 - `scripts/` 取得・生成・検証スクリプト（外部依存なし）
 - `docs/engine-id-mapping.md` 旧エンジンIDとの対応表
 - `studio/template.html`＋`studio/core.js`（エンジン核）＋`studio/app.js`（UI） スタジオv3のソース
@@ -33,6 +38,7 @@
 - `src/` Phase 3以降の開発
 
 ビルド：`python3 scripts/build_studio.py`
+Phase 2パイプライン：`node scripts/batch_generate_1026.mjs` → `node scripts/merge_sentences.mjs --write` → `node scripts/validate_dataset.mjs`（詳細は `docs/phase2-dataset.md`）
 検証：`python3 scripts/validate_schema.py`（スキーマ準拠・誤爆テスト・1,026字充足）、
 `node verify/coverage_check.mjs`（全1,026字候補生成・NaN/枠外・カバレッジ）、
 `node verify/browser_check.mjs`（1366×768で3タブ操作・コンソールエラー・1画面収まり）

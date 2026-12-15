@@ -1,0 +1,805 @@
+{
+  "grade": 2,
+  "entries": {
+    "引": {
+      "word": "引く",
+      "reading": "ひく",
+      "sentence": "つなを みんなで 引いた。"
+    },
+    "羽": {
+      "word": "羽",
+      "reading": "はね",
+      "sentence": "鳥の 羽が おちて いた。"
+    },
+    "雲": {
+      "word": "雲",
+      "reading": "くも",
+      "sentence": "空に 白い 雲が ある。"
+    },
+    "園": {
+      "word": "公園",
+      "reading": "こうえん",
+      "sentence": "公園で みんなで あそんだ。"
+    },
+    "遠": {
+      "word": "遠い",
+      "reading": "とおい",
+      "sentence": "遠い 山が 見えて いる。"
+    },
+    "何": {
+      "word": "何",
+      "reading": "なに",
+      "sentence": "これは 何ですかと きいた。"
+    },
+    "科": {
+      "word": "理科",
+      "reading": "りか",
+      "sentence": "理科の じゅぎょうが すきだ。"
+    },
+    "夏": {
+      "word": "夏",
+      "reading": "なつ",
+      "sentence": "夏は とても あつい。"
+    },
+    "家": {
+      "word": "家",
+      "reading": "いえ",
+      "sentence": "家に かえって ごはんを たべた。"
+    },
+    "歌": {
+      "word": "歌",
+      "reading": "うた",
+      "sentence": "みんなで 歌を うたった。"
+    },
+    "画": {
+      "word": "画用紙",
+      "reading": "がようし",
+      "sentence": "画用紙に 絵を かいた。"
+    },
+    "回": {
+      "word": "回る",
+      "reading": "まわる",
+      "sentence": "こまが くるくる 回って いる。"
+    },
+    "会": {
+      "word": "会う",
+      "reading": "あう",
+      "sentence": "友だちに 学校で 会った。"
+    },
+    "海": {
+      "word": "海",
+      "reading": "うみ",
+      "sentence": "海で およいで あそんだ。"
+    },
+    "絵": {
+      "word": "絵",
+      "reading": "え",
+      "sentence": "絵を かいて かべに はった。"
+    },
+    "外": {
+      "word": "外",
+      "reading": "そと",
+      "sentence": "外で 犬と あそんだ。"
+    },
+    "角": {
+      "word": "角",
+      "reading": "かど",
+      "sentence": "道の 角を まがった。"
+    },
+    "楽": {
+      "word": "楽しい",
+      "reading": "たのしい",
+      "sentence": "楽しい 一日だった。"
+    },
+    "活": {
+      "word": "生活",
+      "reading": "せいかつ",
+      "sentence": "毎日の 生活を 大切に する。"
+    },
+    "間": {
+      "word": "間",
+      "reading": "あいだ",
+      "sentence": "木と 木の 間に 鳥が いる。"
+    },
+    "丸": {
+      "word": "丸い",
+      "reading": "まるい",
+      "sentence": "丸い 玉を ころがした。"
+    },
+    "岩": {
+      "word": "岩",
+      "reading": "いわ",
+      "sentence": "大きな 岩に のぼった。"
+    },
+    "顔": {
+      "word": "顔",
+      "reading": "かお",
+      "sentence": "顔を あらって さっぱりした。"
+    },
+    "汽": {
+      "word": "汽車",
+      "reading": "きしゃ",
+      "sentence": "汽車が 走って きた。"
+    },
+    "記": {
+      "word": "日記",
+      "reading": "にっき",
+      "sentence": "日記を 毎日 かいて いる。"
+    },
+    "帰": {
+      "word": "帰る",
+      "reading": "かえる",
+      "sentence": "家に 帰って 手を あらった。"
+    },
+    "弓": {
+      "word": "弓",
+      "reading": "ゆみ",
+      "sentence": "弓を ひいて 矢を はなった。"
+    },
+    "牛": {
+      "word": "牛",
+      "reading": "うし",
+      "sentence": "牛が 草を たべて いる。"
+    },
+    "魚": {
+      "word": "魚",
+      "reading": "さかな",
+      "sentence": "川で 魚を つかまえた。"
+    },
+    "京": {
+      "word": "東京",
+      "reading": "とうきょう",
+      "sentence": "東京へ 電車で いった。"
+    },
+    "強": {
+      "word": "強い",
+      "reading": "つよい",
+      "sentence": "風が 強く ふいて いる。"
+    },
+    "教": {
+      "word": "教える",
+      "reading": "おしえる",
+      "sentence": "先生が 字を 教えて くれた。"
+    },
+    "近": {
+      "word": "近い",
+      "reading": "ちかい",
+      "sentence": "学校は 家から 近い。"
+    },
+    "兄": {
+      "word": "兄",
+      "reading": "あに",
+      "sentence": "兄と いっしょに あそんだ。"
+    },
+    "形": {
+      "word": "形",
+      "reading": "かたち",
+      "sentence": "丸い 形を かいた。"
+    },
+    "計": {
+      "word": "時計",
+      "reading": "とけい",
+      "sentence": "時計を 見て 時間を たしかめた。"
+    },
+    "元": {
+      "word": "元気",
+      "reading": "げんき",
+      "sentence": "元気に あいさつを した。"
+    },
+    "言": {
+      "word": "言う",
+      "reading": "いう",
+      "sentence": "ありがとうと 言った。"
+    },
+    "原": {
+      "word": "原っぱ",
+      "reading": "はらっぱ",
+      "sentence": "原っぱで 花を つんだ。"
+    },
+    "戸": {
+      "word": "戸",
+      "reading": "と",
+      "sentence": "戸を あけて 外に 出た。"
+    },
+    "古": {
+      "word": "古い",
+      "reading": "ふるい",
+      "sentence": "古い 本を よんだ。"
+    },
+    "午": {
+      "word": "午後",
+      "reading": "ごご",
+      "sentence": "午後に 公園へ いった。"
+    },
+    "後": {
+      "word": "後ろ",
+      "reading": "うしろ",
+      "sentence": "後ろを ふりかえって 見た。"
+    },
+    "語": {
+      "word": "国語",
+      "reading": "こくご",
+      "sentence": "国語の 本を よんだ。"
+    },
+    "工": {
+      "word": "工作",
+      "reading": "こうさく",
+      "sentence": "工作で 船を つくった。"
+    },
+    "公": {
+      "word": "公園",
+      "reading": "こうえん",
+      "sentence": "公園の 木が 大きい。"
+    },
+    "広": {
+      "word": "広い",
+      "reading": "ひろい",
+      "sentence": "広い 野原で はしった。"
+    },
+    "交": {
+      "word": "交わる",
+      "reading": "まじわる",
+      "sentence": "道が 交わる ところで まつ。"
+    },
+    "光": {
+      "word": "光",
+      "reading": "ひかり",
+      "sentence": "光が へやに さしこんだ。"
+    },
+    "考": {
+      "word": "考える",
+      "reading": "かんがえる",
+      "sentence": "答えを よく 考えた。"
+    },
+    "行": {
+      "word": "行く",
+      "reading": "いく",
+      "sentence": "学校へ 歩いて 行く。"
+    },
+    "高": {
+      "word": "高い",
+      "reading": "たかい",
+      "sentence": "高い 山に のぼった。"
+    },
+    "黄": {
+      "word": "黄色",
+      "reading": "きいろ",
+      "sentence": "黄色の 花が さいた。"
+    },
+    "合": {
+      "word": "合う",
+      "reading": "あう",
+      "sentence": "答えが 合って うれしい。"
+    },
+    "谷": {
+      "word": "谷",
+      "reading": "たに",
+      "sentence": "谷に 川が ながれて いる。"
+    },
+    "国": {
+      "word": "国",
+      "reading": "くに",
+      "sentence": "国を 大切に 思う。"
+    },
+    "黒": {
+      "word": "黒い",
+      "reading": "くろい",
+      "sentence": "黒い 犬が はしって いる。"
+    },
+    "今": {
+      "word": "今",
+      "reading": "いま",
+      "sentence": "今から 学校へ いく。"
+    },
+    "才": {
+      "word": "天才",
+      "reading": "てんさい",
+      "sentence": "天才と 言われて うれしい。"
+    },
+    "細": {
+      "word": "細い",
+      "reading": "ほそい",
+      "sentence": "細い 糸を むすんだ。"
+    },
+    "作": {
+      "word": "作る",
+      "reading": "つくる",
+      "sentence": "紙で 船を 作った。"
+    },
+    "算": {
+      "word": "算数",
+      "reading": "さんすう",
+      "sentence": "算数を たのしく べんきょうした。"
+    },
+    "止": {
+      "word": "止まる",
+      "reading": "とまる",
+      "sentence": "車が 道で 止まった。"
+    },
+    "市": {
+      "word": "市",
+      "reading": "し",
+      "sentence": "市に 大きな 公園が ある。"
+    },
+    "矢": {
+      "word": "矢",
+      "reading": "や",
+      "sentence": "矢が まとに あたった。"
+    },
+    "姉": {
+      "word": "姉",
+      "reading": "あね",
+      "sentence": "姉と いっしょに 歌を うたった。"
+    },
+    "思": {
+      "word": "思う",
+      "reading": "おもう",
+      "sentence": "明日は 晴れると 思う。"
+    },
+    "紙": {
+      "word": "紙",
+      "reading": "かみ",
+      "sentence": "紙に 絵を かいた。"
+    },
+    "寺": {
+      "word": "寺",
+      "reading": "てら",
+      "sentence": "寺の 前で 手を あわせた。"
+    },
+    "自": {
+      "word": "自分",
+      "reading": "じぶん",
+      "sentence": "自分の 力で やって みた。"
+    },
+    "時": {
+      "word": "時間",
+      "reading": "じかん",
+      "sentence": "時間に おくれない ように する。"
+    },
+    "室": {
+      "word": "教室",
+      "reading": "きょうしつ",
+      "sentence": "教室で 本を よんだ。"
+    },
+    "社": {
+      "word": "会社",
+      "reading": "かいしゃ",
+      "sentence": "父は 会社で はたらいて いる。"
+    },
+    "弱": {
+      "word": "弱い",
+      "reading": "よわい",
+      "sentence": "風が 弱く なって きた。"
+    },
+    "首": {
+      "word": "首",
+      "reading": "くび",
+      "sentence": "首を まわして うんどうした。"
+    },
+    "秋": {
+      "word": "秋",
+      "reading": "あき",
+      "sentence": "秋は 木が 赤く なる。"
+    },
+    "週": {
+      "word": "今週",
+      "reading": "こんしゅう",
+      "sentence": "今週は 雨が 多い。"
+    },
+    "春": {
+      "word": "春",
+      "reading": "はる",
+      "sentence": "春に 花が たくさん さく。"
+    },
+    "書": {
+      "word": "書く",
+      "reading": "かく",
+      "sentence": "名前を 紙に 書いた。"
+    },
+    "少": {
+      "word": "少ない",
+      "reading": "すくない",
+      "sentence": "今日は 人が 少ない。"
+    },
+    "場": {
+      "word": "広場",
+      "reading": "ひろば",
+      "sentence": "広場で みんなで あそんだ。"
+    },
+    "色": {
+      "word": "色",
+      "reading": "いろ",
+      "sentence": "青い 色の 花が さいた。"
+    },
+    "食": {
+      "word": "食べる",
+      "reading": "たべる",
+      "sentence": "朝ごはんを 食べた。"
+    },
+    "心": {
+      "word": "心",
+      "reading": "こころ",
+      "sentence": "心を こめて 手紙を 書いた。"
+    },
+    "新": {
+      "word": "新しい",
+      "reading": "あたらしい",
+      "sentence": "新しい 本を 買った。"
+    },
+    "親": {
+      "word": "親",
+      "reading": "おや",
+      "sentence": "親に ありがとうと 言った。"
+    },
+    "図": {
+      "word": "図",
+      "reading": "ず",
+      "sentence": "図を 見て 考えた。"
+    },
+    "数": {
+      "word": "数",
+      "reading": "かず",
+      "sentence": "数を かぞえて 書いた。"
+    },
+    "西": {
+      "word": "西",
+      "reading": "にし",
+      "sentence": "西の 空が 赤く なった。"
+    },
+    "声": {
+      "word": "声",
+      "reading": "こえ",
+      "sentence": "大きな 声で 歌を うたった。"
+    },
+    "星": {
+      "word": "星",
+      "reading": "ほし",
+      "sentence": "夜空に 星が ひかって いる。"
+    },
+    "晴": {
+      "word": "晴れる",
+      "reading": "はれる",
+      "sentence": "明日は 晴れると いいな。"
+    },
+    "切": {
+      "word": "切る",
+      "reading": "きる",
+      "sentence": "紙を はさみで 切った。"
+    },
+    "雪": {
+      "word": "雪",
+      "reading": "ゆき",
+      "sentence": "雪が たくさん ふって きた。"
+    },
+    "船": {
+      "word": "船",
+      "reading": "ふね",
+      "sentence": "船が 海を すすんで いる。"
+    },
+    "線": {
+      "word": "線",
+      "reading": "せん",
+      "sentence": "まっすぐな 線を ひいた。"
+    },
+    "前": {
+      "word": "前",
+      "reading": "まえ",
+      "sentence": "家の 前に 花が ある。"
+    },
+    "組": {
+      "word": "組む",
+      "reading": "くむ",
+      "sentence": "手を 組んで 考えた。"
+    },
+    "走": {
+      "word": "走る",
+      "reading": "はしる",
+      "sentence": "広場を 走って まわった。"
+    },
+    "多": {
+      "word": "多い",
+      "reading": "おおい",
+      "sentence": "今日は 人が 多い。"
+    },
+    "太": {
+      "word": "太い",
+      "reading": "ふとい",
+      "sentence": "太い 木が 立って いる。"
+    },
+    "体": {
+      "word": "体",
+      "reading": "からだ",
+      "sentence": "体を うごかして あそんだ。"
+    },
+    "台": {
+      "word": "台",
+      "reading": "だい",
+      "sentence": "台の 上に 本を おいた。"
+    },
+    "地": {
+      "word": "地",
+      "reading": "ち",
+      "sentence": "しっかり 地に 足を つけた。"
+    },
+    "池": {
+      "word": "池",
+      "reading": "いけ",
+      "sentence": "池に 魚が およいで いる。"
+    },
+    "知": {
+      "word": "知る",
+      "reading": "しる",
+      "sentence": "新しい ことを 知った。"
+    },
+    "茶": {
+      "word": "お茶",
+      "reading": "おちゃ",
+      "sentence": "お茶を のんで 休んだ。"
+    },
+    "昼": {
+      "word": "昼",
+      "reading": "ひる",
+      "sentence": "昼に ごはんを 食べた。"
+    },
+    "長": {
+      "word": "長い",
+      "reading": "ながい",
+      "sentence": "長い 道を 歩いた。"
+    },
+    "鳥": {
+      "word": "鳥",
+      "reading": "とり",
+      "sentence": "鳥が 空を とんで いる。"
+    },
+    "朝": {
+      "word": "朝",
+      "reading": "あさ",
+      "sentence": "朝に 早く おきた。"
+    },
+    "直": {
+      "word": "直す",
+      "reading": "なおす",
+      "sentence": "まちがいを 直して 書いた。"
+    },
+    "通": {
+      "word": "通る",
+      "reading": "とおる",
+      "sentence": "道を 車が 通って いる。"
+    },
+    "弟": {
+      "word": "弟",
+      "reading": "おとうと",
+      "sentence": "弟と いっしょに あそんだ。"
+    },
+    "店": {
+      "word": "店",
+      "reading": "みせ",
+      "sentence": "店で おかしを 買った。"
+    },
+    "点": {
+      "word": "点",
+      "reading": "てん",
+      "sentence": "点を 線で むすんだ。"
+    },
+    "電": {
+      "word": "電車",
+      "reading": "でんしゃ",
+      "sentence": "電車に のって 出かけた。"
+    },
+    "刀": {
+      "word": "刀",
+      "reading": "かたな",
+      "sentence": "刀を さやに おさめた。"
+    },
+    "冬": {
+      "word": "冬",
+      "reading": "ふゆ",
+      "sentence": "冬は 雪が たくさん ふる。"
+    },
+    "当": {
+      "word": "当たる",
+      "reading": "あたる",
+      "sentence": "矢が まとに 当たった。"
+    },
+    "東": {
+      "word": "東",
+      "reading": "ひがし",
+      "sentence": "東の 空が 明るく なった。"
+    },
+    "答": {
+      "word": "答える",
+      "reading": "こたえる",
+      "sentence": "しつもんに はっきり 答えた。"
+    },
+    "頭": {
+      "word": "頭",
+      "reading": "あたま",
+      "sentence": "頭を さげて あいさつした。"
+    },
+    "同": {
+      "word": "同じ",
+      "reading": "おなじ",
+      "sentence": "同じ 色の ぼうしを かぶった。"
+    },
+    "道": {
+      "word": "道",
+      "reading": "みち",
+      "sentence": "道を まっすぐ 歩いた。"
+    },
+    "読": {
+      "word": "読む",
+      "reading": "よむ",
+      "sentence": "本を 声に 出して 読んだ。"
+    },
+    "内": {
+      "word": "内",
+      "reading": "うち",
+      "sentence": "はこの 内に 本が ある。"
+    },
+    "南": {
+      "word": "南",
+      "reading": "みなみ",
+      "sentence": "南から 光が 入って くる。"
+    },
+    "肉": {
+      "word": "肉",
+      "reading": "にく",
+      "sentence": "肉を やいて 食べた。"
+    },
+    "馬": {
+      "word": "馬",
+      "reading": "うま",
+      "sentence": "馬が 野原を 走って いる。"
+    },
+    "売": {
+      "word": "売る",
+      "reading": "うる",
+      "sentence": "店で 花を 売って いる。"
+    },
+    "買": {
+      "word": "買う",
+      "reading": "かう",
+      "sentence": "店で 本を 買った。"
+    },
+    "麦": {
+      "word": "麦",
+      "reading": "むぎ",
+      "sentence": "麦が 風に ゆれて いる。"
+    },
+    "半": {
+      "word": "半分",
+      "reading": "はんぶん",
+      "sentence": "りんごを 半分に 切った。"
+    },
+    "番": {
+      "word": "一番",
+      "reading": "いちばん",
+      "sentence": "一番に 学校へ ついた。"
+    },
+    "父": {
+      "word": "父",
+      "reading": "ちち",
+      "sentence": "父と いっしょに 歩いた。"
+    },
+    "風": {
+      "word": "風",
+      "reading": "かぜ",
+      "sentence": "風が 木を ゆらして いる。"
+    },
+    "分": {
+      "word": "分ける",
+      "reading": "わける",
+      "sentence": "おかしを みんなで 分けた。"
+    },
+    "聞": {
+      "word": "聞く",
+      "reading": "きく",
+      "sentence": "音楽を 聞いて うたった。"
+    },
+    "米": {
+      "word": "米",
+      "reading": "こめ",
+      "sentence": "米を といで ごはんを たく。"
+    },
+    "歩": {
+      "word": "歩く",
+      "reading": "あるく",
+      "sentence": "学校まで 歩いて いく。"
+    },
+    "母": {
+      "word": "母",
+      "reading": "はは",
+      "sentence": "母に 手紙を 書いた。"
+    },
+    "方": {
+      "word": "方",
+      "reading": "ほう",
+      "sentence": "右の 方へ まがった。"
+    },
+    "北": {
+      "word": "北",
+      "reading": "きた",
+      "sentence": "北の 山に 雪が ある。"
+    },
+    "毎": {
+      "word": "毎日",
+      "reading": "まいにち",
+      "sentence": "毎日 本を 読んで いる。"
+    },
+    "妹": {
+      "word": "妹",
+      "reading": "いもうと",
+      "sentence": "妹と いっしょに 絵を かいた。"
+    },
+    "万": {
+      "word": "万",
+      "reading": "まん",
+      "sentence": "一万まで 数を かぞえた。"
+    },
+    "明": {
+      "word": "明るい",
+      "reading": "あかるい",
+      "sentence": "明るい へやで 本を 読んだ。"
+    },
+    "鳴": {
+      "word": "鳴く",
+      "reading": "なく",
+      "sentence": "鳥が 木の 上で 鳴いて いる。"
+    },
+    "毛": {
+      "word": "毛",
+      "reading": "け",
+      "sentence": "犬の 毛が ふわふわだ。"
+    },
+    "門": {
+      "word": "門",
+      "reading": "もん",
+      "sentence": "門を あけて 中に 入った。"
+    },
+    "夜": {
+      "word": "夜",
+      "reading": "よる",
+      "sentence": "夜に 星が 見えた。"
+    },
+    "野": {
+      "word": "野原",
+      "reading": "のはら",
+      "sentence": "野原に 花が さいた。"
+    },
+    "友": {
+      "word": "友だち",
+      "reading": "ともだち",
+      "sentence": "友だちと いっしょに あそんだ。"
+    },
+    "用": {
+      "word": "用いる",
+      "reading": "もちいる",
+      "sentence": "はさみを 用いて 紙を 切った。"
+    },
+    "曜": {
+      "word": "曜日",
+      "reading": "ようび",
+      "sentence": "今日の 曜日を たしかめた。"
+    },
+    "来": {
+      "word": "来る",
+      "reading": "くる",
+      "sentence": "友だちが 家に 来た。"
+    },
+    "里": {
+      "word": "里山",
+      "reading": "さとやま",
+      "sentence": "里山に 木が たくさん ある。"
+    },
+    "理": {
+      "word": "理科",
+      "reading": "りか",
+      "sentence": "理科で 虫を しらべた。"
+    },
+    "話": {
+      "word": "話",
+      "reading": "はなし",
+      "sentence": "先生の 話を 聞いた。"
+    }
+  }
+}

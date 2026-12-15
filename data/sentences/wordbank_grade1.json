@@ -1,0 +1,405 @@
+{
+  "grade": 1,
+  "entries": {
+    "一": {
+      "word": "一つ",
+      "reading": "ひとつ",
+      "sentence": "りんごが 一つ ある。"
+    },
+    "右": {
+      "word": "右手",
+      "reading": "みぎて",
+      "sentence": "右手を たかく あげよう。"
+    },
+    "雨": {
+      "word": "雨",
+      "reading": "あめ",
+      "sentence": "雨が たくさん ふって きた。"
+    },
+    "円": {
+      "word": "百円",
+      "reading": "ひゃくえん",
+      "sentence": "百円を おかあさんに もらった。"
+    },
+    "王": {
+      "word": "王さま",
+      "reading": "おうさま",
+      "sentence": "王さまが おしろに やって きた。"
+    },
+    "音": {
+      "word": "音",
+      "reading": "おと",
+      "sentence": "大きな 音が きこえて きた。"
+    },
+    "下": {
+      "word": "下",
+      "reading": "した",
+      "sentence": "つくえの 下に 本が ある。"
+    },
+    "火": {
+      "word": "火",
+      "reading": "ひ",
+      "sentence": "ろうそくに 火を つけた。"
+    },
+    "花": {
+      "word": "花",
+      "reading": "はな",
+      "sentence": "にわに 花が さいて いる。"
+    },
+    "貝": {
+      "word": "貝",
+      "reading": "かい",
+      "sentence": "うみで 貝を ひろった。"
+    },
+    "学": {
+      "word": "学校",
+      "reading": "がっこう",
+      "sentence": "あした 学校へ いく。"
+    },
+    "気": {
+      "word": "気",
+      "reading": "き",
+      "sentence": "すぐに 気が ついた。"
+    },
+    "九": {
+      "word": "九つ",
+      "reading": "ここのつ",
+      "sentence": "みかんが 九つ ある。"
+    },
+    "休": {
+      "word": "休む",
+      "reading": "やすむ",
+      "sentence": "きょうは ゆっくり 休む。"
+    },
+    "玉": {
+      "word": "玉",
+      "reading": "たま",
+      "sentence": "あかい 玉を ころがした。"
+    },
+    "金": {
+      "word": "金",
+      "reading": "きん",
+      "sentence": "金の たまが ひかって いる。"
+    },
+    "空": {
+      "word": "空",
+      "reading": "そら",
+      "sentence": "空が 青く ひろがって いる。"
+    },
+    "月": {
+      "word": "月",
+      "reading": "つき",
+      "sentence": "よるに 月が でて きた。"
+    },
+    "犬": {
+      "word": "犬",
+      "reading": "いぬ",
+      "sentence": "犬が にわを はしって いる。"
+    },
+    "見": {
+      "word": "見る",
+      "reading": "みる",
+      "sentence": "そらを じっと 見る。"
+    },
+    "五": {
+      "word": "五つ",
+      "reading": "いつつ",
+      "sentence": "ほんが 五つ ならんで いる。"
+    },
+    "口": {
+      "word": "口",
+      "reading": "くち",
+      "sentence": "大きく 口を あけた。"
+    },
+    "校": {
+      "word": "学校",
+      "reading": "がっこう",
+      "sentence": "学校で みんなで あそんだ。"
+    },
+    "左": {
+      "word": "左手",
+      "reading": "ひだりて",
+      "sentence": "左手を たかく あげよう。"
+    },
+    "三": {
+      "word": "三つ",
+      "reading": "みっつ",
+      "sentence": "りんごが 三つ ならんで いる。"
+    },
+    "山": {
+      "word": "山",
+      "reading": "やま",
+      "sentence": "山に のぼって そらを 見た。"
+    },
+    "子": {
+      "word": "子ども",
+      "reading": "こども",
+      "sentence": "子どもが にわで あそぶ。"
+    },
+    "四": {
+      "word": "四つ",
+      "reading": "よっつ",
+      "sentence": "みかんが 四つ ならんで いる。"
+    },
+    "糸": {
+      "word": "糸",
+      "reading": "いと",
+      "sentence": "あかい 糸を ひっぱった。"
+    },
+    "字": {
+      "word": "字",
+      "reading": "じ",
+      "sentence": "かみに 字を かいた。"
+    },
+    "耳": {
+      "word": "耳",
+      "reading": "みみ",
+      "sentence": "しずかに 耳を すました。"
+    },
+    "七": {
+      "word": "七つ",
+      "reading": "ななつ",
+      "sentence": "ほんが 七つ ならんで いる。"
+    },
+    "車": {
+      "word": "車",
+      "reading": "くるま",
+      "sentence": "あかい 車が とまった。"
+    },
+    "手": {
+      "word": "手",
+      "reading": "て",
+      "sentence": "せっけんで 手を あらった。"
+    },
+    "十": {
+      "word": "十",
+      "reading": "とお",
+      "sentence": "かずを 十まで かぞえた。"
+    },
+    "出": {
+      "word": "出る",
+      "reading": "でる",
+      "sentence": "いそいで そとへ 出た。"
+    },
+    "女": {
+      "word": "女の子",
+      "reading": "おんなのこ",
+      "sentence": "女の子が わらって いる。"
+    },
+    "小": {
+      "word": "小さい",
+      "reading": "ちいさい",
+      "sentence": "小さい 犬が ないて いる。"
+    },
+    "上": {
+      "word": "上",
+      "reading": "うえ",
+      "sentence": "つくえの 上に 本が ある。"
+    },
+    "森": {
+      "word": "森",
+      "reading": "もり",
+      "sentence": "森へ みんなで いった。"
+    },
+    "人": {
+      "word": "人",
+      "reading": "ひと",
+      "sentence": "たくさんの 人が あつまった。"
+    },
+    "水": {
+      "word": "水",
+      "reading": "みず",
+      "sentence": "つめたい 水を のんだ。"
+    },
+    "正": {
+      "word": "正しい",
+      "reading": "ただしい",
+      "sentence": "正しい こたえを かいた。"
+    },
+    "生": {
+      "word": "生きる",
+      "reading": "いきる",
+      "sentence": "さかなが 生きて およいで いる。"
+    },
+    "青": {
+      "word": "青い",
+      "reading": "あおい",
+      "sentence": "青い 空が ひろがって いる。"
+    },
+    "夕": {
+      "word": "夕日",
+      "reading": "ゆうひ",
+      "sentence": "夕日が 山に しずんだ。"
+    },
+    "石": {
+      "word": "石",
+      "reading": "いし",
+      "sentence": "大きな 石を ひろった。"
+    },
+    "赤": {
+      "word": "赤い",
+      "reading": "あかい",
+      "sentence": "赤い 花が さいて いる。"
+    },
+    "千": {
+      "word": "千円",
+      "reading": "せんえん",
+      "sentence": "千円を おとうさんに もらった。"
+    },
+    "川": {
+      "word": "川",
+      "reading": "かわ",
+      "sentence": "川で みんなで あそんだ。"
+    },
+    "先": {
+      "word": "先生",
+      "reading": "せんせい",
+      "sentence": "先生が へやに きた。"
+    },
+    "早": {
+      "word": "早い",
+      "reading": "はやい",
+      "sentence": "早い じかんに おきた。"
+    },
+    "草": {
+      "word": "草",
+      "reading": "くさ",
+      "sentence": "草が たくさん のびて いる。"
+    },
+    "足": {
+      "word": "足",
+      "reading": "あし",
+      "sentence": "はしって 足が いたい。"
+    },
+    "村": {
+      "word": "村",
+      "reading": "むら",
+      "sentence": "村に たくさんの 人が すむ。"
+    },
+    "大": {
+      "word": "大きい",
+      "reading": "おおきい",
+      "sentence": "大きい 犬が はしって いる。"
+    },
+    "男": {
+      "word": "男の子",
+      "reading": "おとこのこ",
+      "sentence": "男の子が はしって いる。"
+    },
+    "竹": {
+      "word": "竹",
+      "reading": "たけ",
+      "sentence": "竹が まっすぐ のびて いる。"
+    },
+    "中": {
+      "word": "中",
+      "reading": "なか",
+      "sentence": "はこの 中に 本が ある。"
+    },
+    "虫": {
+      "word": "虫",
+      "reading": "むし",
+      "sentence": "虫が 空を とんで いる。"
+    },
+    "町": {
+      "word": "町",
+      "reading": "まち",
+      "sentence": "町へ かいものに いった。"
+    },
+    "天": {
+      "word": "天気",
+      "reading": "てんき",
+      "sentence": "きょうは 天気が いい。"
+    },
+    "田": {
+      "word": "田んぼ",
+      "reading": "たんぼ",
+      "sentence": "田んぼに 水が たまって いる。"
+    },
+    "土": {
+      "word": "土",
+      "reading": "つち",
+      "sentence": "にわの 土を ほった。"
+    },
+    "二": {
+      "word": "二つ",
+      "reading": "ふたつ",
+      "sentence": "りんごが 二つ ならんで いる。"
+    },
+    "日": {
+      "word": "日",
+      "reading": "ひ",
+      "sentence": "日が 山から のぼった。"
+    },
+    "入": {
+      "word": "入る",
+      "reading": "はいる",
+      "sentence": "へやの 中に 入った。"
+    },
+    "年": {
+      "word": "年",
+      "reading": "とし",
+      "sentence": "おじいさんは 年を とった。"
+    },
+    "白": {
+      "word": "白い",
+      "reading": "しろい",
+      "sentence": "白い 花が さいて いる。"
+    },
+    "八": {
+      "word": "八つ",
+      "reading": "やっつ",
+      "sentence": "みかんが 八つ ならんで いる。"
+    },
+    "百": {
+      "word": "百",
+      "reading": "ひゃく",
+      "sentence": "かずを 百まで かぞえた。"
+    },
+    "文": {
+      "word": "文",
+      "reading": "ぶん",
+      "sentence": "かみに 文を かいた。"
+    },
+    "木": {
+      "word": "木",
+      "reading": "き",
+      "sentence": "大きな 木が のびて いる。"
+    },
+    "本": {
+      "word": "本",
+      "reading": "ほん",
+      "sentence": "本を たのしく よんだ。"
+    },
+    "名": {
+      "word": "本名",
+      "reading": "ほんみょう",
+      "sentence": "本名を かみに かいた。"
+    },
+    "目": {
+      "word": "目",
+      "reading": "め",
+      "sentence": "ゆっくり 目を とじた。"
+    },
+    "立": {
+      "word": "立つ",
+      "reading": "たつ",
+      "sentence": "まっすぐ 立って まつ。"
+    },
+    "力": {
+      "word": "力",
+      "reading": "ちから",
+      "sentence": "力が とても つよい。"
+    },
+    "林": {
+      "word": "林",
+      "reading": "はやし",
+      "sentence": "林へ みんなで いった。"
+    },
+    "六": {
+      "word": "六つ",
+      "reading": "むっつ",
+      "sentence": "ほんが 六つ ならんで いる。"
+    }
+  }
+}
