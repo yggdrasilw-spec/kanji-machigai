@@ -189,21 +189,21 @@
   </nav>
   <div class="spacer"></div>
   <div class="head-note">KanjiVG 1,026字内蔵・完全オフライン／候補は1字最大8件まで表示（上限を超えた候補は検品対象外）</div>
-  <button id="btnDemoBatchHead" class="primary">内蔵22字を一括解析</button>
+  <button id="btnDemoBatchHead" class="primary">内蔵26字を一括解析</button>
 </header>
 
 <main>
   <!-- ===== タブ1: 単漢字スタジオ ===== -->
   <section id="tab-studio" class="tabpage active">
     <div class="panel">
-      <h2>内蔵デモ漢字（標準12字）</h2>
+      <h2>内蔵デモ漢字（標準16字）</h2>
       <div class="demo-grid" id="demoStdGrid"></div>
       <h3>例外ガード検証10字</h3>
       <div class="demo-grid" id="demoGuardGrid"></div>
       <h3>配当漢字から選ぶ</h3>
       <div class="row" style="margin-bottom:6px">
         <select id="charGradeFilter">
-          <option value="demo">デモ22字</option>
+          <option value="demo">デモ26字</option>
           <option value="1">1年（80字）</option>
           <option value="2">2年（160字）</option>
           <option value="3">3年（200字）</option>
@@ -272,7 +272,7 @@
   <section id="tab-batch" class="tabpage">
     <div class="panel batch-toolbar">
       <div class="row">
-        <button id="btnDemoBatch" class="primary">内蔵22字を一括解析</button>
+        <button id="btnDemoBatch" class="primary">内蔵26字を一括解析</button>
         <select id="batchGradeScope">
           <option value="1">1年</option><option value="2">2年</option><option value="3">3年</option>
           <option value="4">4年</option><option value="5">5年</option><option value="6">6年</option>
@@ -280,12 +280,12 @@
         <button id="btnGradeBatch">学年分を解析</button>
         <button id="btnAllBatch" class="accent">全1,026字を解析</button>
         <progress id="batchProgress" value="0" max="100" style="display:none"></progress>
-        <span id="batchStats">未解析（デモ22字か学年・全字解析を実行してください）</span>
+        <span id="batchStats">未解析（デモ26字か学年・全字解析を実行してください）</span>
       </div>
       <div class="row" style="margin-top:7px">
         <label style="font-weight:700;font-size:12.5px">学年フィルタ
           <select id="filterGrade">
-            <option value="all">全学年</option><option value="demo">デモ22字</option>
+            <option value="all">全学年</option><option value="demo">デモ26字</option>
             <option value="1">1年</option><option value="2">2年</option><option value="3">3年</option>
             <option value="4">4年</option><option value="5">5年</option><option value="6">6年</option>
           </select></label>

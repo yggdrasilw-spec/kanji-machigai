@@ -8,7 +8,7 @@ const GUARD = EMBEDDED.guard;
 const REGISTRY = EMBEDDED.registry;
 const ENGINE_NAME = {};
 for (const e of REGISTRY.engines) ENGINE_NAME[e.id] = e.name;
-const DEMO_STD = [...'黒女末里博才寸作著好考和'.replace('著', '者')];
+const DEMO_STD = [...'黒女末里博才寸作著好考和目川王質'.replace('著', '者')];
 const DEMO_GUARD = [...'天糸春道神令北反口母'];
 const DEMO_ALL = [...DEMO_STD, ...DEMO_GUARD];
 const TIER_LABEL = { TIER_1_TYPO: 'Tier 1 明確な誤字', TIER_2_CALLIGRAPHY: 'Tier 2 書写差異', EXEMPT: 'EXEMPT 許容字形' };
@@ -616,7 +616,7 @@ function exportMeta() {
   };
 }
 function initBatch() {
-  const runDemo = () => { switchTab('batch'); generateBatch(DEMO_ALL, '内蔵デモ22字'); };
+  const runDemo = () => { switchTab('batch'); generateBatch(DEMO_ALL, '内蔵デモ26字'); };
   $('btnDemoBatch').addEventListener('click', runDemo);
   $('btnDemoBatchHead').addEventListener('click', runDemo);
   $('btnGradeBatch').addEventListener('click', () => {

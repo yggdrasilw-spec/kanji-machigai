@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* スタジオv3 ブラウザ検証（headless Chromium / CDP直叩き、外部依存なし）
- * 1366x768で3タブ操作・デモ22字一括解析・レシピ書き出し・バッチ検品キー遷移・
+ * 1366x768で3タブ操作・デモ26字一括解析・レシピ書き出し・バッチ検品キー遷移・
  * ガード辞書表示・コンソールエラーなし・1画面収まりを確認し、
  * verify/ にスクリーンショットと書き出しレシピJSONを保存する。
  * 使い方: node verify/browser_check.mjs [chrome実行ファイルのパス]
@@ -161,13 +161,13 @@ try {
   const bannerHayashi = await evaluate(`document.getElementById('guardBanner').textContent`);
   check(bannerHayashi.includes('左右入れ替え'), '手動上書きで左右入替に切替', bannerHayashi.trim());
 
-  /* --- デモ22字一括解析 --- */
+  /* --- デモ26字一括解析 --- */
   await evaluate(`document.getElementById('btnDemoBatchHead').click()`);
   const stats = await waitFor(async () => {
     const t = await evaluate(`document.getElementById('batchStats').textContent`);
     return t.includes('候補') && t.includes('EXEMPT') ? t : null;
   });
-  check(!!stats, 'デモ22字一括解析完了', stats || '');
+  check(!!stats, 'デモ26字一括解析完了', stats || '');
   const demoCounts = await evaluate(`(() => {
     const items = batch.items;
     const by = {};
@@ -176,8 +176,8 @@ try {
       exemptChars: [...new Set(items.filter(i=>i.cand.tier==='EXEMPT').map(i=>i.char))].join(''),
       chars: [...new Set(items.map(i=>i.char))].length };
   })()`);
-  check(demoCounts.chars === 22 && demoCounts.by.EXEMPT >= 3,
-    'デモ22字全字に候補・EXEMPT除外あり', JSON.stringify(demoCounts));
+  check(demoCounts.chars === 26 && demoCounts.by.EXEMPT >= 3,
+    'デモ26字全字に候補・EXEMPT除外あり', JSON.stringify(demoCounts));
   await screenshot('03_batch_demo.png');
 
   /* --- キーボード検品遷移 A/D/T/→ --- */

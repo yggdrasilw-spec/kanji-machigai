@@ -2,8 +2,8 @@
 /* スタジオv3 数値検証（Node）
  * dist/kanji_studio_v3.html に埋め込まれた実データで全1,026字の候補生成を回し、
  * 例外・NaN・枠外逸脱（0〜109を8px超）がないこと、検出カバレッジとTier内訳、
- * デモ22字の分類期待値を検証する。結果を verify/coverage.json に保存。
- * あわせてデモ22字の非EXEMPT候補レシピを verify/recipes_sample.json に書き出す
+ * デモ26字の分類期待値を検証する。結果を verify/coverage.json に保存。
+ * あわせてデモ26字の非EXEMPT候補レシピを verify/recipes_sample.json に書き出す
  * （スキーマ検証は scripts/validate_schema.py のバリデータで別途行う）。
  * 使い方: node verify/coverage_check.mjs
  */
@@ -35,6 +35,14 @@ const byChar = new Map();
 for (const rec of EMBEDDED.chars) {
   const K = Core.makeKanji(rec);
   const cands = Core.detectCandidates(K, guard, 8);
+  // スタジオ本体（app.js getCandidates）と同じく手作りレシピも候補に含める
+  for (const def of (EMBEDDED.manual || []).filter((d) => d.char === rec[0])) {
+    const cand = Core.buildManualCandidate(K, guard, def.engineId, def.targetIdx, def.opts || {});
+    if (!cand) continue;
+    cand.label = def.label;
+    if (def.tierOverride) { cand.tier = def.tierOverride; cand.defaultTier = def.tierOverride; }
+    if (!cands.some((c) => c.key() === cand.key())) cands.push(cand);
+  }
   byChar.set(rec[0], cands);
   if (cands.length) charsWith++;
   else noCandidate.push(rec[0] + rec[1]);
@@ -65,17 +73,17 @@ const elapsed = Date.now() - t0;
 check(EMBEDDED.chars.length === 1026, '埋め込み1,026字', `strokes=${EMBEDDED.meta.strokeCount}`);
 check(nan === 0, 'NaNなし', `nan=${nan}`);
 check(outFrame === 0, '枠外逸脱8px超なし', `maxDev=${maxDev.toFixed(2)}px`);
-check(charsWith >= 990, '候補が出る字数', `${charsWith}/1026字・候補${total}件・${elapsed}ms`);
+check(charsWith === 1026, '候補が出る字数（全字カバー）', `${charsWith}/1026字・候補${total}件・${elapsed}ms`);
 for (const id of Core.ENGINE_IDS) {
   check((engineCount[id] || 0) > 0, `エンジン検出 ${id}`, `候補${engineCount[id] || 0}件・${engineChars[id] || 0}字`);
 }
 
-/* デモ22字の分類期待値 */
-const DEMO = [...'黒女末里博才寸作著好考和'.replace('著', '者'), ...'天糸春道神令北反口母'];
+/* デモ26字の分類期待値 */
+const DEMO = [...'黒女末里博才寸作著好考和目川王質'.replace('著', '者'), ...'天糸春道神令北反口母'];
 const demoItems = DEMO.flatMap((ch) => byChar.get(ch) || []);
 const demoTier = {};
 for (const c of demoItems) demoTier[c.tier] = (demoTier[c.tier] || 0) + 1;
-check(DEMO.every((ch) => (byChar.get(ch) || []).length > 0), 'デモ22字全字に候補', JSON.stringify(demoTier));
+check(DEMO.every((ch) => (byChar.get(ch) || []).length > 0), 'デモ26字全字に候補', JSON.stringify(demoTier));
 const find = (ch, eng, pred) => (byChar.get(ch) || []).find((c) => c.engineId === eng && (!pred || pred(c)));
 check(find('天', 'E_HBAR_LENGTH_SWAP')?.tier === 'EXEMPT', '天・横画長短はEXEMPT');
 check(find('糸', 'E_HANE_TOME')?.tier === 'EXEMPT', '糸・はねはEXEMPT');
@@ -95,6 +103,14 @@ check(!!find('考', 'E_SHORT_HARAI_TO_HBAR'), '考・短左払い横画化候補
 check(!!find('和', 'E_HEN_TSUKURI_SWAP'), '和・左右入替候補');
 check(!!find('黒', 'E_VBAR_PIERCE_CLOSE'), '黒・縦画突き抜け候補');
 check(!!find('女', 'E_HBAR_PIERCE_CLOSE'), '女・横画閉じ候補（舟は配当外のため女で代替）');
+check(find('目', 'E_HBAR_COUNT')?.tier === 'TIER_1_TYPO', '目・横画本数増減はTier1');
+check(find('川', 'E_VBAR_COUNT')?.tier === 'TIER_1_TYPO', '川・縦画本数増減はTier1');
+check(!!find('王', 'E_DOT_ADD_REMOVE', (c) => /玉/.test(c.label)), '王・点追加で玉化候補');
+check(!!find('黒', 'E_DOT_COUNT', (c) => c.params.dotCount === 5), '黒・れっか5点化候補');
+check(!!find('黒', 'E_VBAR_PIERCE_CLOSE', (c) => /複合/.test(c.label)), '黒・複合誤字候補');
+check(!!find('質', 'E_SHORT_HARAI_TO_HBAR', (c) => /複合/.test(c.label)), '質・斤2つ両方横画化（複合）候補');
+check(find('考', 'E_SHORT_HARAI_TO_HBAR')?.tier === 'TIER_1_TYPO', '考・短左払い横画化はTier1（反系のみTier2）');
+check(find('者', 'E_LONG_HARAI_CROSS_SHIFT')?.params.dx === 0, '者・長左払いは純粋な上下平行移動（dx=0）');
 
 /* 手動上書き: 検出の無いエンジン×対象画でも生成できるか（全20エンジン×作） */
 {
@@ -108,7 +124,7 @@ check(!!find('女', 'E_HBAR_PIERCE_CLOSE'), '女・横画閉じ候補（舟は�
   check(okCount === 20, '手動上書きで全20エンジン生成可（作）', `${okCount}/20`);
 }
 
-/* デモ22字レシピ書き出し（スキーマ検証用） */
+/* デモ26字レシピ書き出し（スキーマ検証用） */
 const recipes = [];
 for (const ch of DEMO) {
   const rec = EMBEDDED.chars.find((r) => r[0] === ch);
@@ -120,8 +136,8 @@ for (const ch of DEMO) {
   });
 }
 fs.writeFileSync(path.join(ROOT, 'verify', 'recipes_sample.json'),
-  JSON.stringify({ meta: { schema: 'kanji_recipe_schema_v1', note: 'デモ22字・非EXEMPT候補の検証用書き出し' }, recipes }, null, 1));
-check(recipes.length > 80, 'デモ22字レシピ書き出し', `${recipes.length}件`);
+  JSON.stringify({ meta: { schema: 'kanji_recipe_schema_v1', note: 'デモ26字・非EXEMPT候補の検証用書き出し' }, recipes }, null, 1));
+check(recipes.length > 80, 'デモ26字レシピ書き出し', `${recipes.length}件`);
 
 const summary = {
   generatedAt: new Date().toISOString(),
