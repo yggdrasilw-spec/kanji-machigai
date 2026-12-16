@@ -787,15 +787,47 @@ window.__KANJI_STROKES__ = {"雨":["M25.75,22.37c1.87,0.4,4.47,0.62,6.32,0.4c11.
       global.speechSynthesis.addEventListener('voiceschanged', pickJapaneseVoice);
     }
   }
+  /* 読み上げ完了の追跡：自動進行は発話の onend ＋余韻350ms を待ってから次へ進む。
+   * 読み上げOFF・音声なしでは従来の間隔で進み、異常に長引く場合は上限20秒で進む。 */
+  var speechSeq = 0, speechDonePromise = null, speechResolve = null;
+  function finishSpeech(seq) {
+    if (seq === speechSeq && speechResolve) {
+      var r = speechResolve; speechResolve = null; speechDonePromise = null; r();
+    }
+  }
+  function cancelSpeechTracking() {
+    speechSeq++;
+    if (speechResolve) { var r = speechResolve; speechResolve = null; speechDonePromise = null; r(); }
+  }
+  /* baseMs は従来の自動進行間隔。発話中なら終了＋350ms との遅い方で fn を実行し、
+   * 取り消し用ハンドル（clearTimeout 互換の cancel メソッド付き）を返す。 */
+  function afterSpeech(baseMs, fn) {
+    var started = Date.now();
+    var pending = speechDonePromise;
+    var cancelled = false, timer = null;
+    var wait = pending
+      ? Promise.race([pending, new Promise(function (r) { setTimeout(r, 20000); })])
+      : Promise.resolve();
+    wait.then(function () {
+      if (cancelled) return;
+      var delay = Math.max(baseMs - (Date.now() - started), pending ? 350 : 0, 0);
+      timer = setTimeout(function () { if (!cancelled) fn(); }, delay);
+    });
+    return { cancel: function () { cancelled = true; if (timer) clearTimeout(timer); } };
+  }
   function speakNow(char) {
     var text = readingText(char);
     if (!text || !global.speechSynthesis || !global.SpeechSynthesisUtterance) return false;
     try {
+      var seq = ++speechSeq;
       global.speechSynthesis.cancel();
       var u = new global.SpeechSynthesisUtterance(text);
       u.lang = 'ja-JP';
       u.rate = 0.85;
       if (speechVoice) u.voice = speechVoice;
+      speechDonePromise = new Promise(function (r) { speechResolve = r; });
+      u.onend = function () { finishSpeech(seq); };
+      u.onerror = function () { finishSpeech(seq); };
       global.speechSynthesis.speak(u);
       return true;
     } catch (e) { return false; }
@@ -837,6 +869,7 @@ window.__KANJI_STROKES__ = {"雨":["M25.75,22.37c1.87,0.4,4.47,0.62,6.32,0.4c11.
     try { global.localStorage.setItem(SPEECH_KEY, speechEnabled ? '1' : '0'); } catch (e) {}
     if (!speechEnabled) {
       speechPendingChar = null;
+      cancelSpeechTracking();
       try { if (global.speechSynthesis) global.speechSynthesis.cancel(); } catch (e) {}
     }
     return speechEnabled;
@@ -862,7 +895,8 @@ window.__KANJI_STROKES__ = {"雨":["M25.75,22.37c1.87,0.4,4.47,0.62,6.32,0.4c11.
     setEnabled: setSpeechEnabled,
     speakKanji: speakKanji,
     readingText: readingText,
-    bindToggle: bindSpeechToggle
+    bindToggle: bindSpeechToggle,
+    afterSpeech: afterSpeech
   };
 
   /* ---------- 出題順（エンジン別ラウンドロビン） ----------
@@ -1283,7 +1317,7 @@ window.__KANJI_STROKES__ = {"雨":["M25.75,22.37c1.87,0.4,4.47,0.62,6.32,0.4c11.
     renderDots();
     renderAdvice();
     if ($('autoNext').checked) {
-      state.autoTimer = setTimeout(advance, 2000);
+      state.autoTimer = Core.speech.afterSpeech(2000, advance);
     }
   }
 
@@ -1301,7 +1335,7 @@ window.__KANJI_STROKES__ = {"雨":["M25.75,22.37c1.87,0.4,4.47,0.62,6.32,0.4c11.
     giveupBtn.textContent = 'ギブアップ';
     hintBtn.disabled = false;
     if (state.anim) state.anim.cancel();
-    if (state.autoTimer) clearTimeout(state.autoTimer);
+    if (state.autoTimer) (state.autoTimer && state.autoTimer.cancel ? state.autoTimer.cancel() : clearTimeout(state.autoTimer));
 
     var occ = (state.occurrence[set.id] = (state.occurrence[set.id] || 0) + 1);
     state.targets = [];
@@ -1324,7 +1358,7 @@ window.__KANJI_STROKES__ = {"雨":["M25.75,22.37c1.87,0.4,4.47,0.62,6.32,0.4c11.
   }
 
   function advance() {
-    if (state.autoTimer) clearTimeout(state.autoTimer);
+    if (state.autoTimer) (state.autoTimer && state.autoTimer.cancel ? state.autoTimer.cancel() : clearTimeout(state.autoTimer));
     state.qIndex++;
     if (state.qIndex >= sessionLen || state.qIndex >= state.queue.length) {
       showResult();
@@ -1357,7 +1391,7 @@ window.__KANJI_STROKES__ = {"雨":["M25.75,22.37c1.87,0.4,4.47,0.62,6.32,0.4c11.
     if (!state.queue.length) {
       // 前のノート・操作状態を残さない（空状態でも添削できてしまう欠陥の修正）
       if (state.anim) state.anim.cancel();
-      if (state.autoTimer) clearTimeout(state.autoTimer);
+      if (state.autoTimer) (state.autoTimer && state.autoTimer.cancel ? state.autoTimer.cancel() : clearTimeout(state.autoTimer));
       state.set = null; state.targets = []; state.active = null;
       state.pageDone = false; state.gaveUp = false;
       innerEl.innerHTML = ''; bigBoxEl.innerHTML = '';

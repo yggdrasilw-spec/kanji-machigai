@@ -212,7 +212,7 @@
 
   /* ---------- 出題 ---------- */
   function startSession() {
-    clearTimeout(state.autoTimer);
+    (state.autoTimer && state.autoTimer.cancel ? state.autoTimer.cancel() : clearTimeout(state.autoTimer));
     if (state.anim) state.anim.cancel();
     state.queue = buildQueue();
     state.qIndex = 0; state.combo = 0; state.bestCombo = 0;
@@ -234,7 +234,7 @@
     nextQuestion();
   }
   function nextQuestion() {
-    clearTimeout(state.autoTimer);
+    (state.autoTimer && state.autoTimer.cancel ? state.autoTimer.cancel() : clearTimeout(state.autoTimer));
     if (state.anim) state.anim.cancel();
     state.recipe = state.queue[state.qIndex];
     state.morph = 1; state.solved = false; state.revealed = false;
@@ -318,7 +318,7 @@
       spawnParticles();
       nextBtn.disabled = false;
       nextBtn.focus();
-      if ($('autoNext').checked) state.autoTimer = setTimeout(advance, 1600);
+      if ($('autoNext').checked) state.autoTimer = Core.speech.afterSpeech(1600, advance);
     });
     renderDots(); renderHeader();
   }
@@ -444,7 +444,7 @@
   });
   nextBtn.addEventListener('click', advance);
   function advance() {
-    clearTimeout(state.autoTimer);
+    (state.autoTimer && state.autoTimer.cancel ? state.autoTimer.cancel() : clearTimeout(state.autoTimer));
     state.qIndex++;
     if (state.qIndex >= state.queue.length) { showResult(); return; }
     nextQuestion();

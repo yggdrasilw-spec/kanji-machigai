@@ -772,15 +772,47 @@ window.__EMBEDDED_RECIPES__ = (function (pool) {
       global.speechSynthesis.addEventListener('voiceschanged', pickJapaneseVoice);
     }
   }
+  /* 読み上げ完了の追跡：自動進行は発話の onend ＋余韻350ms を待ってから次へ進む。
+   * 読み上げOFF・音声なしでは従来の間隔で進み、異常に長引く場合は上限20秒で進む。 */
+  var speechSeq = 0, speechDonePromise = null, speechResolve = null;
+  function finishSpeech(seq) {
+    if (seq === speechSeq && speechResolve) {
+      var r = speechResolve; speechResolve = null; speechDonePromise = null; r();
+    }
+  }
+  function cancelSpeechTracking() {
+    speechSeq++;
+    if (speechResolve) { var r = speechResolve; speechResolve = null; speechDonePromise = null; r(); }
+  }
+  /* baseMs は従来の自動進行間隔。発話中なら終了＋350ms との遅い方で fn を実行し、
+   * 取り消し用ハンドル（clearTimeout 互換の cancel メソッド付き）を返す。 */
+  function afterSpeech(baseMs, fn) {
+    var started = Date.now();
+    var pending = speechDonePromise;
+    var cancelled = false, timer = null;
+    var wait = pending
+      ? Promise.race([pending, new Promise(function (r) { setTimeout(r, 20000); })])
+      : Promise.resolve();
+    wait.then(function () {
+      if (cancelled) return;
+      var delay = Math.max(baseMs - (Date.now() - started), pending ? 350 : 0, 0);
+      timer = setTimeout(function () { if (!cancelled) fn(); }, delay);
+    });
+    return { cancel: function () { cancelled = true; if (timer) clearTimeout(timer); } };
+  }
   function speakNow(char) {
     var text = readingText(char);
     if (!text || !global.speechSynthesis || !global.SpeechSynthesisUtterance) return false;
     try {
+      var seq = ++speechSeq;
       global.speechSynthesis.cancel();
       var u = new global.SpeechSynthesisUtterance(text);
       u.lang = 'ja-JP';
       u.rate = 0.85;
       if (speechVoice) u.voice = speechVoice;
+      speechDonePromise = new Promise(function (r) { speechResolve = r; });
+      u.onend = function () { finishSpeech(seq); };
+      u.onerror = function () { finishSpeech(seq); };
       global.speechSynthesis.speak(u);
       return true;
     } catch (e) { return false; }
@@ -822,6 +854,7 @@ window.__EMBEDDED_RECIPES__ = (function (pool) {
     try { global.localStorage.setItem(SPEECH_KEY, speechEnabled ? '1' : '0'); } catch (e) {}
     if (!speechEnabled) {
       speechPendingChar = null;
+      cancelSpeechTracking();
       try { if (global.speechSynthesis) global.speechSynthesis.cancel(); } catch (e) {}
     }
     return speechEnabled;
@@ -847,7 +880,8 @@ window.__EMBEDDED_RECIPES__ = (function (pool) {
     setEnabled: setSpeechEnabled,
     speakKanji: speakKanji,
     readingText: readingText,
-    bindToggle: bindSpeechToggle
+    bindToggle: bindSpeechToggle,
+    afterSpeech: afterSpeech
   };
 
   /* ---------- 出題順（エンジン別ラウンドロビン） ----------

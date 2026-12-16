@@ -361,7 +361,7 @@
     renderDots();
     renderAdvice();
     if ($('autoNext').checked) {
-      state.autoTimer = setTimeout(advance, 2000);
+      state.autoTimer = Core.speech.afterSpeech(2000, advance);
     }
   }
 
@@ -379,7 +379,7 @@
     giveupBtn.textContent = 'ギブアップ';
     hintBtn.disabled = false;
     if (state.anim) state.anim.cancel();
-    if (state.autoTimer) clearTimeout(state.autoTimer);
+    if (state.autoTimer) (state.autoTimer && state.autoTimer.cancel ? state.autoTimer.cancel() : clearTimeout(state.autoTimer));
 
     var occ = (state.occurrence[set.id] = (state.occurrence[set.id] || 0) + 1);
     state.targets = [];
@@ -402,7 +402,7 @@
   }
 
   function advance() {
-    if (state.autoTimer) clearTimeout(state.autoTimer);
+    if (state.autoTimer) (state.autoTimer && state.autoTimer.cancel ? state.autoTimer.cancel() : clearTimeout(state.autoTimer));
     state.qIndex++;
     if (state.qIndex >= sessionLen || state.qIndex >= state.queue.length) {
       showResult();
@@ -435,7 +435,7 @@
     if (!state.queue.length) {
       // 前のノート・操作状態を残さない（空状態でも添削できてしまう欠陥の修正）
       if (state.anim) state.anim.cancel();
-      if (state.autoTimer) clearTimeout(state.autoTimer);
+      if (state.autoTimer) (state.autoTimer && state.autoTimer.cancel ? state.autoTimer.cancel() : clearTimeout(state.autoTimer));
       state.set = null; state.targets = []; state.active = null;
       state.pageDone = false; state.gaveUp = false;
       innerEl.innerHTML = ''; bigBoxEl.innerHTML = '';

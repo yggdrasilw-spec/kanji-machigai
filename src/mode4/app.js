@@ -230,7 +230,7 @@
 
   /* ---------- セッション ---------- */
   function startSession() {
-    clearTimeout(state.autoTimer);
+    (state.autoTimer && state.autoTimer.cancel ? state.autoTimer.cancel() : clearTimeout(state.autoTimer));
     state.queue = []; state.lastRecipeId = null; state.recipe = null;
     state.combo = 0; state.bestCombo = 0; state.score = 0;
     state.correctTaps = 0; state.totalTaps = 0; state.hintUses = 0;
@@ -250,7 +250,7 @@
     nextQuestion();
   }
   function nextQuestion() {
-    clearTimeout(state.autoTimer);
+    (state.autoTimer && state.autoTimer.cancel ? state.autoTimer.cancel() : clearTimeout(state.autoTimer));
     $('compareOverlay').className = '';
     if (!state.queue.length) refillQueue();
     state.recipe = state.queue.shift();
@@ -338,7 +338,7 @@
     showCompare(findMs, points);
     renderAll();
     if (state.pace === 'auto') {
-      state.autoTimer = setTimeout(advance, AUTO_NEXT_MS);
+      state.autoTimer = Core.speech.afterSpeech(AUTO_NEXT_MS, advance);
     }
   }
   function showCompare(findMs, points) {
@@ -357,7 +357,7 @@
     $('compareOverlay').className = 'show';
   }
   function advance() {
-    clearTimeout(state.autoTimer);
+    (state.autoTimer && state.autoTimer.cancel ? state.autoTimer.cancel() : clearTimeout(state.autoTimer));
     if (state.phase !== 'compare') return;
     $('compareOverlay').className = '';
     if (state.format === 'rta' && solvedCount() >= sessionQuestions) {
@@ -442,7 +442,7 @@
   }
   function finishSession(reason) {
     if (state.phase === 'result' || state.phase === 'empty') return;
-    clearTimeout(state.autoTimer);
+    (state.autoTimer && state.autoTimer.cancel ? state.autoTimer.cancel() : clearTimeout(state.autoTimer));
     $('compareOverlay').className = '';
     /* 未発見のまま終わった問題も図鑑に載せる（手動終了は未着手なら除く） */
     if (state.phase === 'playing' && state.recipe &&
@@ -580,11 +580,11 @@
   bindRow('paceRow', 'pace', function (v) {
     state.pace = v;
     /* 比較表示中に切り替えたら、その場で反映する */
-    clearTimeout(state.autoTimer);
+    (state.autoTimer && state.autoTimer.cancel ? state.autoTimer.cancel() : clearTimeout(state.autoTimer));
     if (state.phase === 'compare') {
       $('compareNextBtn').textContent =
         v === 'auto' ? 'つぎへ ▶（じどうで進むよ）' : 'つぎへ ▶';
-      if (v === 'auto') state.autoTimer = setTimeout(advance, AUTO_NEXT_MS);
+      if (v === 'auto') state.autoTimer = Core.speech.afterSpeech(AUTO_NEXT_MS, advance);
     }
   }, false);
 
