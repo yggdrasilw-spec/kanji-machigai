@@ -14,6 +14,7 @@
   'use strict';
   var Core = window.KanjiMistakeCore;
   var $ = function (id) { return document.getElementById(id); };
+  Core.speech.bindToggle($('speechBtn'));
 
   var MODES = [
     { key: 'mode1', icon: '🎯', title: 'どこが変？画タップ',
@@ -341,6 +342,8 @@
     try { frame.contentWindow.focus(); } catch (e) {}
   }
   function launchMode(modeKey, overrideMode) {
+    /* モードiframe内の読み上げ自動再生制限対策: 操作済みフラグを渡す */
+    try { sessionStorage.setItem('kanji_machigai_user_gesture', '1'); } catch (e) {}
     var m = MODES.filter(function (x) { return x.key === modeKey; })[0];
     if (!m) return;
     state.currentMode = modeKey;

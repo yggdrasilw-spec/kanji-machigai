@@ -60,6 +60,7 @@ Phase 2パイプライン：`node scripts/batch_generate_1026.mjs` → `node scr
 筆画データは **KanjiVG**（Copyright (C) Ulrich Apel and contributors, https://kanjivg.tagaini.net ）を CC BY-SA 3.0（http://creativecommons.org/licenses/by-sa/3.0/ ）で利用している。取得リリースは r20260714（公式GitHub配布 `kanjivg-20260714-main.zip` から配当漢字1,026字分を抽出）。
 
 - `data/kanjivg/` のSVGと、それを改変して生成したレシピJSON内の筆画パス（`baseStrokes` / `mistakeStrokes`）は KanjiVG の派生物であり、**CC BY-SA 3.0 の条件（帰属表示・改変の明示・同一ライセンスでの配布）が継承される**。配布HTML内にも帰属表示を入れること。
+- 漢字の読みデータ（`data/kanji_readings.json`、配当漢字1,026字の代表的な訓読み・音読み）は **KANJIDIC2**（Electronic Dictionary Research and Development Group, https://www.edrdg.org/wiki/index.php/KANJIDIC_Project ）を CC BY-SA 4.0（https://creativecommons.org/licenses/by-sa/4.0/ ）で利用している。読み上げ（日本語TTS）の発話テキストに使う。
 - 上記データ部分を除くプログラムコードと文書は **MIT License**（`LICENSE`、Copyright (c) 2026 篠崎 (Shota)）。データ部分のShareAlike義務と切り分けて扱う。単一HTML配布物にはコードMIT・データCC BY-SA 3.0の注記を入れる。
 - 学年別漢字配当表の字種・学年割り当ては文部科学省告示に基づく事実データ。
 

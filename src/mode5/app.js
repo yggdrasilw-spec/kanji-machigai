@@ -32,6 +32,7 @@
   };
 
   var $ = function (id) { return document.getElementById(id); };
+  Core.speech.bindToggle($('speechBtn'));
   var kanjiBox = $('kanjiBox'), msgEl = $('message'), ratioEl = $('ratio'),
       titleEl = $('titleBox'), badgeEl = $('tierBadge'),
       qTextEl = $('qText'), qProgressEl = $('qProgress'),
@@ -237,6 +238,7 @@
     replayBar.className = '';
     renderKanji();
     renderHeader(); renderStats();
+    Core.speech.speakKanji(state.recipe.char);
     startMorph();
   }
   function stopMorph(auto) {
@@ -392,6 +394,7 @@
     renderKanji();
     renderBbButtons();
     renderHeader(); renderStats();
+    Core.speech.speakKanji(state.recipe.char);
   }
   function renderBbButtons() {
     $('bbPlayBtn').textContent = state.bbPlaying ? '⏸ 一時停止' : '▶ スタート';

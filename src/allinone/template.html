@@ -27,6 +27,7 @@
              border: 3px solid #90a4ae; background: #fff; color: #37474f;
              border-radius: 999px; padding: 9px 20px; touch-action: manipulation; }
   .headBtn:active { transform: scale(.96); }
+  .speechBtn.speechOff { filter: grayscale(1); opacity: .45; }
   #filterBar { height: 58px; flex: none; display: flex; align-items: center; gap: 22px;
                background: rgba(255,255,255,.75); border: 3px solid #cfd8dc;
                border-radius: 18px; padding: 6px 18px; }
@@ -121,6 +122,7 @@
     <header>
       <h1>漢字<span class="accent">まちがい</span>マスター <span class="sub">全部のせ完全版</span></h1>
       <div class="headBtns">
+        <button class="headBtn speechBtn" id="speechBtn" aria-label="読み上げのON/OFF">🔊</button>
         <button class="headBtn" id="zukanBtn">📖 漢字まちがい図鑑</button>
         <button class="headBtn" id="teacherBtn">🧑‍🏫 先生用設定</button>
       </div>
@@ -137,7 +139,7 @@
     </div>
     <main id="cardArea"></main>
     <footer>
-      <span>筆画データ：KanjiVG © Ulrich Apel and contributors（<a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">kanjivg.tagaini.net</a>）を改変、<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>。コード：MIT License © 2026 篠崎 (Shota)。</span>
+      <span>筆画データ：KanjiVG © Ulrich Apel and contributors（<a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">kanjivg.tagaini.net</a>）を改変、<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>。読みデータ：KANJIDIC2（EDRDG）<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>。コード：MIT License © 2026 篠崎 (Shota)。</span>
       <span class="right" id="dataInfo"></span>
     </footer>
   </div>

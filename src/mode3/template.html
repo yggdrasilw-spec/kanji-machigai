@@ -27,6 +27,8 @@
   .dot.now { border-color: #c62828; transform: scale(1.25); }
   #combo { margin-left: auto; font-size: 22px; font-weight: bold; color: #bf360c;
            min-width: 170px; text-align: right; }
+  .speechBtn { font-size: 20px; line-height: 1; padding: 7px 12px; flex: none; }
+  .speechBtn.speechOff { filter: grayscale(1); opacity: .45; }
   #tierBadge { font-size: 17px; font-weight: bold; padding: 6px 14px; border-radius: 999px;
                background: #c62828; color: #fff; white-space: nowrap; }
   #tierBadge.tier2 { background: #6a1b9a; }
@@ -180,6 +182,7 @@
     <h1>🖍️ 赤ペン先生<span class="accent">になりきり添削</span></h1>
     <div id="dots" aria-label="進捗"></div>
     <div id="combo"></div>
+    <button class="speechBtn" id="speechBtn" aria-label="読み上げのON/OFF">🔊</button>
     <div id="tierBadge">まちがいさがし編</div>
   </header>
   <main>
@@ -235,7 +238,7 @@
     </section>
   </main>
   <footer>
-    <span>筆画データ：KanjiVG © Ulrich Apel and contributors（<a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">kanjivg.tagaini.net</a>）を改変、<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>。コード：MIT License © 2026 篠崎 (Shota)。</span>
+    <span>筆画データ：KanjiVG © Ulrich Apel and contributors（<a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">kanjivg.tagaini.net</a>）を改変、<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>。読みデータ：KANJIDIC2（EDRDG）<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>。コード：MIT License © 2026 篠崎 (Shota)。</span>
     <span id="poolInfo"></span><span id="progressInfo"></span>
   </footer>
   <div id="resultOverlay">

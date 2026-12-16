@@ -26,6 +26,7 @@
   };
 
   var $ = function (id) { return document.getElementById(id); };
+  Core.speech.bindToggle($('speechBtn'));
   var dotsEl = $('dots'), comboEl = $('combo'), badgeEl = $('tierBadge'),
       cardEl = $('card'), boxEl = $('kanjiBox'), msgEl = $('message'),
       hintEl = $('hintText'), patientEl = $('patientLine'),
@@ -251,6 +252,7 @@
     hintBtn.disabled = false; peekBtn.disabled = false;
     draw();
     renderDots(); renderHeader();
+    Core.speech.speakKanji(state.recipe.char);
   }
 
   /* ---------- ヒント（段階） ---------- */

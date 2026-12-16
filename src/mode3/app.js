@@ -26,6 +26,7 @@
   };
 
   var $ = function (id) { return document.getElementById(id); };
+  Core.speech.bindToggle($('speechBtn'));
   var dotsEl = $('dots'), comboEl = $('combo'), badgeEl = $('tierBadge'),
       innerEl = $('notebookInner'), bigBoxEl = $('bigBox'),
       reactionEl = $('reactionText'), foundEl = $('foundInfo'),
@@ -273,6 +274,8 @@
   /* ---------- 操作 ---------- */
   function onCharTap(ch, span, target) {
     if (state.pageDone) return;
+    /* 表示時に対象漢字を読み上げると答えが漏れるため、タップした漢字だけ読む */
+    Core.speech.speakKanji(ch);
     if (target && !target.solved) {
       if (state.active === target) return;
       target.found = true;

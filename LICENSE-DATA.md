@@ -10,6 +10,18 @@
   （`kanjivg-20260714-main.zip`）から、小学校配当漢字1,026字分を抽出して
   `data/kanjivg/` に配置した。各ファイルのハッシュは `data/kanjivg_manifest.json`。
 
+## KANJIDIC2（漢字の読みデータ）
+
+- 著作権：Electronic Dictionary Research and Development Group (EDRDG)
+- プロジェクト：https://www.edrdg.org/wiki/index.php/KANJIDIC_Project
+- ライセンス：Creative Commons Attribution-Share Alike 4.0（CC BY-SA 4.0）
+  https://creativecommons.org/licenses/by-sa/4.0/
+- 取得元：KANJIDIC2（`kanjidic2.xml.gz`）から配当漢字1,026字分の代表読み
+  （訓読み・音読み各1つ）を抽出して `data/kanji_readings.json` に配置した。
+  抽出・代表読みの選び方は `scripts/build_readings.py` に記録。
+- 配布HTMLのフッターに帰属表示を入れる。読みデータ部分は CC BY-SA 4.0 で、
+  筆画データ（CC BY-SA 3.0）・コード（MIT）と切り分けて扱う。
+
 ## 継承の扱い
 
 - `data/kanjivg/*.svg` は KanjiVG の配布物そのもので、CC BY-SA 3.0 で再配布する。

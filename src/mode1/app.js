@@ -30,6 +30,7 @@
   };
 
   var $ = function (id) { return document.getElementById(id); };
+  Core.speech.bindToggle($('speechBtn'));
   var dotsEl = $('dots'), comboEl = $('combo'), badgeEl = $('tierBadge'),
       cardEl = $('card'), boxEl = $('kanjiBox'), msgEl = $('message'),
       hintEl = $('hintText'), nextBtn = $('nextBtn'), giveupBtn = $('giveupBtn'),
@@ -136,6 +137,7 @@
     nextBtn.disabled = true; giveupBtn.disabled = false;
     draw();
     renderDots(); renderHeader();
+    Core.speech.speakKanji(state.recipe.char);
   }
 
   function targets() { return state.recipe.targetStrokeIndices || []; }

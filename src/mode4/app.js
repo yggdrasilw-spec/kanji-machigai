@@ -36,6 +36,7 @@
   };
 
   var $ = function (id) { return document.getElementById(id); };
+  Core.speech.bindToggle($('speechBtn'));
   var gridEl = $('grid'), msgEl = $('message'), timerEl = $('timer'),
       scoreEl = $('scoreBox'), badgeEl = $('tierBadge'),
       qTextEl = $('qText'), qProgressEl = $('qProgress'),
@@ -266,6 +267,7 @@
     hintEl.textContent = 'ニセモノだと 思うマスを タップしてね。';
     renderGrid();
     renderAll();
+    Core.speech.speakKanji(state.recipe.char);
   }
 
   /* ---------- タップ判定 ---------- */
