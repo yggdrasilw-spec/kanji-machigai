@@ -110,8 +110,11 @@ export function recipeGeometry(recipe) {
   }
   for (const i of mis.keys()) if (!base.has(i)) changed.push(i);
   const targets = [...new Set(recipe.targetStrokeIndices)];
-  const changedEqTargets = JSON.stringify([...changed].sort((x, y) => x - y)) ===
-    JSON.stringify([...targets].sort((x, y) => x - y));
+  // リレイアウト系（横画本数・均一化・れっか等）は対象画のうち
+  // 移動量がほぼ0の画があり得るため、完全一致でなく
+  // 「変化画が対象画の部分集合で、少なくとも1画変化」を条件にする。
+  const changedEqTargets = changed.length > 0 &&
+    changed.every((i) => targets.includes(i));
 
   const allBasePts = [...base.values()].flat();
   const kanjiBox = bboxOf(allBasePts);

@@ -1,1 +1,390 @@
-{"engines": [{"examples": ["黒", "舟", "母"], "id": "E_VBAR_PIERCE_CLOSE", "kind": "generation", "morphFormula": "cubic_lerp", "name": "縦画の突き抜け／閉じ", "paramsSpec": {"direction": "up|down", "pierceAmount": "突き抜け量px（負=閉じる）"}}, {"examples": ["目", "口", "女"], "id": "E_HBAR_PIERCE_CLOSE", "kind": "generation", "morphFormula": "cubic_lerp", "name": "横画の突き抜け／閉じ", "paramsSpec": {"direction": "left|right", "pierceAmount": "突き抜け量px（4未満はガードでEXEMPT）"}}, {"examples": ["博", "犬", "建", "延"], "id": "E_DOT_ADD_REMOVE", "kind": "generation", "morphFormula": "fade_scale", "name": "点の抜け／余分な点追加", "paramsSpec": {"addedDots": "追加点数", "removedDots": "削除点数"}}, {"examples": ["黒", "無", "道", "近"], "id": "E_DOT_COUNT", "kind": "generation", "morphFormula": "fade_scale", "name": "点の個数変更（れっか・しんにょう等）", "paramsSpec": {"baseDotCount": "正字の点の個数", "dotCount": "変形後の点の個数（ガード判定に使う）"}}, {"examples": ["作", "新"], "id": "E_TSUKURI_ONE_POINT", "kind": "generation", "morphFormula": "translate", "name": "つくり縦画の左端1点集中", "paramsSpec": {"dx": "縦画と従属横棒の平行移動量px（負=左）", "subBarIndices": "連動する従属横棒の画番号配列"}}, {"examples": ["者", "考"], "id": "E_LONG_HARAI_CROSS_SHIFT", "kind": "generation", "morphFormula": "translate", "name": "長左払い全体の上への平行移動（交点ずれ）", "paramsSpec": {"crossShift": "交点ずれ量（1=1つ上の交点）", "dx": "平行移動量x px（常に0。純粋な上下移動）", "dy": "平行移動量y px（上方向、交点間距離の0.92倍）", "shiftPx": "縦移動量px（7.5以上でTIER_1、未満はEXEMPT）"}}, {"examples": ["林", "校", "村"], "id": "E_KIHEN_LONG_HARAI", "kind": "generation", "morphFormula": "cubic_lerp", "name": "木偏4画目の長くはらう化", "paramsSpec": {"haraiLength": "払いの伸長量px"}}, {"examples": ["女", "金", "土", "王"], "id": "E_HEN_HARAIAGE_FLAT", "kind": "generation", "morphFormula": "pivot_rotate", "name": "払い上げ偏を寝かせる", "paramsSpec": {"angleDeg": "回転角（寝かせる角度）", "targetAngleDeg": "変形後の主部角度[deg]。周囲の横画中央値+3.5度、-4.5〜-1度（真横にはしない）", "pivot": "[x,y] 交差支点"}}, {"examples": ["考", "新", "紙", "反"], "id": "E_SHORT_HARAI_TO_HBAR", "kind": "generation", "morphFormula": "cubic_lerp", "name": "短い左払い→横画（とめ）化", "paramsSpec": {"lengthRatio": "横画の長さ倍率"}}, {"examples": ["春", "奏", "奉", "棒"], "id": "E_RIGHT_HARAI_ORIGIN", "kind": "generation", "morphFormula": "cubic_lerp", "name": "右払いの開始交点ずれ", "paramsSpec": {"correctBarIndex": "正解の交点番号", "originBarIndex": "変形後の開始交点の横画番号（春: 正解2→誤字3）"}}, {"examples": ["神", "初", "秋", "校", "広", "原"], "id": "E_RADICAL_ONE_STROKE_DIFF", "kind": "generation", "morphFormula": "fade_scale", "name": "1画違いの部首混同", "paramsSpec": {"fromRadical": "元の部首", "toRadical": "混同先の部首"}}, {"examples": ["和", "動", "明", "休"], "id": "E_HEN_TSUKURI_SWAP", "kind": "generation", "morphFormula": "swap_remap", "name": "偏とつくりの左右入れ替え", "paramsSpec": {"slotGap": "部品間隔px。部品の幅は保ったまま左右の順序だけ交換する"}}, {"examples": ["末", "未", "土", "士"], "id": "E_HBAR_LENGTH_SWAP", "kind": "generation", "morphFormula": "cubic_lerp", "name": "横画の長短逆転・均一化", "paramsSpec": {"lengthDelta": "長さ変化量px", "mode": "swap|equalize"}}, {"examples": ["小", "水", "北"], "id": "E_HANE_TOME", "kind": "generation", "morphFormula": "cubic_lerp", "name": "はね↔とめ変更", "paramsSpec": {"direction": "remove_hane|add_hane"}}, {"examples": ["月", "直", "八"], "id": "E_STROKE_DETACH", "kind": "generation", "morphFormula": "translate", "name": "接筆離れ", "paramsSpec": {"gap": "離れ量px"}}, {"examples": ["月", "直"], "id": "E_CROSS_SHIFT", "kind": "generation", "morphFormula": "cubic_lerp", "name": "交差ずれ（左払い始筆等）", "paramsSpec": {"shift": "ずれ量px"}}, {"examples": ["書", "画"], "id": "E_VERTICAL_SPLIT", "kind": "generation", "morphFormula": "translate", "name": "貫通縦画の分断", "note": "v2モック由来。MD一覧に無かったためPhase 0で正規化", "paramsSpec": {"dx": "下パーツの横ズレpx"}}, {"examples": ["直", "真"], "id": "E_VERTICAL_BALANCE", "kind": "generation", "morphFormula": "translate", "name": "縦画の左右バランスずれ", "note": "v2モック由来。MD一覧に無かったためPhase 0で正規化", "paramsSpec": {"dx": "中央寄りシフト量px"}}, {"examples": ["目", "直", "真", "具", "書"], "id": "E_HBAR_COUNT", "kind": "generation", "morphFormula": "fade_scale", "name": "横画の本数増減", "paramsSpec": {"baseBarCount": "正字の積み重なった横画の本数", "barCount": "変形後の横画の本数（多い=1本追加、少ない=1本除去）"}}, {"examples": ["川", "草", "皿", "無"], "id": "E_VBAR_COUNT", "kind": "generation", "morphFormula": "fade_scale", "name": "縦画の本数増減", "paramsSpec": {"baseBarCount": "正字の並んだ縦画の本数", "barCount": "変形後の縦画の本数（多い=1本追加、少ない=1本除去）"}}, {"id": "E_DOT_ANGLE", "kind": "guard-only", "name": "点の角度差", "note": "許容字形の判定タグ。生成エンジンではない"}, {"id": "E_STROKE_CURVE_WAVE", "kind": "guard-only", "name": "曲がり・うねりの差", "note": "許容字形の判定タグ"}, {"id": "E_HARAI_TO_TOME", "kind": "guard-only", "name": "払い→とめ（終筆差）", "note": "E_HANE_TOMEの下位概念だが、ガードでは終筆差のみを指すため分離"}, {"id": "E_HBAR_SPLIT", "kind": "guard-only", "name": "横画の分離・連続差", "note": "くさかんむり等の判定タグ"}, {"id": "E_HBAR_EQUALIZE", "kind": "submode", "name": "横画長さ均一化", "note": "レシピでは親ID＋params.mode=equalizeで表す。ガードのtargetEnginesには残してよい", "parent": "E_HBAR_LENGTH_SWAP"}, {"id": "E_RADICAL_VARIANT_SHIMESU", "kind": "guard-only", "name": "しめすへん構造差", "note": "ネ↔示の許容差タグ。ネ↔衤の画数混同（E_RADICAL_ONE_STROKE_DIFF）とは別"}], "meta": {"note": "正規エンジンID台帳。レシピのengineIdとガード辞書のtargetEnginesはここのIDだけを使う。kind=generation は誤字生成エンジン（スキーマのenum対象）、kind=guard-only は生成はしないがガード判定の対象になる字形差タグ、kind=submode は生成エンジンの下位モード。旧ID対応は docs/engine-id-mapping.md。", "registryId": "kanji-mistake-engine-registry", "version": "1.0.0"}}
+{
+ "engines": [
+  {
+   "examples": [
+    "黒",
+    "田",
+    "里",
+    "牛",
+    "車"
+   ],
+   "id": "E_VBAR_PIERCE_CLOSE",
+   "kind": "generation",
+   "morphFormula": "cubic_lerp",
+   "name": "縦画の突き抜け／閉じ",
+   "paramsSpec": {
+    "direction": "up|down|both",
+    "pierceAmount": "代表突き抜け量px（負=引っ込め）",
+    "topExtend": "上突き抜け量px（負=上端を引っ込める）",
+    "botExtend": "下突き抜け量px（負=下端を引っ込める）"
+   }
+  },
+  {
+   "examples": [
+    "目",
+    "口",
+    "女"
+   ],
+   "id": "E_HBAR_PIERCE_CLOSE",
+   "kind": "generation",
+   "morphFormula": "cubic_lerp",
+   "name": "横画の突き抜け／閉じ",
+   "paramsSpec": {
+    "direction": "left|right|both",
+    "pierceAmount": "代表突き抜け量px",
+    "leftExtend": "左突き抜け量px（負=閉じる）",
+    "rightExtend": "右突き抜け量px（負=閉じる）"
+   }
+  },
+  {
+   "examples": [
+    "博",
+    "犬",
+    "建",
+    "延"
+   ],
+   "id": "E_DOT_ADD_REMOVE",
+   "kind": "generation",
+   "morphFormula": "fade_scale",
+   "name": "点の抜け／余分な点追加",
+   "paramsSpec": {
+    "addedDots": "追加点数",
+    "removedDots": "削除点数"
+   }
+  },
+  {
+   "examples": [
+    "黒",
+    "無",
+    "道",
+    "近"
+   ],
+   "id": "E_DOT_COUNT",
+   "kind": "generation",
+   "morphFormula": "fade_scale",
+   "name": "点の個数変更（れっか・しんにょう等）",
+   "paramsSpec": {
+    "baseDotCount": "正字の点の個数",
+    "dotCount": "変形後の点の個数（ガード判定に使う）"
+   }
+  },
+  {
+   "examples": [
+    "作",
+    "新"
+   ],
+   "id": "E_TSUKURI_ONE_POINT",
+   "kind": "generation",
+   "morphFormula": "translate",
+   "name": "つくり縦画の左端1点集中",
+   "paramsSpec": {
+    "dx": "縦画と従属横棒の平行移動量px（負=左）",
+    "subBarIndices": "連動する従属横棒の画番号配列"
+   }
+  },
+  {
+   "examples": [
+    "者",
+    "考"
+   ],
+   "id": "E_LONG_HARAI_CROSS_SHIFT",
+   "kind": "generation",
+   "morphFormula": "translate",
+   "name": "長左払い全体の上への平行移動（交点ずれ）",
+   "paramsSpec": {
+    "crossShift": "交点ずれ量（1=1つ上の交点）",
+    "dx": "平行移動量x px（常に0。純粋な上下移動）",
+    "dy": "平行移動量y px（上方向、交点間距離の0.92倍）",
+    "shiftPx": "縦移動量px（7.5以上でTIER_1、未満はEXEMPT）"
+   }
+  },
+  {
+   "examples": [
+    "林",
+    "校",
+    "村"
+   ],
+   "id": "E_KIHEN_LONG_HARAI",
+   "kind": "generation",
+   "morphFormula": "cubic_lerp",
+   "name": "木偏4画目の長くはらう化",
+   "paramsSpec": {
+    "haraiLength": "払いの伸長量px"
+   }
+  },
+  {
+   "examples": [
+    "女",
+    "金",
+    "土",
+    "王"
+   ],
+   "id": "E_HEN_HARAIAGE_FLAT",
+   "kind": "generation",
+   "morphFormula": "pivot_rotate",
+   "name": "払い上げ偏を寝かせる",
+   "paramsSpec": {
+    "angleDeg": "回転角（寝かせる角度）",
+    "targetAngleDeg": "変形後の主部角度[deg]。周囲の横画中央値+3.5度、-4.5〜-1度（真横にはしない）",
+    "pivot": "[x,y] 交差支点"
+   }
+  },
+  {
+   "examples": [
+    "考",
+    "新",
+    "紙",
+    "反"
+   ],
+   "id": "E_SHORT_HARAI_TO_HBAR",
+   "kind": "generation",
+   "morphFormula": "cubic_lerp",
+   "name": "短い左払い→横画（とめ）化",
+   "paramsSpec": {
+    "lengthRatio": "横画の長さ倍率"
+   }
+  },
+  {
+   "examples": [
+    "春",
+    "奏",
+    "奉",
+    "棒"
+   ],
+   "id": "E_RIGHT_HARAI_ORIGIN",
+   "kind": "generation",
+   "morphFormula": "cubic_lerp",
+   "name": "右払いの開始交点ずれ",
+   "paramsSpec": {
+    "correctBarIndex": "正解の交点番号",
+    "originBarIndex": "変形後の開始交点の横画番号（春: 正解2→誤字3）"
+   }
+  },
+  {
+   "examples": [
+    "神",
+    "初",
+    "秋",
+    "校",
+    "広",
+    "原"
+   ],
+   "id": "E_RADICAL_ONE_STROKE_DIFF",
+   "kind": "generation",
+   "morphFormula": "fade_scale",
+   "name": "1画違いの部首混同",
+   "paramsSpec": {
+    "fromRadical": "元の部首",
+    "toRadical": "混同先の部首"
+   }
+  },
+  {
+   "examples": [
+    "和",
+    "動",
+    "明",
+    "休"
+   ],
+   "id": "E_HEN_TSUKURI_SWAP",
+   "kind": "generation",
+   "morphFormula": "swap_remap",
+   "name": "偏とつくりの左右入れ替え",
+   "paramsSpec": {
+    "slotGap": "部品間隔px。部品の幅は保ったまま左右の順序だけ交換する"
+   }
+  },
+  {
+   "examples": [
+    "末",
+    "土",
+    "三",
+    "王"
+   ],
+   "id": "E_HBAR_LENGTH_SWAP",
+   "kind": "generation",
+   "morphFormula": "cubic_lerp",
+   "name": "横画の長短逆転・均一化",
+   "paramsSpec": {
+    "mode": "swap|equalize|reverse3",
+    "lengthDelta": "長さの差px"
+   }
+  },
+  {
+   "examples": [
+    "小",
+    "水",
+    "北"
+   ],
+   "id": "E_HANE_TOME",
+   "kind": "generation",
+   "morphFormula": "cubic_lerp",
+   "name": "はね↔とめ変更",
+   "paramsSpec": {
+    "direction": "remove_hane|add_hane"
+   }
+  },
+  {
+   "examples": [
+    "月",
+    "直",
+    "八"
+   ],
+   "id": "E_STROKE_DETACH",
+   "kind": "generation",
+   "morphFormula": "translate",
+   "name": "接筆離れ",
+   "paramsSpec": {
+    "gap": "離れ量px"
+   }
+  },
+  {
+   "examples": [
+    "月",
+    "直"
+   ],
+   "id": "E_CROSS_SHIFT",
+   "kind": "generation",
+   "morphFormula": "cubic_lerp",
+   "name": "交差ずれ（左払い始筆等）",
+   "paramsSpec": {
+    "shift": "ずれ量px"
+   }
+  },
+  {
+   "examples": [
+    "里",
+    "様",
+    "車",
+    "東"
+   ],
+   "id": "E_VERTICAL_SPLIT",
+   "kind": "generation",
+   "morphFormula": "translate",
+   "name": "貫通縦画の分断",
+   "note": "v2モック由来。MD一覧に無かったためPhase 0で正規化",
+   "paramsSpec": {
+    "gap": "分断の隙間px（既定9）",
+    "shiftX": "下側の横ズレpx（既定1.8）",
+    "splitY": "分断位置y"
+   }
+  },
+  {
+   "examples": [
+    "直",
+    "真"
+   ],
+   "id": "E_VERTICAL_BALANCE",
+   "kind": "generation",
+   "morphFormula": "translate",
+   "name": "縦画の左右バランスずれ",
+   "note": "v2モック由来。MD一覧に無かったためPhase 0で正規化",
+   "paramsSpec": {
+    "dx": "中央寄りシフト量px"
+   }
+  },
+  {
+   "examples": [
+    "目",
+    "直",
+    "真",
+    "具",
+    "書"
+   ],
+   "id": "E_HBAR_COUNT",
+   "kind": "generation",
+   "morphFormula": "fade_scale",
+   "name": "横画の本数増減",
+   "paramsSpec": {
+    "baseBarCount": "正字の積み重なった横画の本数",
+    "barCount": "変形後の横画の本数（多い=1本追加、少ない=1本除去）"
+   }
+  },
+  {
+   "examples": [
+    "川",
+    "草",
+    "皿",
+    "無"
+   ],
+   "id": "E_VBAR_COUNT",
+   "kind": "generation",
+   "morphFormula": "fade_scale",
+   "name": "縦画の本数増減",
+   "paramsSpec": {
+    "baseBarCount": "正字の並んだ縦画の本数",
+    "barCount": "変形後の縦画の本数（多い=1本追加、少ない=1本除去）"
+   }
+  },
+  {
+   "id": "E_DOT_ANGLE",
+   "kind": "guard-only",
+   "name": "点の角度差",
+   "note": "許容字形の判定タグ。生成エンジンではない"
+  },
+  {
+   "id": "E_STROKE_CURVE_WAVE",
+   "kind": "guard-only",
+   "name": "曲がり・うねりの差",
+   "note": "許容字形の判定タグ"
+  },
+  {
+   "id": "E_HARAI_TO_TOME",
+   "kind": "guard-only",
+   "name": "払い→とめ（終筆差）",
+   "note": "E_HANE_TOMEの下位概念だが、ガードでは終筆差のみを指すため分離"
+  },
+  {
+   "id": "E_HBAR_SPLIT",
+   "kind": "guard-only",
+   "name": "横画の分離・連続差",
+   "note": "くさかんむり等の判定タグ"
+  },
+  {
+   "id": "E_HBAR_EQUALIZE",
+   "kind": "submode",
+   "name": "横画長さ均一化",
+   "note": "レシピでは親ID＋params.mode=equalizeで表す。ガードのtargetEnginesには残してよい",
+   "parent": "E_HBAR_LENGTH_SWAP"
+  },
+  {
+   "id": "E_RADICAL_VARIANT_SHIMESU",
+   "kind": "guard-only",
+   "name": "しめすへん構造差",
+   "note": "ネ↔示の許容差タグ。ネ↔衤の画数混同（E_RADICAL_ONE_STROKE_DIFF）とは別"
+  },
+  {
+   "id": "E_STROKE_BEND_HANE",
+   "name": "折れ・曲がり・はね方",
+   "kind": "generation",
+   "morphFormula": "cubic_lerp",
+   "examples": [
+    "山",
+    "元",
+    "代",
+    "四"
+   ],
+   "paramsSpec": {
+    "variant": "magari|ore_hane|magari_hane|sori_hane"
+   }
+  },
+  {
+   "id": "E_TOME_HARAI",
+   "name": "とめ・はらい／ハ↔八",
+   "kind": "generation",
+   "morphFormula": "cubic_lerp",
+   "examples": [
+    "木",
+    "貝",
+    "八"
+   ],
+   "paramsSpec": {
+    "variant": "harai_to_tome|dot_to_harai|hachi_to_ha"
+   }
+  }
+ ],
+ "meta": {
+  "note": "正規エンジンID台帳。レシピのengineIdとガード辞書のtargetEnginesはここのIDだけを使う。kind=generation は誤字生成エンジン（スキーマのenum対象）、kind=guard-only は生成はしないがガード判定の対象になる字形差タグ、kind=submode は生成エンジンの下位モード。旧ID対応は docs/engine-id-mapping.md。",
+  "registryId": "kanji-mistake-engine-registry",
+  "version": "1.0.0"
+ }
+}

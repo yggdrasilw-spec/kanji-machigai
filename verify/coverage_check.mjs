@@ -112,7 +112,7 @@ check(!!find('質', 'E_SHORT_HARAI_TO_HBAR', (c) => /複合/.test(c.label)), '�
 check(find('考', 'E_SHORT_HARAI_TO_HBAR')?.tier === 'TIER_1_TYPO', '考・短左払い横画化はTier1（反系のみTier2）');
 check(find('者', 'E_LONG_HARAI_CROSS_SHIFT')?.params.dx === 0, '者・長左払いは純粋な上下平行移動（dx=0）');
 
-/* 手動上書き: 検出の無いエンジン×対象画でも生成できるか（全20エンジン×作） */
+/* 手動上書き: 検出の無いエンジン×対象画でも生成できるか（全22エンジン×作） */
 {
   const rec = EMBEDDED.chars.find((r) => r[0] === '作');
   const K = Core.makeKanji(rec);
@@ -121,7 +121,7 @@ check(find('者', 'E_LONG_HARAI_CROSS_SHIFT')?.params.dx === 0, '者・長左払
     const cand = Core.buildManualCandidate(K, guard, id, 4);
     if (cand && cand.apply(1)) okCount++;
   }
-  check(okCount === 20, '手動上書きで全20エンジン生成可（作）', `${okCount}/20`);
+  check(okCount === 22, '手動上書きで全22エンジン生成可（作）', `${okCount}/22`);
 }
 
 /* デモ26字レシピ書き出し（スキーマ検証用） */

@@ -497,6 +497,35 @@
    },
    "reason": "短左払いモックの質「両方／左のみ／右のみ」切替のうち両方。左のみ・右のみは単独レシピで既存",
    "targetIdx": 0
+  },
+  {
+   "char": "天",
+   "engineId": "E_VBAR_PIERCE_CLOSE",
+   "label": "3画目左払いを上へ突き抜け（夫になる）",
+   "opts": {
+    "topExtend": 14,
+    "botExtend": 0
+   },
+   "reason": "モックv1/v0.4.1の定番。天→夫。左払い始点を上の横画より上へ出す",
+   "targetIdx": 2
+  },
+  {
+   "char": "専",
+   "engineId": "E_DOT_ADD_REMOVE",
+   "label": "右上に余分な点を付ける（博と混同）",
+   "opts": {
+    "variant": "add",
+    "dots": [
+     [
+      73.5,
+      9.5,
+      85.5,
+      18.5
+     ]
+    ]
+   },
+   "reason": "モック45のプリセット。博と混同して点を付ける",
+   "targetIdx": 0
   }
  ],
  "skipped": []

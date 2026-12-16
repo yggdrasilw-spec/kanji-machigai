@@ -21,7 +21,7 @@
 - `data/grade_kanji_1026.json` 学年別漢字配当表（字数検算済み）
 - `data/kanjivg/` KanjiVG SVG 1,026字分（下記ライセンス参照）
 - `data/kanjivg_manifest.json` 取得元・バージョン・各ファイルのハッシュ
-- `data/engine_registry_v1.json` 正規エンジンID台帳（生成20種＋ガード専用タグ）
+- `data/engine_registry_v1.json` 正規エンジンID台帳（生成22種＋ガード専用タグ）
 - `data/exception_guard_v2.json` 例外ガード辞書v2（39ルール）
 - `data/sample_recipes_v1.json` Phase 0サンプル3字（作・黒・春）
 - `data/recipes/` Phase 2学年別レシピJSON（grade1〜6）＋manifest・除外ログ・品質レポート

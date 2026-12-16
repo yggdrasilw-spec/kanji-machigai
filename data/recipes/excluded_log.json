@@ -10,18 +10,6 @@
   },
   "excluded": [
     {
-      "char": "音",
-      "grade": 1,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "音|E_STROKE_DETACH|0|{\"gap\":6}"
-    },
-    {
       "char": "花",
       "grade": 1,
       "engineId": "E_SHORT_HARAI_TO_HBAR",
@@ -32,19 +20,6 @@
         "CHR_KA_HI_STROKE"
       ],
       "key": "花|E_SHORT_HARAI_TO_HBAR|5|{\"lengthRatio\":1}"
-    },
-    {
-      "char": "空",
-      "grade": 1,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT",
-        "CHR_HACHI_HEAD"
-      ],
-      "key": "空|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
       "char": "月",
@@ -68,7 +43,16 @@
       "matchedRules": [
         "CHR_KAKOI_CORNER"
       ],
-      "key": "口|E_HBAR_PIERCE_CLOSE|2|{\"direction\":\"right\",\"pierceAmount\":3}"
+      "key": "口|E_HBAR_PIERCE_CLOSE|2|{\"direction\":\"right\",\"leftExtend\":0,\"pierceAmount\":3,\"rightExtend\":3}"
+    },
+    {
+      "char": "左",
+      "grade": 1,
+      "engineId": "E_HBAR_LENGTH_SWAP",
+      "label": "横画3本の長短を逆転",
+      "tier": "TIER_1_TYPO",
+      "reason": "変形量がほぼ無い",
+      "key": "左|E_HBAR_LENGTH_SWAP|0.2.4|{\"lengthDelta\":29.62,\"mode\":\"reverse3\"}"
     },
     {
       "char": "四",
@@ -80,7 +64,7 @@
       "matchedRules": [
         "CHR_KAKOI_CORNER"
       ],
-      "key": "四|E_HBAR_PIERCE_CLOSE|4|{\"direction\":\"right\",\"pierceAmount\":3}"
+      "key": "四|E_HBAR_PIERCE_CLOSE|4|{\"direction\":\"right\",\"leftExtend\":0,\"pierceAmount\":3,\"rightExtend\":3}"
     },
     {
       "char": "糸",
@@ -119,30 +103,6 @@
       "key": "天|E_HBAR_LENGTH_SWAP|0.1|{\"lengthDelta\":5.49,\"mode\":\"swap\"}"
     },
     {
-      "char": "田",
-      "grade": 1,
-      "engineId": "E_HBAR_PIERCE_CLOSE",
-      "label": "4画目横画を枠内に閉じる",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "CHR_KAKOI_CORNER"
-      ],
-      "key": "田|E_HBAR_PIERCE_CLOSE|3|{\"direction\":\"both\",\"pierceAmount\":-30.55}"
-    },
-    {
-      "char": "田",
-      "grade": 1,
-      "engineId": "E_HBAR_PIERCE_CLOSE",
-      "label": "5画目横画の微小突き出し（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "CHR_KAKOI_CORNER"
-      ],
-      "key": "田|E_HBAR_PIERCE_CLOSE|4|{\"direction\":\"right\",\"pierceAmount\":3}"
-    },
-    {
       "char": "日",
       "grade": 1,
       "engineId": "E_HBAR_PIERCE_CLOSE",
@@ -152,7 +112,7 @@
       "matchedRules": [
         "CHR_KAKOI_CORNER"
       ],
-      "key": "日|E_HBAR_PIERCE_CLOSE|2|{\"direction\":\"right\",\"pierceAmount\":3}"
+      "key": "日|E_HBAR_PIERCE_CLOSE|2|{\"direction\":\"both\",\"leftExtend\":3,\"pierceAmount\":3,\"rightExtend\":3}"
     },
     {
       "char": "白",
@@ -164,7 +124,7 @@
       "matchedRules": [
         "CHR_KAKOI_CORNER"
       ],
-      "key": "白|E_HBAR_PIERCE_CLOSE|3|{\"direction\":\"right\",\"pierceAmount\":3}"
+      "key": "白|E_HBAR_PIERCE_CLOSE|3|{\"direction\":\"both\",\"leftExtend\":3,\"pierceAmount\":3,\"rightExtend\":3}"
     },
     {
       "char": "白",
@@ -176,7 +136,7 @@
       "matchedRules": [
         "CHR_KAKOI_CORNER"
       ],
-      "key": "白|E_HBAR_PIERCE_CLOSE|4|{\"direction\":\"right\",\"pierceAmount\":3}"
+      "key": "白|E_HBAR_PIERCE_CLOSE|4|{\"direction\":\"right\",\"leftExtend\":0,\"pierceAmount\":3,\"rightExtend\":3}"
     },
     {
       "char": "百",
@@ -188,7 +148,7 @@
       "matchedRules": [
         "CHR_KAKOI_CORNER"
       ],
-      "key": "百|E_HBAR_PIERCE_CLOSE|4|{\"direction\":\"right\",\"pierceAmount\":3}"
+      "key": "百|E_HBAR_PIERCE_CLOSE|4|{\"direction\":\"both\",\"leftExtend\":3,\"pierceAmount\":3,\"rightExtend\":3}"
     },
     {
       "char": "百",
@@ -200,7 +160,7 @@
       "matchedRules": [
         "CHR_KAKOI_CORNER"
       ],
-      "key": "百|E_HBAR_PIERCE_CLOSE|5|{\"direction\":\"right\",\"pierceAmount\":3}"
+      "key": "百|E_HBAR_PIERCE_CLOSE|5|{\"direction\":\"right\",\"leftExtend\":0,\"pierceAmount\":3,\"rightExtend\":3}"
     },
     {
       "char": "文",
@@ -225,6 +185,15 @@
         "RAD_TOP_DOT"
       ],
       "key": "立|E_STROKE_DETACH|0|{\"gap\":6}"
+    },
+    {
+      "char": "力",
+      "grade": 1,
+      "engineId": "E_HANE_TOME",
+      "label": "1画目のはねをなくす",
+      "tier": "TIER_2_CALLIGRAPHY",
+      "reason": "重複候補",
+      "key": "力|E_HANE_TOME|0|{\"direction\":\"remove_hane\"}"
     },
     {
       "char": "林",
@@ -260,25 +229,13 @@
       "char": "園",
       "grade": 2,
       "engineId": "E_HBAR_PIERCE_CLOSE",
-      "label": "3画目横画を枠内に閉じる",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "CHR_KAKOI_CORNER"
-      ],
-      "key": "園|E_HBAR_PIERCE_CLOSE|2|{\"direction\":\"both\",\"pierceAmount\":-15.98}"
-    },
-    {
-      "char": "園",
-      "grade": 2,
-      "engineId": "E_HBAR_PIERCE_CLOSE",
       "label": "7画目横画の微小突き出し（ガード検証）",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
         "CHR_KAKOI_CORNER"
       ],
-      "key": "園|E_HBAR_PIERCE_CLOSE|6|{\"direction\":\"right\",\"pierceAmount\":3}"
+      "key": "園|E_HBAR_PIERCE_CLOSE|6|{\"direction\":\"both\",\"leftExtend\":3,\"pierceAmount\":3,\"rightExtend\":3}"
     },
     {
       "char": "園",
@@ -290,7 +247,31 @@
       "matchedRules": [
         "CHR_KAKOI_CORNER"
       ],
-      "key": "園|E_HBAR_PIERCE_CLOSE|7|{\"direction\":\"right\",\"pierceAmount\":3}"
+      "key": "園|E_HBAR_PIERCE_CLOSE|7|{\"direction\":\"right\",\"leftExtend\":0,\"pierceAmount\":3,\"rightExtend\":3}"
+    },
+    {
+      "char": "園",
+      "grade": 2,
+      "engineId": "E_HBAR_PIERCE_CLOSE",
+      "label": "13画目横画の微小突き出し（ガード検証）",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "CHR_KAKOI_CORNER"
+      ],
+      "key": "園|E_HBAR_PIERCE_CLOSE|12|{\"direction\":\"right\",\"leftExtend\":0,\"pierceAmount\":3,\"rightExtend\":3}"
+    },
+    {
+      "char": "遠",
+      "grade": 2,
+      "engineId": "E_TOME_HARAI",
+      "label": "13画目の右はらいをとめる",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "RAD_SHINNYOU_WAVE"
+      ],
+      "key": "遠|E_TOME_HARAI|12|{\"variant\":\"harai_to_tome\"}"
     },
     {
       "char": "家",
@@ -314,7 +295,7 @@
       "matchedRules": [
         "CHR_KAKOI_CORNER"
       ],
-      "key": "回|E_HBAR_PIERCE_CLOSE|4|{\"direction\":\"right\",\"pierceAmount\":3}"
+      "key": "回|E_HBAR_PIERCE_CLOSE|4|{\"direction\":\"right\",\"leftExtend\":0,\"pierceAmount\":3,\"rightExtend\":3}"
     },
     {
       "char": "回",
@@ -326,7 +307,7 @@
       "matchedRules": [
         "CHR_KAKOI_CORNER"
       ],
-      "key": "回|E_HBAR_PIERCE_CLOSE|5|{\"direction\":\"right\",\"pierceAmount\":3}"
+      "key": "回|E_HBAR_PIERCE_CLOSE|5|{\"direction\":\"right\",\"leftExtend\":0,\"pierceAmount\":3,\"rightExtend\":3}"
     },
     {
       "char": "絵",
@@ -339,6 +320,15 @@
         "RAD_ITO_HEN"
       ],
       "key": "絵|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
+    },
+    {
+      "char": "角",
+      "grade": 2,
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "4画目の曲がりはねを反りはねにする",
+      "tier": "TIER_2_CALLIGRAPHY",
+      "reason": "変形量がほぼ無い",
+      "key": "角|E_STROKE_BEND_HANE|3|{\"variant\":\"sori_hane\"}"
     },
     {
       "char": "間",
@@ -377,16 +367,16 @@
       "key": "京|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
-      "char": "計",
+      "char": "近",
       "grade": 2,
-      "engineId": "E_STROKE_DETACH",
-      "label": "6画目の接筆を離す",
+      "engineId": "E_TOME_HARAI",
+      "label": "7画目の右はらいをとめる",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_TOP_DOT"
+        "RAD_SHINNYOU_WAVE"
       ],
-      "key": "計|E_STROKE_DETACH|5|{\"gap\":6}"
+      "key": "近|E_TOME_HARAI|6|{\"variant\":\"harai_to_tome\"}"
     },
     {
       "char": "戸",
@@ -463,30 +453,6 @@
       "key": "谷|E_STROKE_DETACH|6|{\"gap\":6}"
     },
     {
-      "char": "国",
-      "grade": 2,
-      "engineId": "E_HBAR_PIERCE_CLOSE",
-      "label": "5画目横画を枠内に閉じる",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "CHR_KAKOI_CORNER"
-      ],
-      "key": "国|E_HBAR_PIERCE_CLOSE|4|{\"direction\":\"both\",\"pierceAmount\":-16.64}"
-    },
-    {
-      "char": "国",
-      "grade": 2,
-      "engineId": "E_HBAR_PIERCE_CLOSE",
-      "label": "8画目横画の微小突き出し（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "CHR_KAKOI_CORNER"
-      ],
-      "key": "国|E_HBAR_PIERCE_CLOSE|7|{\"direction\":\"right\",\"pierceAmount\":3}"
-    },
-    {
       "char": "才",
       "grade": 2,
       "engineId": "E_CROSS_SHIFT",
@@ -533,18 +499,6 @@
       "key": "姉|E_STROKE_DETACH|3|{\"gap\":6}"
     },
     {
-      "char": "思",
-      "grade": 2,
-      "engineId": "E_CROSS_SHIFT",
-      "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "CHR_KOKORO_DOTS"
-      ],
-      "key": "思|E_CROSS_SHIFT|5|{\"shift\":6}"
-    },
-    {
       "char": "紙",
       "grade": 2,
       "engineId": "E_HANE_TOME",
@@ -566,7 +520,7 @@
       "matchedRules": [
         "CHR_KAKOI_CORNER"
       ],
-      "key": "自|E_HBAR_PIERCE_CLOSE|3|{\"direction\":\"right\",\"pierceAmount\":3}"
+      "key": "自|E_HBAR_PIERCE_CLOSE|3|{\"direction\":\"both\",\"leftExtend\":3,\"pierceAmount\":3,\"rightExtend\":3}"
     },
     {
       "char": "自",
@@ -578,7 +532,7 @@
       "matchedRules": [
         "CHR_KAKOI_CORNER"
       ],
-      "key": "自|E_HBAR_PIERCE_CLOSE|4|{\"direction\":\"right\",\"pierceAmount\":3}"
+      "key": "自|E_HBAR_PIERCE_CLOSE|4|{\"direction\":\"both\",\"leftExtend\":3,\"pierceAmount\":3,\"rightExtend\":3}"
     },
     {
       "char": "自",
@@ -590,7 +544,31 @@
       "matchedRules": [
         "CHR_KAKOI_CORNER"
       ],
-      "key": "自|E_HBAR_PIERCE_CLOSE|5|{\"direction\":\"right\",\"pierceAmount\":3}"
+      "key": "自|E_HBAR_PIERCE_CLOSE|5|{\"direction\":\"right\",\"leftExtend\":0,\"pierceAmount\":3,\"rightExtend\":3}"
+    },
+    {
+      "char": "週",
+      "grade": 2,
+      "engineId": "E_TOME_HARAI",
+      "label": "11画目の右はらいをとめる",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "RAD_SHINNYOU_WAVE"
+      ],
+      "key": "週|E_TOME_HARAI|10|{\"variant\":\"harai_to_tome\"}"
+    },
+    {
+      "char": "食",
+      "grade": 2,
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "4画目の折れを曲がりにする",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "CHR_KITAYAMA_HANE"
+      ],
+      "key": "食|E_STROKE_BEND_HANE|3|{\"variant\":\"magari\"}"
     },
     {
       "char": "心",
@@ -614,7 +592,7 @@
       "matchedRules": [
         "CHR_KAKOI_CORNER"
       ],
-      "key": "図|E_HBAR_PIERCE_CLOSE|6|{\"direction\":\"right\",\"pierceAmount\":3}"
+      "key": "図|E_HBAR_PIERCE_CLOSE|6|{\"direction\":\"right\",\"leftExtend\":0,\"pierceAmount\":3,\"rightExtend\":3}"
     },
     {
       "char": "西",
@@ -626,43 +604,7 @@
       "matchedRules": [
         "CHR_KAKOI_CORNER"
       ],
-      "key": "西|E_HBAR_PIERCE_CLOSE|5|{\"direction\":\"right\",\"pierceAmount\":3}"
-    },
-    {
-      "char": "船",
-      "grade": 2,
-      "engineId": "E_STROKE_DETACH",
-      "label": "11画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "CHR_HACHI_HEAD"
-      ],
-      "key": "船|E_STROKE_DETACH|10|{\"gap\":6}"
-    },
-    {
-      "char": "線",
-      "grade": 2,
-      "engineId": "E_HANE_TOME",
-      "label": "糸へん下部縦画のはね有無（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_ITO_HEN"
-      ],
-      "key": "線|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
-    },
-    {
-      "char": "前",
-      "grade": 2,
-      "engineId": "E_STROKE_DETACH",
-      "label": "6画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TSUKI_INNER"
-      ],
-      "key": "前|E_STROKE_DETACH|5|{\"gap\":6}"
+      "key": "西|E_HBAR_PIERCE_CLOSE|5|{\"direction\":\"right\",\"leftExtend\":0,\"pierceAmount\":3,\"rightExtend\":3}"
     },
     {
       "char": "組",
@@ -677,40 +619,22 @@
       "key": "組|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
-      "char": "直",
+      "char": "刀",
       "grade": 2,
-      "engineId": "E_STROKE_DETACH",
-      "label": "2画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "CHR_CHOKU_L_GAP"
-      ],
-      "key": "直|E_STROKE_DETACH|1|{\"gap\":6}"
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "1画目の曲がりはねを反りはねにする",
+      "tier": "TIER_2_CALLIGRAPHY",
+      "reason": "変形量がほぼ無い",
+      "key": "刀|E_STROKE_BEND_HANE|0|{\"variant\":\"sori_hane\"}"
     },
     {
-      "char": "電",
+      "char": "方",
       "grade": 2,
-      "engineId": "E_STROKE_DETACH",
-      "label": "4画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_AME_KANMURI"
-      ],
-      "key": "電|E_STROKE_DETACH|3|{\"gap\":6}"
-    },
-    {
-      "char": "聞",
-      "grade": 2,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_MON_KAMAE"
-      ],
-      "key": "聞|E_STROKE_DETACH|2|{\"gap\":6}"
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "3画目の曲がりはねを反りはねにする",
+      "tier": "TIER_2_CALLIGRAPHY",
+      "reason": "変形量がほぼ無い",
+      "key": "方|E_STROKE_BEND_HANE|2|{\"variant\":\"sori_hane\"}"
     },
     {
       "char": "方",
@@ -737,6 +661,39 @@
       "key": "北|E_HANE_TOME|4|{\"direction\":\"remove_hane\"}"
     },
     {
+      "char": "北",
+      "grade": 2,
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "5画目の曲がりはねを折れはねにする",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "CHR_KITAYAMA_HANE"
+      ],
+      "key": "北|E_STROKE_BEND_HANE|4|{\"variant\":\"ore_hane\"}"
+    },
+    {
+      "char": "北",
+      "grade": 2,
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "5画目の曲がりはねを反りはねにする",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "CHR_KITAYAMA_HANE"
+      ],
+      "key": "北|E_STROKE_BEND_HANE|4|{\"variant\":\"sori_hane\"}"
+    },
+    {
+      "char": "万",
+      "grade": 2,
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "2画目の曲がりはねを反りはねにする",
+      "tier": "TIER_2_CALLIGRAPHY",
+      "reason": "変形量がほぼ無い",
+      "key": "万|E_STROKE_BEND_HANE|1|{\"variant\":\"sori_hane\"}"
+    },
+    {
       "char": "門",
       "grade": 2,
       "engineId": "E_STROKE_DETACH",
@@ -761,16 +718,6 @@
       "key": "夜|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
-      "char": "悪",
-      "grade": 3,
-      "engineId": "E_CROSS_SHIFT",
-      "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [],
-      "key": "悪|E_CROSS_SHIFT|7|{\"shift\":6}"
-    },
-    {
       "char": "安",
       "grade": 3,
       "engineId": "E_STROKE_DETACH",
@@ -781,6 +728,18 @@
         "RAD_TOP_DOT"
       ],
       "key": "安|E_STROKE_DETACH|0|{\"gap\":6}"
+    },
+    {
+      "char": "医",
+      "grade": 3,
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "7画目の折れを曲がりにする",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "CHR_KAKUSHI_GAMAE"
+      ],
+      "key": "医|E_STROKE_BEND_HANE|6|{\"variant\":\"magari\"}"
     },
     {
       "char": "意",
@@ -795,40 +754,22 @@
       "key": "意|E_CROSS_SHIFT|9|{\"shift\":6}"
     },
     {
-      "char": "意",
-      "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "意|E_STROKE_DETACH|0|{\"gap\":6}"
-    },
-    {
       "char": "育",
       "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "育|E_STROKE_DETACH|0|{\"gap\":6}"
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "6画目の曲がりはねを反りはねにする",
+      "tier": "TIER_2_CALLIGRAPHY",
+      "reason": "変形量がほぼ無い",
+      "key": "育|E_STROKE_BEND_HANE|5|{\"variant\":\"sori_hane\"}"
     },
     {
       "char": "院",
       "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "4画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "院|E_STROKE_DETACH|3|{\"gap\":6}"
+      "engineId": "E_HBAR_LENGTH_SWAP",
+      "label": "横画3本の長短を逆転",
+      "tier": "TIER_1_TYPO",
+      "reason": "変形量がほぼ無い",
+      "key": "院|E_HBAR_LENGTH_SWAP|5.6.7|{\"lengthDelta\":22.65,\"mode\":\"reverse3\"}"
     },
     {
       "char": "飲",
@@ -855,18 +796,6 @@
       "key": "化|E_SHORT_HARAI_TO_HBAR|2|{\"lengthRatio\":1}"
     },
     {
-      "char": "開",
-      "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_MON_KAMAE"
-      ],
-      "key": "開|E_STROKE_DETACH|2|{\"gap\":6}"
-    },
-    {
       "char": "感",
       "grade": 3,
       "engineId": "E_CROSS_SHIFT",
@@ -877,18 +806,6 @@
         "CHR_KOKORO_DOTS"
       ],
       "key": "感|E_CROSS_SHIFT|9|{\"shift\":6}"
-    },
-    {
-      "char": "館",
-      "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_SHOKU_HEN"
-      ],
-      "key": "館|E_STROKE_DETACH|2|{\"gap\":6}"
     },
     {
       "char": "客",
@@ -939,16 +856,16 @@
       "key": "級|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
-      "char": "宮",
+      "char": "区",
       "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "4画目の折れを曲がりにする",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_TOP_DOT"
+        "CHR_KAKUSHI_GAMAE"
       ],
-      "key": "宮|E_STROKE_DETACH|0|{\"gap\":6}"
+      "key": "区|E_STROKE_BEND_HANE|3|{\"variant\":\"magari\"}"
     },
     {
       "char": "係",
@@ -999,18 +916,6 @@
       "key": "祭|E_DOT_COUNT|3|{\"baseDotCount\":2,\"dotCount\":1}"
     },
     {
-      "char": "守",
-      "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "守|E_STROKE_DETACH|0|{\"gap\":6}"
-    },
-    {
       "char": "終",
       "grade": 3,
       "engineId": "E_HANE_TOME",
@@ -1023,40 +928,13 @@
       "key": "終|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
-      "char": "宿",
+      "char": "消",
       "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "宿|E_STROKE_DETACH|0|{\"gap\":6}"
-    },
-    {
-      "char": "所",
-      "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "2画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "CHR_TO_DOT"
-      ],
-      "key": "所|E_STROKE_DETACH|1|{\"gap\":6}"
-    },
-    {
-      "char": "助",
-      "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TSUKI_INNER"
-      ],
-      "key": "助|E_STROKE_DETACH|2|{\"gap\":6}"
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "8画目の曲がりはねを反りはねにする",
+      "tier": "TIER_2_CALLIGRAPHY",
+      "reason": "変形量がほぼ無い",
+      "key": "消|E_STROKE_BEND_HANE|7|{\"variant\":\"sori_hane\"}"
     },
     {
       "char": "商",
@@ -1073,6 +951,27 @@
     {
       "char": "身",
       "grade": 3,
+      "engineId": "E_HANE_TOME",
+      "label": "3画目のはねをとめにする",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "CHR_SHIN_BODY"
+      ],
+      "key": "身|E_HANE_TOME|2|{\"direction\":\"remove_hane\"}"
+    },
+    {
+      "char": "身",
+      "grade": 3,
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "3画目の曲がりはねを反りはねにする",
+      "tier": "TIER_2_CALLIGRAPHY",
+      "reason": "変形量がほぼ無い",
+      "key": "身|E_STROKE_BEND_HANE|2|{\"variant\":\"sori_hane\"}"
+    },
+    {
+      "char": "身",
+      "grade": 3,
       "engineId": "E_STROKE_DETACH",
       "label": "1画目の接筆を離す",
       "tier": "EXEMPT",
@@ -1083,28 +982,28 @@
       "key": "身|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
-      "char": "真",
+      "char": "進",
       "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "2画目の接筆を離す",
+      "engineId": "E_TOME_HARAI",
+      "label": "11画目の右はらいをとめる",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "CHR_CHOKU_L_GAP"
+        "RAD_SHINNYOU_WAVE"
       ],
-      "key": "真|E_STROKE_DETACH|1|{\"gap\":6}"
+      "key": "進|E_TOME_HARAI|10|{\"variant\":\"harai_to_tome\"}"
     },
     {
-      "char": "想",
+      "char": "送",
       "grade": 3,
-      "engineId": "E_CROSS_SHIFT",
-      "label": "心の点の位置ずれ（ガード検証）",
+      "engineId": "E_TOME_HARAI",
+      "label": "9画目の右はらいをとめる",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "CHR_KOKORO_DOTS"
+        "RAD_SHINNYOU_WAVE"
       ],
-      "key": "想|E_CROSS_SHIFT|9|{\"shift\":6}"
+      "key": "送|E_TOME_HARAI|8|{\"variant\":\"harai_to_tome\"}"
     },
     {
       "char": "息",
@@ -1117,16 +1016,16 @@
       "key": "息|E_CROSS_SHIFT|6|{\"shift\":6}"
     },
     {
-      "char": "族",
+      "char": "速",
       "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
+      "engineId": "E_TOME_HARAI",
+      "label": "10画目の右はらいをとめる",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_TOP_DOT"
+        "RAD_SHINNYOU_WAVE"
       ],
-      "key": "族|E_STROKE_DETACH|0|{\"gap\":6}"
+      "key": "速|E_TOME_HARAI|9|{\"variant\":\"harai_to_tome\"}"
     },
     {
       "char": "対",
@@ -1141,53 +1040,28 @@
       "key": "対|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
-      "char": "待",
+      "char": "追",
       "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
+      "engineId": "E_TOME_HARAI",
+      "label": "9画目の右はらいをとめる",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_GYONINBEN_DOT",
-        "RAD_NINBEN_HARAI"
+        "RAD_SHINNYOU_WAVE"
       ],
-      "key": "待|E_STROKE_DETACH|2|{\"gap\":6}"
+      "key": "追|E_TOME_HARAI|8|{\"variant\":\"harai_to_tome\"}"
     },
     {
-      "char": "談",
+      "char": "庭",
       "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "6画目の接筆を離す",
+      "engineId": "E_TOME_HARAI",
+      "label": "10画目の右はらいをとめる",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_TOP_DOT"
+        "RAD_SHINNYOU_WAVE"
       ],
-      "key": "談|E_STROKE_DETACH|5|{\"gap\":6}"
-    },
-    {
-      "char": "調",
-      "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "6画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "調|E_STROKE_DETACH|5|{\"gap\":6}"
-    },
-    {
-      "char": "定",
-      "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "定|E_STROKE_DETACH|0|{\"gap\":6}"
+      "key": "庭|E_TOME_HARAI|9|{\"variant\":\"harai_to_tome\"}"
     },
     {
       "char": "倍",
@@ -1224,16 +1098,16 @@
       "key": "部|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
-      "char": "服",
+      "char": "返",
       "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
+      "engineId": "E_TOME_HARAI",
+      "label": "7画目の右はらいをとめる",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_TSUKI_INNER"
+        "RAD_SHINNYOU_WAVE"
       ],
-      "key": "服|E_STROKE_DETACH|2|{\"gap\":6}"
+      "key": "返|E_TOME_HARAI|6|{\"variant\":\"harai_to_tome\"}"
     },
     {
       "char": "放",
@@ -1275,26 +1149,23 @@
     {
       "char": "有",
       "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "5画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TSUKI_INNER"
-      ],
-      "key": "有|E_STROKE_DETACH|4|{\"gap\":6}"
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "4画目の曲がりはねを反りはねにする",
+      "tier": "TIER_2_CALLIGRAPHY",
+      "reason": "変形量がほぼ無い",
+      "key": "有|E_STROKE_BEND_HANE|3|{\"variant\":\"sori_hane\"}"
     },
     {
       "char": "遊",
       "grade": 3,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
+      "engineId": "E_TOME_HARAI",
+      "label": "12画目の右はらいをとめる",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_TOP_DOT"
+        "RAD_SHINNYOU_WAVE"
       ],
-      "key": "遊|E_STROKE_DETACH|0|{\"gap\":6}"
+      "key": "遊|E_TOME_HARAI|11|{\"variant\":\"harai_to_tome\"}"
     },
     {
       "char": "洋",
@@ -1333,30 +1204,6 @@
       "key": "旅|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
-      "char": "緑",
-      "grade": 3,
-      "engineId": "E_HANE_TOME",
-      "label": "糸へん下部縦画のはね有無（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_ITO_HEN"
-      ],
-      "key": "緑|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
-    },
-    {
-      "char": "練",
-      "grade": 3,
-      "engineId": "E_HANE_TOME",
-      "label": "糸へん下部縦画のはね有無（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_ITO_HEN"
-      ],
-      "key": "練|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
-    },
-    {
       "char": "愛",
       "grade": 4,
       "engineId": "E_CROSS_SHIFT",
@@ -1367,18 +1214,6 @@
         "CHR_KOKORO_DOTS"
       ],
       "key": "愛|E_CROSS_SHIFT|6|{\"shift\":6}"
-    },
-    {
-      "char": "案",
-      "grade": 4,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "案|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
       "char": "衣",
@@ -1417,52 +1252,22 @@
       "key": "貨|E_SHORT_HARAI_TO_HBAR|2|{\"lengthRatio\":1}"
     },
     {
+      "char": "芽",
+      "grade": 4,
+      "engineId": "E_HBAR_LENGTH_SWAP",
+      "label": "横画3本の長短を逆転",
+      "tier": "TIER_1_TYPO",
+      "reason": "変形量がほぼ無い",
+      "key": "芽|E_HBAR_LENGTH_SWAP|0.3.5|{\"lengthDelta\":24.01,\"mode\":\"reverse3\"}"
+    },
+    {
       "char": "完",
       "grade": 4,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "完|E_STROKE_DETACH|0|{\"gap\":6}"
-    },
-    {
-      "char": "官",
-      "grade": 4,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "官|E_STROKE_DETACH|0|{\"gap\":6}"
-    },
-    {
-      "char": "管",
-      "grade": 4,
-      "engineId": "E_STROKE_DETACH",
-      "label": "7画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "管|E_STROKE_DETACH|6|{\"gap\":6}"
-    },
-    {
-      "char": "関",
-      "grade": 4,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_MON_KAMAE"
-      ],
-      "key": "関|E_STROKE_DETACH|2|{\"gap\":6}"
+      "engineId": "E_HBAR_LENGTH_SWAP",
+      "label": "横画3本の長短を逆転",
+      "tier": "TIER_1_TYPO",
+      "reason": "変形量がほぼ無い",
+      "key": "完|E_HBAR_LENGTH_SWAP|2.3.4|{\"lengthDelta\":27.13,\"mode\":\"reverse3\"}"
     },
     {
       "char": "泣",
@@ -1489,18 +1294,6 @@
       "key": "給|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
-      "char": "競",
-      "grade": 4,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "競|E_STROKE_DETACH|0|{\"gap\":6}"
-    },
-    {
       "char": "訓",
       "grade": 4,
       "engineId": "E_STROKE_DETACH",
@@ -1513,19 +1306,6 @@
       "key": "訓|E_STROKE_DETACH|5|{\"gap\":6}"
     },
     {
-      "char": "径",
-      "grade": 4,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_GYONINBEN_DOT",
-        "RAD_NINBEN_HARAI"
-      ],
-      "key": "径|E_STROKE_DETACH|2|{\"gap\":6}"
-    },
-    {
       "char": "結",
       "grade": 4,
       "engineId": "E_HANE_TOME",
@@ -1536,6 +1316,34 @@
         "RAD_ITO_HEN"
       ],
       "key": "結|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
+    },
+    {
+      "char": "候",
+      "grade": 4,
+      "engineId": "E_HBAR_LENGTH_SWAP",
+      "label": "横画3本の長短を逆転",
+      "tier": "TIER_1_TYPO",
+      "reason": "変形量がほぼ無い",
+      "key": "候|E_HBAR_LENGTH_SWAP|4.6.7|{\"lengthDelta\":22.14,\"mode\":\"reverse3\"}"
+    },
+    {
+      "char": "佐",
+      "grade": 4,
+      "engineId": "E_HBAR_LENGTH_SWAP",
+      "label": "横画3本の長短を逆転",
+      "tier": "TIER_1_TYPO",
+      "reason": "変形量がほぼ無い",
+      "key": "佐|E_HBAR_LENGTH_SWAP|2.4.6|{\"lengthDelta\":18.75,\"mode\":\"reverse3\"}"
+    },
+    {
+      "char": "材",
+      "grade": 4,
+      "engineId": "E_CROSS_SHIFT",
+      "label": "7画目の交差位置をずらす",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [],
+      "key": "材|E_CROSS_SHIFT|6|{\"shift\":7.5}"
     },
     {
       "char": "察",
@@ -1562,18 +1370,6 @@
       "key": "察|E_DOT_ADD_REMOVE|5|{\"removedDots\":1}"
     },
     {
-      "char": "察",
-      "grade": 4,
-      "engineId": "E_DOT_COUNT",
-      "label": "夕の中の点を1つにする（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "CHR_MATSURI_DOTS"
-      ],
-      "key": "察|E_DOT_COUNT|5|{\"baseDotCount\":2,\"dotCount\":1}"
-    },
-    {
       "char": "試",
       "grade": 4,
       "engineId": "E_STROKE_DETACH",
@@ -1586,16 +1382,13 @@
       "key": "試|E_STROKE_DETACH|5|{\"gap\":6}"
     },
     {
-      "char": "松",
+      "char": "初",
       "grade": 4,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "CHR_HACHI_HEAD"
-      ],
-      "key": "松|E_STROKE_DETACH|2|{\"gap\":6}"
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "6画目の曲がりはねを反りはねにする",
+      "tier": "TIER_2_CALLIGRAPHY",
+      "reason": "変形量がほぼ無い",
+      "key": "初|E_STROKE_BEND_HANE|5|{\"variant\":\"sori_hane\"}"
     },
     {
       "char": "縄",
@@ -1610,38 +1403,16 @@
       "key": "縄|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
-      "char": "信",
+      "char": "選",
       "grade": 4,
-      "engineId": "E_STROKE_DETACH",
-      "label": "9画目の接筆を離す",
+      "engineId": "E_TOME_HARAI",
+      "label": "15画目の右はらいをとめる",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_TOP_DOT"
+        "RAD_SHINNYOU_WAVE"
       ],
-      "key": "信|E_STROKE_DETACH|8|{\"gap\":6}"
-    },
-    {
-      "char": "省",
-      "grade": 4,
-      "engineId": "E_CROSS_SHIFT",
-      "label": "4画目の交差位置をずらす",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [],
-      "key": "省|E_CROSS_SHIFT|3|{\"shift\":7.5}"
-    },
-    {
-      "char": "説",
-      "grade": 4,
-      "engineId": "E_STROKE_DETACH",
-      "label": "6画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "説|E_STROKE_DETACH|5|{\"gap\":6}"
+      "key": "選|E_TOME_HARAI|14|{\"variant\":\"harai_to_tome\"}"
     },
     {
       "char": "続",
@@ -1680,18 +1451,6 @@
       "key": "孫|E_HANE_TOME|7|{\"direction\":\"add_hane\"}"
     },
     {
-      "char": "置",
-      "grade": 4,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "CHR_CHOKU_L_GAP"
-      ],
-      "key": "置|E_STROKE_DETACH|2|{\"gap\":6}"
-    },
-    {
       "char": "仲",
       "grade": 4,
       "engineId": "E_STROKE_DETACH",
@@ -1728,6 +1487,15 @@
       "key": "徳|E_STROKE_DETACH|2|{\"gap\":6}"
     },
     {
+      "char": "奈",
+      "grade": 4,
+      "engineId": "E_HBAR_LENGTH_SWAP",
+      "label": "横画3本の長短を逆転",
+      "tier": "TIER_1_TYPO",
+      "reason": "変形量がほぼ無い",
+      "key": "奈|E_HBAR_LENGTH_SWAP|0.3.4|{\"lengthDelta\":34.47,\"mode\":\"reverse3\"}"
+    },
+    {
       "char": "念",
       "grade": 4,
       "engineId": "E_CROSS_SHIFT",
@@ -1762,16 +1530,25 @@
       "key": "不|E_CROSS_SHIFT|1|{\"shift\":7.5}"
     },
     {
-      "char": "富",
+      "char": "辺",
       "grade": 4,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
+      "engineId": "E_TOME_HARAI",
+      "label": "5画目の右はらいをとめる",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_TOP_DOT"
+        "RAD_SHINNYOU_WAVE"
       ],
-      "key": "富|E_STROKE_DETACH|0|{\"gap\":6}"
+      "key": "辺|E_TOME_HARAI|4|{\"variant\":\"harai_to_tome\"}"
+    },
+    {
+      "char": "辺",
+      "grade": 4,
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "1画目の曲がりはねを反りはねにする",
+      "tier": "TIER_2_CALLIGRAPHY",
+      "reason": "変形量がほぼ無い",
+      "key": "辺|E_STROKE_BEND_HANE|0|{\"variant\":\"sori_hane\"}"
     },
     {
       "char": "変",
@@ -1786,28 +1563,28 @@
       "key": "変|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
-      "char": "望",
+      "char": "民",
       "grade": 4,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "1画目の折れを曲がりにする",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_TOP_DOT"
+        "CHR_KITAYAMA_HANE"
       ],
-      "key": "望|E_STROKE_DETACH|0|{\"gap\":6}"
+      "key": "民|E_STROKE_BEND_HANE|0|{\"variant\":\"magari\"}"
     },
     {
-      "char": "満",
+      "char": "民",
       "grade": 4,
-      "engineId": "E_STROKE_DETACH",
-      "label": "5画目の接筆を離す",
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "5画目の反りはねを曲がりはねにする",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_KUSA_KANMURI"
+        "CHR_KITAYAMA_HANE"
       ],
-      "key": "満|E_STROKE_DETACH|4|{\"gap\":6}"
+      "key": "民|E_STROKE_BEND_HANE|4|{\"variant\":\"magari_hane\"}"
     },
     {
       "char": "約",
@@ -1820,6 +1597,18 @@
         "RAD_ITO_HEN"
       ],
       "key": "約|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
+    },
+    {
+      "char": "良",
+      "grade": 4,
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "2画目の折れを曲がりにする",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "CHR_KITAYAMA_HANE"
+      ],
+      "key": "良|E_STROKE_BEND_HANE|1|{\"variant\":\"magari\"}"
     },
     {
       "char": "令",
@@ -1846,6 +1635,15 @@
       "key": "冷|E_HANE_TOME|6|{\"direction\":\"add_hane\"}"
     },
     {
+      "char": "労",
+      "grade": 4,
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "6画目の曲がりはねを反りはねにする",
+      "tier": "TIER_2_CALLIGRAPHY",
+      "reason": "変形量がほぼ無い",
+      "key": "労|E_STROKE_BEND_HANE|5|{\"variant\":\"sori_hane\"}"
+    },
+    {
       "char": "液",
       "grade": 5,
       "engineId": "E_STROKE_DETACH",
@@ -1868,6 +1666,18 @@
       "key": "応|E_CROSS_SHIFT|3|{\"shift\":6}"
     },
     {
+      "char": "過",
+      "grade": 5,
+      "engineId": "E_TOME_HARAI",
+      "label": "12画目の右はらいをとめる",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "RAD_SHINNYOU_WAVE"
+      ],
+      "key": "過|E_TOME_HARAI|11|{\"variant\":\"harai_to_tome\"}"
+    },
+    {
       "char": "快",
       "grade": 5,
       "engineId": "E_CROSS_SHIFT",
@@ -1876,18 +1686,6 @@
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [],
       "key": "快|E_CROSS_SHIFT|0|{\"shift\":6}"
-    },
-    {
-      "char": "額",
-      "grade": 5,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "額|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
       "char": "紀",
@@ -1902,16 +1700,16 @@
       "key": "紀|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
-      "char": "許",
+      "char": "逆",
       "grade": 5,
-      "engineId": "E_STROKE_DETACH",
-      "label": "6画目の接筆を離す",
+      "engineId": "E_TOME_HARAI",
+      "label": "9画目の右はらいをとめる",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_TOP_DOT"
+        "RAD_SHINNYOU_WAVE"
       ],
-      "key": "許|E_STROKE_DETACH|5|{\"gap\":6}"
+      "key": "逆|E_TOME_HARAI|8|{\"variant\":\"harai_to_tome\"}"
     },
     {
       "char": "経",
@@ -1974,6 +1772,30 @@
       "key": "混|E_HANE_TOME|10|{\"direction\":\"remove_hane\"}"
     },
     {
+      "char": "混",
+      "grade": 5,
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "5画目の折れを曲がりにする",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "CHR_KITAYAMA_HANE"
+      ],
+      "key": "混|E_STROKE_BEND_HANE|4|{\"variant\":\"magari\"}"
+    },
+    {
+      "char": "混",
+      "grade": 5,
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "11画目の曲がりはねを折れはねにする",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "CHR_KITAYAMA_HANE"
+      ],
+      "key": "混|E_STROKE_BEND_HANE|10|{\"variant\":\"ore_hane\"}"
+    },
+    {
       "char": "際",
       "grade": 5,
       "engineId": "E_DOT_ADD_REMOVE",
@@ -1998,18 +1820,6 @@
       "key": "際|E_DOT_ADD_REMOVE|6|{\"removedDots\":1}"
     },
     {
-      "char": "際",
-      "grade": 5,
-      "engineId": "E_DOT_COUNT",
-      "label": "夕の中の点を1つにする（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "CHR_MATSURI_DOTS"
-      ],
-      "key": "際|E_DOT_COUNT|6|{\"baseDotCount\":2,\"dotCount\":1}"
-    },
-    {
       "char": "志",
       "grade": 5,
       "engineId": "E_CROSS_SHIFT",
@@ -2022,28 +1832,16 @@
       "key": "志|E_CROSS_SHIFT|3|{\"shift\":6}"
     },
     {
-      "char": "飼",
+      "char": "謝",
       "grade": 5,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
+      "engineId": "E_HANE_TOME",
+      "label": "10画目のはねをとめにする",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_SHOKU_HEN"
+        "CHR_SHIN_BODY"
       ],
-      "key": "飼|E_STROKE_DETACH|2|{\"gap\":6}"
-    },
-    {
-      "char": "識",
-      "grade": 5,
-      "engineId": "E_STROKE_DETACH",
-      "label": "6画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "識|E_STROKE_DETACH|5|{\"gap\":6}"
+      "key": "謝|E_HANE_TOME|9|{\"direction\":\"remove_hane\"}"
     },
     {
       "char": "謝",
@@ -2059,41 +1857,16 @@
       "key": "謝|E_HANE_TOME|15|{\"direction\":\"remove_hane\"}"
     },
     {
-      "char": "術",
+      "char": "述",
       "grade": 5,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
+      "engineId": "E_TOME_HARAI",
+      "label": "8画目の右はらいをとめる",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_GYONINBEN_DOT",
-        "RAD_NINBEN_HARAI"
+        "RAD_SHINNYOU_WAVE"
       ],
-      "key": "術|E_STROKE_DETACH|2|{\"gap\":6}"
-    },
-    {
-      "char": "織",
-      "grade": 5,
-      "engineId": "E_HANE_TOME",
-      "label": "糸へん下部縦画のはね有無（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_ITO_HEN"
-      ],
-      "key": "織|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
-    },
-    {
-      "char": "接",
-      "grade": 5,
-      "engineId": "E_STROKE_DETACH",
-      "label": "4画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "接|E_STROKE_DETACH|3|{\"gap\":6}"
+      "key": "述|E_TOME_HARAI|7|{\"variant\":\"harai_to_tome\"}"
     },
     {
       "char": "設",
@@ -2166,38 +1939,16 @@
       "key": "率|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
-      "char": "貸",
-      "grade": 5,
-      "engineId": "E_STROKE_DETACH",
-      "label": "2画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_NINBEN_HARAI"
-      ],
-      "key": "貸|E_STROKE_DETACH|1|{\"gap\":6}"
-    },
-    {
-      "char": "態",
-      "grade": 5,
-      "engineId": "E_CROSS_SHIFT",
-      "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [],
-      "key": "態|E_CROSS_SHIFT|10|{\"shift\":6}"
-    },
-    {
       "char": "適",
       "grade": 5,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
+      "engineId": "E_TOME_HARAI",
+      "label": "14画目の右はらいをとめる",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_TOP_DOT"
+        "RAD_SHINNYOU_WAVE"
       ],
-      "key": "適|E_STROKE_DETACH|0|{\"gap\":6}"
+      "key": "適|E_TOME_HARAI|13|{\"variant\":\"harai_to_tome\"}"
     },
     {
       "char": "統",
@@ -2212,18 +1963,6 @@
       "key": "統|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
-      "char": "銅",
-      "grade": 5,
-      "engineId": "E_STROKE_DETACH",
-      "label": "5画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_KANE_HEN_DOTS"
-      ],
-      "key": "銅|E_STROKE_DETACH|4|{\"gap\":6}"
-    },
-    {
       "char": "比",
       "grade": 5,
       "engineId": "E_HANE_TOME",
@@ -2234,6 +1973,30 @@
         "CHR_KITAYAMA_HANE"
       ],
       "key": "比|E_HANE_TOME|3|{\"direction\":\"remove_hane\"}"
+    },
+    {
+      "char": "比",
+      "grade": 5,
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "4画目の曲がりはねを折れはねにする",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "CHR_KITAYAMA_HANE"
+      ],
+      "key": "比|E_STROKE_BEND_HANE|3|{\"variant\":\"ore_hane\"}"
+    },
+    {
+      "char": "比",
+      "grade": 5,
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "4画目の曲がりはねを反りはねにする",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "CHR_KITAYAMA_HANE"
+      ],
+      "key": "比|E_STROKE_BEND_HANE|3|{\"variant\":\"sori_hane\"}"
     },
     {
       "char": "復",
@@ -2247,18 +2010,6 @@
         "RAD_NINBEN_HARAI"
       ],
       "key": "復|E_STROKE_DETACH|2|{\"gap\":6}"
-    },
-    {
-      "char": "編",
-      "grade": 5,
-      "engineId": "E_HANE_TOME",
-      "label": "糸へん下部縦画のはね有無（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_ITO_HEN"
-      ],
-      "key": "編|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
       "char": "防",
@@ -2285,6 +2036,18 @@
       "key": "脈|E_STROKE_DETACH|2|{\"gap\":6}"
     },
     {
+      "char": "迷",
+      "grade": 5,
+      "engineId": "E_TOME_HARAI",
+      "label": "9画目の右はらいをとめる",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "RAD_SHINNYOU_WAVE"
+      ],
+      "key": "迷|E_TOME_HARAI|8|{\"variant\":\"harai_to_tome\"}"
+    },
+    {
       "char": "綿",
       "grade": 5,
       "engineId": "E_HANE_TOME",
@@ -2309,28 +2072,28 @@
       "key": "容|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
-      "char": "領",
+      "char": "歴",
       "grade": 5,
       "engineId": "E_HANE_TOME",
-      "label": "下部のマ形／卩形の差（ガード検証）",
+      "label": "4画目縦画にはねを付ける",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "CHR_REI_BOTTOM"
+        "RAD_KI_NOGI_HANE"
       ],
-      "key": "領|E_HANE_TOME|13|{\"direction\":\"add_hane\"}"
+      "key": "歴|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
-      "char": "宇",
+      "char": "延",
       "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
+      "engineId": "E_TOME_HARAI",
+      "label": "8画目の右はらいをとめる",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_TOP_DOT"
+        "RAD_SHINNYOU_WAVE"
       ],
-      "key": "宇|E_STROKE_DETACH|0|{\"gap\":6}"
+      "key": "延|E_TOME_HARAI|7|{\"variant\":\"harai_to_tome\"}"
     },
     {
       "char": "沿",
@@ -2353,18 +2116,6 @@
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [],
       "key": "恩|E_CROSS_SHIFT|6|{\"shift\":6}"
-    },
-    {
-      "char": "閣",
-      "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_MON_KAMAE"
-      ],
-      "key": "閣|E_STROKE_DETACH|2|{\"gap\":6}"
     },
     {
       "char": "簡",
@@ -2440,28 +2191,6 @@
       "key": "絹|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
-      "char": "憲",
-      "grade": 6,
-      "engineId": "E_CROSS_SHIFT",
-      "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [],
-      "key": "憲|E_CROSS_SHIFT|12|{\"shift\":6}"
-    },
-    {
-      "char": "誤",
-      "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "6画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "誤|E_STROKE_DETACH|5|{\"gap\":6}"
-    },
-    {
       "char": "紅",
       "grade": 6,
       "engineId": "E_HANE_TOME",
@@ -2486,28 +2215,16 @@
       "key": "刻|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
-      "char": "済",
+      "char": "射",
       "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "4画目の接筆を離す",
+      "engineId": "E_HANE_TOME",
+      "label": "3画目のはねをとめにする",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_TOP_DOT"
+        "CHR_SHIN_BODY"
       ],
-      "key": "済|E_STROKE_DETACH|3|{\"gap\":6}"
-    },
-    {
-      "char": "詞",
-      "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "6画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "詞|E_STROKE_DETACH|5|{\"gap\":6}"
+      "key": "射|E_HANE_TOME|2|{\"direction\":\"remove_hane\"}"
     },
     {
       "char": "射",
@@ -2521,30 +2238,6 @@
         "CHR_SHIN_BODY"
       ],
       "key": "射|E_HANE_TOME|8|{\"direction\":\"remove_hane\"}"
-    },
-    {
-      "char": "射",
-      "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "2画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "CHR_SHIN_BODY"
-      ],
-      "key": "射|E_STROKE_DETACH|1|{\"gap\":6}"
-    },
-    {
-      "char": "宗",
-      "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "宗|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
       "char": "従",
@@ -2572,18 +2265,6 @@
       "key": "縦|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
-      "char": "縮",
-      "grade": 6,
-      "engineId": "E_HANE_TOME",
-      "label": "糸へん下部縦画のはね有無（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_ITO_HEN"
-      ],
-      "key": "縮|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
-    },
-    {
       "char": "純",
       "grade": 6,
       "engineId": "E_HANE_TOME",
@@ -2606,18 +2287,6 @@
         "RAD_TOP_DOT"
       ],
       "key": "誠|E_STROKE_DETACH|5|{\"gap\":6}"
-    },
-    {
-      "char": "宣",
-      "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "宣|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
       "char": "奏",
@@ -2652,6 +2321,18 @@
       "key": "窓|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
+      "char": "退",
+      "grade": 6,
+      "engineId": "E_TOME_HARAI",
+      "label": "9画目の右はらいをとめる",
+      "tier": "EXEMPT",
+      "reason": "例外ガードEXEMPT（許容字形）",
+      "matchedRules": [
+        "RAD_SHINNYOU_WAVE"
+      ],
+      "key": "退|E_TOME_HARAI|8|{\"variant\":\"harai_to_tome\"}"
+    },
+    {
       "char": "宅",
       "grade": 6,
       "engineId": "E_STROKE_DETACH",
@@ -2664,16 +2345,16 @@
       "key": "宅|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
-      "char": "宙",
+      "char": "誕",
       "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
+      "engineId": "E_TOME_HARAI",
+      "label": "15画目の右はらいをとめる",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_TOP_DOT"
+        "RAD_SHINNYOU_WAVE"
       ],
-      "key": "宙|E_STROKE_DETACH|0|{\"gap\":6}"
+      "key": "誕|E_TOME_HARAI|14|{\"variant\":\"harai_to_tome\"}"
     },
     {
       "char": "忠",
@@ -2686,62 +2367,13 @@
       "key": "忠|E_CROSS_SHIFT|4|{\"shift\":6}"
     },
     {
-      "char": "腸",
-      "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TSUKI_INNER"
-      ],
-      "key": "腸|E_STROKE_DETACH|2|{\"gap\":6}"
-    },
-    {
       "char": "敵",
       "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "1画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "敵|E_STROKE_DETACH|0|{\"gap\":6}"
-    },
-    {
-      "char": "討",
-      "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "6画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "討|E_STROKE_DETACH|5|{\"gap\":6}"
-    },
-    {
-      "char": "認",
-      "grade": 6,
-      "engineId": "E_CROSS_SHIFT",
-      "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [],
-      "key": "認|E_CROSS_SHIFT|10|{\"shift\":6}"
-    },
-    {
-      "char": "認",
-      "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "6画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "認|E_STROKE_DETACH|5|{\"gap\":6}"
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "6画目の曲がりはねを反りはねにする",
+      "tier": "TIER_2_CALLIGRAPHY",
+      "reason": "変形量がほぼ無い",
+      "key": "敵|E_STROKE_BEND_HANE|5|{\"variant\":\"sori_hane\"}"
     },
     {
       "char": "納",
@@ -2756,18 +2388,6 @@
       "key": "納|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
-      "char": "脳",
-      "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TSUKI_INNER"
-      ],
-      "key": "脳|E_STROKE_DETACH|2|{\"gap\":6}"
-    },
-    {
       "char": "背",
       "grade": 6,
       "engineId": "E_HANE_TOME",
@@ -2780,50 +2400,40 @@
       "key": "背|E_HANE_TOME|4|{\"direction\":\"remove_hane\"}"
     },
     {
-      "char": "肺",
+      "char": "背",
       "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
+      "engineId": "E_HANE_TOME",
+      "label": "7画目のはねをとめにする",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_TSUKI_INNER"
+        "CHR_KITAYAMA_HANE"
       ],
-      "key": "肺|E_STROKE_DETACH|2|{\"gap\":6}"
+      "key": "背|E_HANE_TOME|6|{\"direction\":\"remove_hane\"}"
     },
     {
-      "char": "秘",
+      "char": "背",
       "grade": 6,
-      "engineId": "E_CROSS_SHIFT",
-      "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [],
-      "key": "秘|E_CROSS_SHIFT|5|{\"shift\":6}"
-    },
-    {
-      "char": "腹",
-      "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "5画目の曲がりはねを折れはねにする",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_TSUKI_INNER"
+        "CHR_KITAYAMA_HANE"
       ],
-      "key": "腹|E_STROKE_DETACH|2|{\"gap\":6}"
+      "key": "背|E_STROKE_BEND_HANE|4|{\"variant\":\"ore_hane\"}"
     },
     {
-      "char": "閉",
+      "char": "背",
       "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "7画目の曲がりはねを折れはねにする",
       "tier": "EXEMPT",
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [
-        "RAD_MON_KAMAE"
+        "CHR_KITAYAMA_HANE"
       ],
-      "key": "閉|E_STROKE_DETACH|2|{\"gap\":6}"
+      "key": "背|E_STROKE_BEND_HANE|6|{\"variant\":\"ore_hane\"}"
     },
     {
       "char": "訪",
@@ -2894,28 +2504,13 @@
       "key": "密|E_STROKE_DETACH|0|{\"gap\":6}"
     },
     {
-      "char": "訳",
+      "char": "卵",
       "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "6画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "訳|E_STROKE_DETACH|5|{\"gap\":6}"
-    },
-    {
-      "char": "翌",
-      "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "7画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_TOP_DOT"
-      ],
-      "key": "翌|E_STROKE_DETACH|6|{\"gap\":6}"
+      "engineId": "E_STROKE_BEND_HANE",
+      "label": "5画目の曲がりはねを反りはねにする",
+      "tier": "TIER_2_CALLIGRAPHY",
+      "reason": "変形量がほぼ無い",
+      "key": "卵|E_STROKE_BEND_HANE|4|{\"variant\":\"sori_hane\"}"
     }
   ],
   "noCandidateChars": []

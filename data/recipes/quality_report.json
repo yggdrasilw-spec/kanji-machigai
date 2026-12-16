@@ -1,118 +1,124 @@
 {
   "dataset": "kanji-machigai-phase2",
   "ok": true,
-  "totalRecipes": 5712,
+  "totalRecipes": 6953,
   "charsWithRecipes": 1026,
   "coverageRate": 100,
   "missingChars": [],
   "tierCount": {
-    "TIER_1_TYPO": 4685,
-    "TIER_2_CALLIGRAPHY": 1027
+    "TIER_1_TYPO": 4645,
+    "TIER_2_CALLIGRAPHY": 2308
   },
   "gradeTier": {
     "1": {
-      "TIER_1_TYPO": 235,
-      "TIER_2_CALLIGRAPHY": 58
+      "TIER_1_TYPO": 271,
+      "TIER_2_CALLIGRAPHY": 132
     },
     "2": {
-      "TIER_2_CALLIGRAPHY": 142,
-      "TIER_1_TYPO": 640
+      "TIER_2_CALLIGRAPHY": 358,
+      "TIER_1_TYPO": 634
     },
     "3": {
-      "TIER_1_TYPO": 925,
-      "TIER_2_CALLIGRAPHY": 197
+      "TIER_1_TYPO": 945,
+      "TIER_2_CALLIGRAPHY": 455
     },
     "4": {
-      "TIER_1_TYPO": 961,
-      "TIER_2_CALLIGRAPHY": 214
+      "TIER_1_TYPO": 938,
+      "TIER_2_CALLIGRAPHY": 466
     },
     "5": {
-      "TIER_1_TYPO": 981,
-      "TIER_2_CALLIGRAPHY": 215
+      "TIER_1_TYPO": 936,
+      "TIER_2_CALLIGRAPHY": 453
     },
     "6": {
-      "TIER_1_TYPO": 943,
-      "TIER_2_CALLIGRAPHY": 201
+      "TIER_1_TYPO": 921,
+      "TIER_2_CALLIGRAPHY": 444
     }
   },
   "engineCount": {
-    "E_HBAR_COUNT": 398,
-    "E_HBAR_PIERCE_CLOSE": 1574,
-    "E_STROKE_DETACH": 449,
-    "E_VBAR_PIERCE_CLOSE": 456,
-    "E_HEN_HARAIAGE_FLAT": 204,
+    "E_HBAR_COUNT": 399,
+    "E_STROKE_BEND_HANE": 977,
+    "E_HBAR_PIERCE_CLOSE": 529,
+    "E_STROKE_DETACH": 205,
+    "E_HANE_TOME": 517,
+    "E_VBAR_PIERCE_CLOSE": 928,
+    "E_VERTICAL_BALANCE": 136,
+    "E_HBAR_LENGTH_SWAP": 697,
+    "E_HEN_HARAIAGE_FLAT": 203,
     "E_DOT_ADD_REMOVE": 642,
-    "E_HBAR_LENGTH_SWAP": 286,
-    "E_VERTICAL_BALANCE": 212,
+    "E_VERTICAL_SPLIT": 208,
+    "E_TOME_HARAI": 282,
     "E_VBAR_COUNT": 83,
-    "E_HANE_TOME": 220,
     "E_HEN_TSUKURI_SWAP": 464,
     "E_KIHEN_LONG_HARAI": 32,
     "E_RADICAL_ONE_STROKE_DIFF": 98,
-    "E_RIGHT_HARAI_ORIGIN": 122,
-    "E_SHORT_HARAI_TO_HBAR": 176,
-    "E_VERTICAL_SPLIT": 60,
+    "E_RIGHT_HARAI_ORIGIN": 141,
+    "E_SHORT_HARAI_TO_HBAR": 177,
     "E_TSUKURI_ONE_POINT": 105,
     "E_DOT_COUNT": 86,
-    "E_LONG_HARAI_CROSS_SHIFT": 45
+    "E_LONG_HARAI_CROSS_SHIFT": 44
   },
   "fileStats": {
     "1": {
-      "bytes": 1315039,
-      "recipeCount": 293,
+      "bytes": 1891412,
+      "recipeCount": 403,
       "charCount": 80
     },
     "2": {
-      "bytes": 4543569,
-      "recipeCount": 782,
+      "bytes": 5795585,
+      "recipeCount": 992,
       "charCount": 160
     },
     "3": {
-      "bytes": 6773996,
-      "recipeCount": 1122,
+      "bytes": 8595694,
+      "recipeCount": 1400,
       "charCount": 200
     },
     "4": {
-      "bytes": 7481870,
-      "recipeCount": 1175,
+      "bytes": 9016479,
+      "recipeCount": 1404,
       "charCount": 202
     },
     "5": {
-      "bytes": 7901176,
-      "recipeCount": 1196,
+      "bytes": 9246324,
+      "recipeCount": 1389,
       "charCount": 193
     },
     "6": {
-      "bytes": 7466606,
-      "recipeCount": 1144,
+      "bytes": 9020129,
+      "recipeCount": 1365,
       "charCount": 191
     }
   },
-  "exemptExcluded": 243,
-  "autoExcluded": 2,
+  "exemptExcluded": 193,
+  "autoExcluded": 23,
   "autoExcludedByReason": {
+    "変形量がほぼ無い": 20,
+    "重複候補": 1,
     "同一要素の左右入替": 2
   },
-  "reviewCount": 400,
+  "reviewCount": 377,
   "reviewReasons": {
-    "寝かせる角度変化が小さい": 98,
-    "変形量が小さい": 90,
-    "お医者さん操作のドラッグ距離が短い": 65,
-    "縦画バランスはTier2候補として要検品": 212,
-    "検出スコアが低い": 245,
-    "接筆の間隔が小さい／別画に近い": 26,
-    "追加・伸長部分が他の画に重なってほぼ見えない": 25,
-    "突き抜け先が幾何で確認できない": 8,
+    "縦画バランスはTier2候補として要検品": 136,
+    "検出スコアが低い": 139,
+    "寝かせる角度変化が小さい": 97,
+    "変形量が小さい": 89,
+    "お医者さん操作のドラッグ距離が短い": 72,
+    "接筆の間隔が小さい／別画に近い": 7,
+    "追加・伸長部分が他の画に重なってほぼ見えない": 35,
+    "突き抜け先が幾何で確認できない": 27,
+    "枠外へ少し出る": 58,
+    "閉じ込みが幾何で確認できない": 15,
     "入替前の部品の重なりが大きい（slotGap）": 2,
     "変形量が大きい": 3,
-    "対象画が他の画に重なってほぼ見えない": 24,
+    "横画が元の0.4倍未満に縮む極端な変形": 8,
+    "対象画が他の画に重なってほぼ見えない": 16,
     "向きの変化が小さい": 6,
-    "閉じ込みが幾何で確認できない": 1,
-    "右払い曲線の交差増加が大きい": 1
+    "右払い曲線の交差増加が大きい": 2
   },
-  "sentenceTotal": 5971,
+  "sentenceTotal": 7258,
   "fallbackSentences": 0,
-  "maxDeviationPx": -1.73,
+  "maxDeviationPx": 6.06,
   "sentenceSets": 24,
   "wordbankStats": {
     "1": {

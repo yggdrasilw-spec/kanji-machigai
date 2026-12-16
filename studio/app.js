@@ -213,6 +213,18 @@ function selectCandidate(cand, manual) {
   studio.manual = !!manual;
   if (cand) {
     $('engineSelect').value = cand.engineId;
+    if (cand.engineId === 'E_VBAR_PIERCE_CLOSE' && cand.params.topExtend !== undefined) {
+      $('topExtendSlider').value = Math.round(cand.params.topExtend);
+      $('botExtendSlider').value = Math.round(cand.params.botExtend);
+      $('topExtendVal').textContent = Math.round(cand.params.topExtend);
+      $('botExtendVal').textContent = Math.round(cand.params.botExtend);
+    }
+    if (cand.engineId === 'E_HBAR_PIERCE_CLOSE' && cand.params.leftExtend !== undefined) {
+      $('leftExtendSlider').value = Math.round(cand.params.leftExtend);
+      $('rightExtendSlider').value = Math.round(cand.params.rightExtend);
+      $('leftExtendVal').textContent = Math.round(cand.params.leftExtend);
+      $('rightExtendVal').textContent = Math.round(cand.params.rightExtend);
+    }
     const ti = cand.targetIndices.find((i) => i < studio.K.strokes.length);
     $('targetSelect').value = ti === undefined ? 'add' : String(ti);
     const c = ti === undefined ? [54.5, 54.5] : studio.K.strokes[ti].centroid;
@@ -256,8 +268,16 @@ function manualOverride() {
   const engineId = $('engineSelect').value;
   const tv = $('targetSelect').value;
   const targetIdx = tv === 'add' ? null : parseInt(tv, 10);
-  const cand = Core.buildManualCandidate(studio.K, GUARD, engineId, targetIdx,
-    tv === 'add' ? { variant: 'add' } : {});
+  // 縦画突き抜けは上突き抜け量・下突き抜け量を両方設定できる（モック仕様）
+  const opts = tv === 'add' ? { variant: 'add' }
+    : engineId === 'E_VBAR_PIERCE_CLOSE'
+      ? { topExtend: parseInt($('topExtendSlider').value, 10),
+          botExtend: parseInt($('botExtendSlider').value, 10) }
+      : engineId === 'E_HBAR_PIERCE_CLOSE'
+      ? { leftExtend: parseInt($('leftExtendSlider').value, 10),
+          rightExtend: parseInt($('rightExtendSlider').value, 10) }
+      : {};
+  const cand = Core.buildManualCandidate(studio.K, GUARD, engineId, targetIdx, opts);
   if (!cand) {
     $('studioMsg').textContent = `「${ENGINE_NAME[engineId]}」はこの字形には適用できません（左右構成が必要など）`;
     return;
@@ -294,6 +314,12 @@ function initStudio() {
   $('charSearch').addEventListener('input', buildCharGrid);
   $('morphSlider').addEventListener('input', (e) => { studio.morph = e.target.value / 100; renderStudio(); });
   $('amountSlider').addEventListener('input', (e) => { studio.amount = e.target.value / 100; renderStudio(); });
+  for (const id of ['topExtendSlider', 'botExtendSlider', 'leftExtendSlider', 'rightExtendSlider']) {
+    $(id).addEventListener('input', (e) => {
+      $(id.replace('Slider', 'Val')).textContent = e.target.value;
+      if (['E_VBAR_PIERCE_CLOSE', 'E_HBAR_PIERCE_CLOSE'].includes($('engineSelect').value)) manualOverride();
+    });
+  }
   $('engineSelect').addEventListener('change', manualOverride);
   $('targetSelect').addEventListener('change', manualOverride);
   $('recipeGrade').addEventListener('change', renderStudio);

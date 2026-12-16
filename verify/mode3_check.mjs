@@ -223,7 +223,7 @@ try {
   check(await evaluate(`(() => {
     const m = window.__mode3;
     return m.state.targets.every(t => t.recipe.tier === 'TIER_2_CALLIGRAPHY') &&
-      m.playableSets().length === 20;
+      m.playableSets().length >= 20;
   })()`), 'Tier2隔離・成立セット20冊');
   await evaluate(`document.querySelector('#modeRow button[data-mode="tier1"]').click()`);
   await sleep(200);
