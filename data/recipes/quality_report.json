@@ -63,27 +63,27 @@
       "charCount": 80
     },
     "2": {
-      "bytes": 4543086,
+      "bytes": 4543569,
       "recipeCount": 782,
       "charCount": 160
     },
     "3": {
-      "bytes": 6773429,
+      "bytes": 6773996,
       "recipeCount": 1122,
       "charCount": 200
     },
     "4": {
-      "bytes": 7480739,
+      "bytes": 7481870,
       "recipeCount": 1175,
       "charCount": 202
     },
     "5": {
-      "bytes": 7900753,
+      "bytes": 7901176,
       "recipeCount": 1196,
       "charCount": 193
     },
     "6": {
-      "bytes": 7465642,
+      "bytes": 7466606,
       "recipeCount": 1144,
       "charCount": 191
     }
@@ -93,7 +93,7 @@
   "autoExcludedByReason": {
     "同一要素の左右入替": 2
   },
-  "reviewCount": 379,
+  "reviewCount": 400,
   "reviewReasons": {
     "寝かせる角度変化が小さい": 98,
     "変形量が小さい": 90,
@@ -105,6 +105,7 @@
     "突き抜け先が幾何で確認できない": 8,
     "入替前の部品の重なりが大きい（slotGap）": 2,
     "変形量が大きい": 3,
+    "対象画が他の画に重なってほぼ見えない": 24,
     "向きの変化が小さい": 6,
     "閉じ込みが幾何で確認できない": 1,
     "右払い曲線の交差増加が大きい": 1

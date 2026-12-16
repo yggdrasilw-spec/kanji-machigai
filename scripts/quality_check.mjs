@@ -29,6 +29,17 @@
  *    見えないものは要検品へ。線幅4.4単位に対し、既存画の中心線から2.0単位
  *    以上離れた新規部分の長さが3.0単位未満のもの（視・機の追加点、歌の
  *    縦画伸長など27件が該当し、目視でもほぼ見えないことを確認）。
+ *  - 対象画そのものの可視長（篠崎指摘 2026-12-16）: 平行移動した縦画が別の
+ *    画に重なって完全に見えなくなるもの（輪・推など、つくり縦画が左の縦画に
+ *    一致）では、画タップでどこを押すか分からず、重なった線を押しても
+ *    最近傍判定で別画に吸われる。全エンジンの対象画について、誤字側の他の
+ *    全画の中心線から2.0単位以上離れた部分（＝他の画のインクの外に出ている
+ *    部分）の長さを測り、(a)可視長3.0単位未満、または (b)可視率35%未満かつ
+ *    連続した可視部分が3.0単位未満、の対象画があるレシピは要検品へ。
+ *    ただし偏・つくり入替のように対象画が全画の半数以上を占めるものは、
+ *    見える対象画が残っていればタップ対象は判別できるため、全対象画が
+ *    隠れた場合のみ要検品にする（明の入替で日1画目が月1画目に一致する等）。
+ *    除去型（opacity<0.5の対象画）は点忘れヒット円があるため対象外。
  */
 import { Core, deformationMetrics, pathPoints, boundsOfPoints } from './lib_dataset.mjs';
 
@@ -144,6 +155,62 @@ export function recipeGeometry(recipe) {
       }
       g.visibleNew = { kind, vis: Math.round(vis * 10) / 10, newLen: Math.round(newLen * 10) / 10 };
     }
+  }
+  // 対象画そのものの可視長（2026-12-16）。誤字側で、対象画のうち他の全画の
+  // 中心線から2.0単位以上離れている部分の長さ・割合・最長連続部分を測る。
+  {
+    const misList = [...mis.entries()]
+      .filter(([, m]) => m.opacity >= 0.5)
+      .map(([index, m]) => ({ index, pts: m.pts, box: bboxOf(m.pts) }));
+    const densify = (pts) => {
+      const out = [];
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i];
+        const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const n = Math.max(1, Math.ceil(d / 0.5));
+        for (let k = (i === 1 ? 0 : 1); k <= n; k++) {
+          out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+        }
+      }
+      return out.length ? out : pts;
+    };
+    g.targetVisibility = [];
+    for (const ti2 of targets) {
+      const m = mis.get(ti2);
+      if (!m || m.opacity < 0.5) continue; // 除去型は点忘れヒット円で拾える
+      const others = misList.filter((o) => o.index !== ti2);
+      const pts = densify(m.pts);
+      let len = 0, vis = 0, run = 0, maxRun = 0;
+      for (let i = 1; i < pts.length; i++) {
+        const seg = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        len += seg;
+        let dMin = Infinity;
+        for (const o of others) {
+          const b = o.box;
+          if (pts[i][0] < b.x0 - 2 || pts[i][0] > b.x1 + 2 ||
+              pts[i][1] < b.y0 - 2 || pts[i][1] > b.y1 + 2) continue;
+          dMin = Math.min(dMin, distToPoly(pts[i], o.pts));
+          if (dMin <= 2.0) break;
+        }
+        if (dMin > 2.0) { vis += seg; run += seg; maxRun = Math.max(maxRun, run); }
+        else run = 0;
+      }
+      const ratio = len > 0 ? vis / len : 1;
+      // 判定は表示用に丸めた値で行う（漁の可視長2.96≒3.0のような境界で
+      // 目視判別できるものを落とさない。visibleNewの判定とも揃える）。
+      const visR = Math.round(vis * 10) / 10;
+      const ratioR = Math.round(ratio * 1000) / 1000;
+      const maxRunR = Math.round(maxRun * 10) / 10;
+      g.targetVisibility.push({
+        index: ti2,
+        len: Math.round(len * 10) / 10,
+        vis: visR,
+        ratio: ratioR,
+        maxRun: maxRunR,
+        hidden: visR < 3.0 || (ratioR < 0.35 && maxRunR < 3.0),
+      });
+    }
+    g.hiddenTargets = g.targetVisibility.filter((t) => t.hidden);
   }
   const ti = targets.find((i) => base.has(i));
   if (ti === undefined) return g;
@@ -384,6 +451,20 @@ export function assessRecipe(recipe, ctx = {}) {
   }
   if (geo.visibleNew && geo.visibleNew.newLen > 2 && geo.visibleNew.vis < 3.0) {
     review('追加・伸長部分が他の画に重なってほぼ見えない');
+  }
+  if (geo.hiddenTargets && geo.hiddenTargets.length) {
+    metrics.hiddenTargetStrokes = geo.hiddenTargets.map((t) => ({
+      index: t.index, vis: t.vis, len: t.len, ratio: t.ratio, maxRun: t.maxRun,
+    }));
+    // 対象画が全画の半数以上（偏・つくり入替等）は、見える対象画が
+    // 残っていればタップ対象は判別できるため、全対象画が隠れたときだけ。
+    const targets = [...new Set(recipe.targetStrokeIndices)];
+    const coversMost = targets.length * 2 >= (recipe.strokeCount || targets.length);
+    const allHidden = geo.targetVisibility.length > 0 &&
+      geo.hiddenTargets.length >= geo.targetVisibility.length;
+    if (!coversMost || allHidden) {
+      review('対象画が他の画に重なってほぼ見えない');
+    }
   }
   if (ctx.sentenceFallback) review('例文が定型文フォールバック');
 

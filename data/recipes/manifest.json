@@ -39,8 +39,8 @@
     "E_LONG_HARAI_CROSS_SHIFT": 45
   },
   "qualityCount": {
-    "ok": 5333,
-    "review": 379
+    "ok": 5312,
+    "review": 400
   },
   "qualityReasonCount": {
     "寝かせる角度変化が小さい": 98,
@@ -53,6 +53,7 @@
     "突き抜け先が幾何で確認できない": 8,
     "入替前の部品の重なりが大きい（slotGap）": 2,
     "変形量が大きい": 3,
+    "対象画が他の画に重なってほぼ見えない": 24,
     "向きの変化が小さい": 6,
     "閉じ込みが幾何で確認できない": 1,
     "右払い曲線の交差増加が大きい": 1
@@ -100,8 +101,8 @@
     },
     "2": {
       "file": "grade2.json",
-      "bytes": 4543086,
-      "sha256": "b043f0fe2133b6ba0b0dc353555eda6bdc430359ceebe21340475d92e2b9af41",
+      "bytes": 4543569,
+      "sha256": "250be2f9cd115e7f0e6a7702fdb5640dd110760d66a946db3ce4379cc9151190",
       "recipeCount": 782,
       "charCount": 160,
       "tierCount": {
@@ -129,14 +130,14 @@
         "E_LONG_HARAI_CROSS_SHIFT": 5
       },
       "qualityCount": {
-        "ok": 716,
-        "review": 66
+        "ok": 714,
+        "review": 68
       }
     },
     "3": {
       "file": "grade3.json",
-      "bytes": 6773429,
-      "sha256": "cb3eaed330f361d10b5022afc4126a6270e0360fc282fb0d65eb6801465535ec",
+      "bytes": 6773996,
+      "sha256": "5749b4bdc66de5667ebac5c96ca3284e2a0622ef69b1d558adb45648c784d0a0",
       "recipeCount": 1122,
       "charCount": 200,
       "tierCount": {
@@ -165,14 +166,14 @@
         "E_VERTICAL_SPLIT": 15
       },
       "qualityCount": {
-        "ok": 1043,
-        "review": 79
+        "ok": 1040,
+        "review": 82
       }
     },
     "4": {
       "file": "grade4.json",
-      "bytes": 7480739,
-      "sha256": "aa3ba7a4d36cd381b9e01a76124bf918041df235fead463eabbe739dce86c180",
+      "bytes": 7481870,
+      "sha256": "fee8c037c31194f9fa98e58b519d026e92741a50a81bc1c353a7b8ea97db647a",
       "recipeCount": 1175,
       "charCount": 202,
       "tierCount": {
@@ -201,14 +202,14 @@
         "E_LONG_HARAI_CROSS_SHIFT": 10
       },
       "qualityCount": {
-        "ok": 1107,
-        "review": 68
+        "ok": 1100,
+        "review": 75
       }
     },
     "5": {
       "file": "grade5.json",
-      "bytes": 7900753,
-      "sha256": "1ef71fc7c07167530e406bda694929725067857b6dcad53dd5c9414878f92035",
+      "bytes": 7901176,
+      "sha256": "3e9af0bfa29b25e5164ad886deb88696a21e0ac6d0cd71ebe19518ca0e4ddf74",
       "recipeCount": 1196,
       "charCount": 193,
       "tierCount": {
@@ -237,14 +238,14 @@
         "E_LONG_HARAI_CROSS_SHIFT": 3
       },
       "qualityCount": {
-        "ok": 1126,
-        "review": 70
+        "ok": 1123,
+        "review": 73
       }
     },
     "6": {
       "file": "grade6.json",
-      "bytes": 7465642,
-      "sha256": "018dfe19b84861e9d3fe722f16d0dd0fae06bea06674762af436b7414e33e0d5",
+      "bytes": 7466606,
+      "sha256": "5513f53feb45303387b3367063f679d5da54e8f1f29aadcece2940b4a8e342c4",
       "recipeCount": 1144,
       "charCount": 191,
       "tierCount": {
@@ -273,8 +274,8 @@
         "E_TSUKURI_ONE_POINT": 23
       },
       "qualityCount": {
-        "ok": 1087,
-        "review": 57
+        "ok": 1081,
+        "review": 63
       }
     }
   }
