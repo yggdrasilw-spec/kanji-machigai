@@ -46,7 +46,7 @@
 - `src/allinone/` Phase 4統合ランチャー（ホーム・図鑑・先生用設定）ソース、`scripts/build_all_in_one.py` ビルド。品質ok全4,797問（Tier1 3,668／Tier2 1,129、1,007字、圧縮形式で約6.1MB／gzip約1.2MB）＋短文セット24冊＋5モード本体を埋め込み、`dist/kanji_master_all_in_one.html`／ルート`index.html`（Pages公開はルート）を生成。学年別JSONインポート（IndexedDB保持、EXEMPT・要検品は安全ガードで除外）と配布用単一HTMLセルフビルド書き出し付き
 - `REVIEW.md` Phase 4最終品質・教材レビュー（実動作確認／コードレビュー確認を明記）
 
-ビルド：`python3 scripts/build_all.py`（studio→mode1〜5→統合版の依存順に全配布物を生成。統合版は既存スタジオHTMLをコピーするため、単体ビルド後の統合版単独ビルドは古い内容を公開しうる）。個別ビルドは `build_studio.py`／`build_mode1.py`〜`build_mode5.py`／`build_all_in_one.py`
+ビルド：`python3 scripts/build_all.py`（studio→mode1〜5→統合版の依存順に全配布物を生成。スタジオの公開ページは build_studio.py、統合版の公開ページは build_all_in_one.py が生成）。個別ビルドは `build_studio.py`／`build_mode1.py`〜`build_mode5.py`／`build_all_in_one.py`
 Phase 2パイプライン：`node scripts/batch_generate_1026.mjs` → `node scripts/merge_sentences.mjs --write` → `node scripts/validate_dataset.mjs`（詳細は `docs/phase2-dataset.md`）
 検証：`python3 scripts/validate_schema.py`（スキーマ準拠・誤爆テスト・1,026字充足）、
 `node verify/coverage_check.mjs`（全1,026字候補生成・NaN/枠外・カバレッジ）、

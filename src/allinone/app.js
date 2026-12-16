@@ -532,6 +532,7 @@
     pool.meta = Object.assign({}, pool.meta, { exported: true, exportedAt: new Date().toISOString() });
     var doc = new DOMParser().parseFromString(
       '<!DOCTYPE html>\n' + document.documentElement.outerHTML, 'text/html');
+    doc.querySelectorAll('[data-edu-feedback], [data-edu-feedback-loader]').forEach(function (el) { el.remove(); });
     var poolEl = doc.getElementById('embeddedPool');
     poolEl.textContent = JSON.stringify(pool).replace(/</g, '\\u003c');
     var frameEl = doc.getElementById('modeFrame');

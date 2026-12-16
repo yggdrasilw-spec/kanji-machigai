@@ -6,18 +6,18 @@
 ランチャー（src/allinone/）＋共通コア＋5モードの template/app ソースと
 一緒に単一HTMLへ埋め込む。
 
-出力（同一内容）:
+出力:
   dist/kanji_master_all_in_one.html（配布物）
   index.html（GitHub Pages公開用ルート）
-あわせてスタジオv3を studio/index.html へ配置する
-（ルートは統合版になり、教材147のリンク先は /studio/ へ移る）。
+公開用のみ先生向けフィードバックを含む。
+スタジオv3の studio/index.html は build_studio.py が生成する。
 
 外部依存なし（標準ライブラリのみ）。内蔵セットは単体モード1・2・4・5と
 同じ品質ok全件で、mode3は短文セット対象字の全バリエーションを含む。
 """
 import importlib.util
 import json
-import shutil
+from build_studio import without_online_feedback
 from collections import Counter
 from pathlib import Path
 
@@ -91,14 +91,9 @@ def main():
     for rel in ["dist/kanji_master_all_in_one.html", "index.html"]:
         out = ROOT / rel
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(html, encoding="utf-8")
+        output = html if out.name == "index.html" else without_online_feedback(html)
+        out.write_text(output, encoding="utf-8")
         print(f"{rel}: {len(html.encode('utf-8'))/1024:.0f} KB")
-
-    # スタジオv3は /studio/ へ（ルートは統合版。教材147のリンク先を移す）
-    studio_src = ROOT / "studio/kanji_studio_v3.html"
-    studio_dst = ROOT / "studio/index.html"
-    shutil.copyfile(studio_src, studio_dst)
-    print(f"studio/index.html: {studio_dst.stat().st_size/1024:.0f} KB (studio v3)")
 
     tier_counts = Counter(r["tier"] for r in recipes)
     grade_counts = Counter(r["grade"] for r in recipes)

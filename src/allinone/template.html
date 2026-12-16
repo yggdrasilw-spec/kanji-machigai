@@ -115,17 +115,40 @@
   #teacherStatus, #exportStatus { font-size: 17px; font-weight: bold; color: #2e7d32;
                                   min-height: 26px; line-height: 1.5; }
 </style>
+<style>
+@media (max-width: 620px) and (orientation: portrait) {
+  html, body { height: auto; min-height: 100%; overflow: auto; }
+  #stage, #homeView, #modeView { width: 100%; height: auto; position: relative; transform: none !important; }
+  #homeView, #modeView { padding: 10px; min-height: 100dvh; }
+  header, #filterBar, .headBtns, .btnRow, #modeBar, footer { flex-wrap: wrap; height: auto; gap: 8px; }
+  h1, #poolInfo, footer { white-space: normal; }
+  h1 { font-size: 1.35rem; }
+  .headBtns, #poolInfo { margin-left: 0; }
+  .headBtn, .btnRow button { min-height: 40px; }
+  main, .cardRow { gap: 10px; }
+  .cardRow { flex-direction: column; }
+  .modeCard { width: 100%; height: auto; padding: 12px; }
+  .modeCard .icon { font-size: 30px; }
+  .modeCard .title { font-size: 20px; }
+  .modeCard .desc, .modeCard .record { height: auto; white-space: normal; }
+  .modalBack { position: fixed; padding: 8px; }
+  .modal { width: 100%; height: min(660px, 95dvh); padding: 10px; }
+  #frameWrap { flex: none; height: 75dvh !important; overflow: auto; }
+  #modeFrame { left: 0 !important; transform: scale(.7) !important; }
+}
+</style>
 </head>
 <body>
 <div id="stage">
   <div id="homeView">
-    <header>
+    <header id="home-header">
       <h1>漢字<span class="accent">まちがい</span>マスター <span class="sub">全部のせ完全版</span></h1>
       <div class="headBtns">
         <button class="headBtn speechBtn" id="speechBtn" aria-label="読み上げのON/OFF">🔊</button>
         <button class="headBtn" id="zukanBtn">📖 漢字まちがい図鑑</button>
         <button class="headBtn" id="teacherBtn">🧑‍🏫 先生用設定</button>
       </div>
+    <span data-edu-feedback="edu-app-158" data-edu-title="漢字まちがいマスター（全部のせ完全版）" data-edu-version="20261216-1" data-edu-icon-only=""></span>
     </header>
     <div id="filterBar">
       <span class="filterLabel">学年</span>
@@ -212,5 +235,6 @@
 <script>
 /*__APP_JS__*/
 </script>
+<script type="module" data-edu-feedback-loader src="https://yggdrasilw-spec.github.io/sonohoka/edu-feedback/v1/feedback.mjs"></script>
 </body>
 </html>

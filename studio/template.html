@@ -178,6 +178,19 @@
     font-weight: 700; font-size: 13.5px; max-width: 520px; box-shadow: 0 6px 20px rgba(0,0,0,.25);
   }
 </style>
+<style>
+@media (max-width: 620px) and (orientation: portrait) {
+  html, body { height: auto; min-height: 100%; overflow: auto; }
+  body { width: 100% !important; height: auto !important; position: static !important; transform: none !important; }
+  header, footer { height: auto; flex: none; padding: 10px; flex-wrap: wrap; gap: 8px; }
+  header h1, header .head-note { white-space: normal; }
+  .tabs { margin-left: 0; flex-wrap: wrap; }
+  main { flex: none; min-width: 0; }
+  #tab-studio.active, #tab-guard.active, .batch-grid { height: auto; grid-template-columns: minmax(0, 1fr); }
+  .tabpage { height: auto; }
+  .demo-grid button, .char-grid button, .tab-btn { min-height: 40px; }
+}
+</style>
 </head>
 <body>
 <header>
@@ -190,6 +203,7 @@
   <div class="spacer"></div>
   <div class="head-note">KanjiVG 1,026字内蔵・完全オフライン／候補は1字最大8件まで表示（上限を超えた候補は検品対象外）</div>
   <button id="btnDemoBatchHead" class="primary">内蔵26字を一括解析</button>
+<span data-edu-feedback="edu-app-147" data-edu-title="漢字まちがい生成＆検品スタジオ v3.0" data-edu-version="20261216-1" data-edu-icon-only=""></span>
 </header>
 
 <main>
@@ -469,5 +483,6 @@ window.addEventListener('pageshow',fit);
 window.addEventListener('load',fit);
 fit();requestAnimationFrame(fit);setTimeout(fit,300);})();
 </script>
+<script type="module" data-edu-feedback-loader src="https://yggdrasilw-spec.github.io/sonohoka/edu-feedback/v1/feedback.mjs"></script>
 </body>
 </html>

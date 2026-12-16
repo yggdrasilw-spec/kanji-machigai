@@ -91,6 +91,12 @@ def parse_kanjivg(path):
     return char, strokes, groups
 
 
+def without_online_feedback(html):
+    # 配布用HTMLはネットワークに接続しない。
+    return "\n".join(line for line in html.split("\n") if
+                     "<span data-edu-feedback=" not in line and "data-edu-feedback-loader src=" not in line)
+
+
 def main():
     grades = json.loads((ROOT / "data/grade_kanji_1026.json").read_text(encoding="utf-8"))
     guard = json.loads((ROOT / "data/exception_guard_v2.json").read_text(encoding="utf-8"))
@@ -163,7 +169,8 @@ def main():
     ]
     for out in outputs:
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(html, encoding="utf-8")
+        output = html if out.name == "index.html" else without_online_feedback(html)
+        out.write_text(output, encoding="utf-8")
         print(f"wrote {out.relative_to(ROOT)}  {len(html.encode('utf-8')):,} bytes")
     print(f"chars={len(chars)} strokes={total_strokes} embedded_json={len(embedded_json.encode('utf-8')):,} bytes")
     return 0
