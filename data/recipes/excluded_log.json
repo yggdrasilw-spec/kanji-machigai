@@ -331,18 +331,6 @@
       "key": "角|E_STROKE_BEND_HANE|3|{\"variant\":\"sori_hane\"}"
     },
     {
-      "char": "間",
-      "grade": 2,
-      "engineId": "E_STROKE_DETACH",
-      "label": "3画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_MON_KAMAE"
-      ],
-      "key": "間|E_STROKE_DETACH|2|{\"gap\":6}"
-    },
-    {
       "char": "記",
       "grade": 2,
       "engineId": "E_STROKE_DETACH",
@@ -461,18 +449,6 @@
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [],
       "key": "才|E_CROSS_SHIFT|2|{\"shift\":7.5}"
-    },
-    {
-      "char": "細",
-      "grade": 2,
-      "engineId": "E_HANE_TOME",
-      "label": "糸へん下部縦画のはね有無（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_ITO_HEN"
-      ],
-      "key": "細|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
     },
     {
       "char": "市",
@@ -740,18 +716,6 @@
         "CHR_KAKUSHI_GAMAE"
       ],
       "key": "医|E_STROKE_BEND_HANE|6|{\"variant\":\"magari\"}"
-    },
-    {
-      "char": "意",
-      "grade": 3,
-      "engineId": "E_CROSS_SHIFT",
-      "label": "心の点の位置ずれ（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "CHR_KOKORO_DOTS"
-      ],
-      "key": "意|E_CROSS_SHIFT|9|{\"shift\":6}"
     },
     {
       "char": "育",
@@ -2048,18 +2012,6 @@
       "key": "迷|E_TOME_HARAI|8|{\"variant\":\"harai_to_tome\"}"
     },
     {
-      "char": "綿",
-      "grade": 5,
-      "engineId": "E_HANE_TOME",
-      "label": "糸へん下部縦画のはね有無（ガード検証）",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_ITO_HEN"
-      ],
-      "key": "綿|E_HANE_TOME|3|{\"direction\":\"add_hane\"}"
-    },
-    {
       "char": "容",
       "grade": 5,
       "engineId": "E_STROKE_DETACH",
@@ -2116,18 +2068,6 @@
       "reason": "例外ガードEXEMPT（許容字形）",
       "matchedRules": [],
       "key": "恩|E_CROSS_SHIFT|6|{\"shift\":6}"
-    },
-    {
-      "char": "簡",
-      "grade": 6,
-      "engineId": "E_STROKE_DETACH",
-      "label": "9画目の接筆を離す",
-      "tier": "EXEMPT",
-      "reason": "例外ガードEXEMPT（許容字形）",
-      "matchedRules": [
-        "RAD_MON_KAMAE"
-      ],
-      "key": "簡|E_STROKE_DETACH|8|{\"gap\":6}"
     },
     {
       "char": "胸",

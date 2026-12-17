@@ -105,6 +105,42 @@ check(!!find('黒', 'E_VBAR_PIERCE_CLOSE'), '黒・縦画突き抜け候補');
 check(!!find('女', 'E_HBAR_PIERCE_CLOSE'), '女・横画閉じ候補（舟は配当外のため女で代替）');
 check(find('目', 'E_HBAR_COUNT')?.tier === 'TIER_1_TYPO', '目・横画本数増減はTier1');
 check(find('川', 'E_VBAR_COUNT')?.tier === 'TIER_1_TYPO', '川・縦画本数増減はTier1');
+function positionAt(points, axis, cross) {
+  const across = 1 - axis;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1], b = points[i];
+    const delta = b[across] - a[across];
+    if (Math.abs(delta) < 0.01 || (a[across] - cross) * (b[across] - cross) > 0) continue;
+    return a[axis] + (b[axis] - a[axis]) * (cross - a[across]) / delta;
+  }
+  return NaN;
+}
+for (const [char, axis, delta, edges, base] of [
+  ['日', 1, 1, [1, 3], 2],
+  ['目', 1, -1, [1, 4], 3],
+  ['田', 0, 1, [0, 1], 2],
+  ['皿', 0, 1, [0, 1], 3],
+  ['皿', 0, -1, [0, 1], 3],
+  ['川', 0, 1, [], 3],
+]) {
+  const engine = axis === 0 ? 'E_VBAR_COUNT' : 'E_HBAR_COUNT';
+  const cand = find(char, engine, (c) => c.params.barCount - c.params.baseBarCount === delta);
+  const K = Core.makeKanji(EMBEDDED.chars.find((rec) => rec[0] === char));
+  const shape = cand?.apply(1) || { strokes: {}, extra: [] };
+  const visible = [...Object.values(shape.strokes).filter((s) => s.opacity > 0), ...shape.extra];
+  const positions = edges.length
+    ? [...edges.map((i) => K.strokes[i].pts), ...visible.map((s) => s.pts)]
+        .map((pts) => positionAt(pts, axis, 55))
+    : visible.map((s) => Core.centroid(s.pts)[axis]);
+  positions.sort((a, b) => a - b);
+  const gaps = positions.slice(1).map((p, i) => p - positions[i]);
+  check(cand?.params.baseBarCount === base &&
+    positions.length === base + delta + Number(edges.length > 0) &&
+    edges.every((i) => !Object.hasOwn(shape.strokes, i)) &&
+    Math.max(...gaps) - Math.min(...gaps) < 2.5,
+    `${char}・${axis === 0 ? '縦' : '横'}画${delta > 0 ? '追加' : '除去'}後の間隔`,
+    gaps.map(Core.r2).join(' / '));
+}
 check(!!find('王', 'E_DOT_ADD_REMOVE', (c) => /玉/.test(c.label)), '王・点追加で玉化候補');
 check(!!find('黒', 'E_DOT_COUNT', (c) => c.params.dotCount === 5), '黒・れっか5点化候補');
 check(!!find('黒', 'E_VBAR_PIERCE_CLOSE', (c) => /複合/.test(c.label)), '黒・複合誤字候補');

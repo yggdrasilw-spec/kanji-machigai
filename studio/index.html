@@ -2132,6 +2132,102 @@ function detectVerticalBalance(K, guard) {
   return out.sort((a, b) => b.score - a.score).slice(0, 1);
 }
 
+/* 折れ画は上辺と右辺の両方を担う。枠の画を残し、内側だけを配り直す。 */
+function framedBarCounts(K, guard, horizontal) {
+  const elements = horizontal ? ['日', '目', '田', '曰'] : ['田', '皿'];
+  const engineId = horizontal ? 'E_HBAR_COUNT' : 'E_VBAR_COUNT';
+  const direction = horizontal ? 'よこ' : 'たて';
+  const axis = horizontal ? 1 : 0;
+  const frames = new Map();
+  const groups = [...K.groups, { element: K.char, indices: K.strokes.map((s) => s.index) }];
+  for (const g of groups) {
+    if (!elements.includes(g.element)) continue;
+    const strokes = g.indices.map((i) => K.strokes[i]);
+    const [left, fold] = strokes;
+    const bottom = strokes[strokes.length - 1];
+    if (!left || !fold || typeBase(left) !== '㇑' ||
+        typeBase(fold) !== '㇕' || typeBase(bottom) !== '㇐') continue;
+    const inner = strokes.slice(2, -1).filter((s) =>
+      typeBase(s) === (horizontal ? '㇐' : '㇑'));
+    if (!inner.length) continue;
+    const corner = turnPoint(fold);
+    if (!corner || corner.ang < 0.8) continue;
+
+    const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    // 下辺が左右に長い皿でも、枠の幅は左右の縦画で決まる。
+    const bottomAt = (x) => [x, hbarYatX(bottom, clamp(x, bottom.start[0], bottom.end[0]))];
+    const lowerLeft = bottomAt(left.end[0]), lowerRight = bottomAt(fold.end[0]);
+    const edges = horizontal
+      ? [[fold.start, lowerLeft], [corner.pt, lowerRight]]
+      : [[fold.start, corner.pt], [lowerLeft, lowerRight]];
+    const from = mix(edges[0][0], edges[1][0], 0.5)[axis];
+    const to = mix(edges[0][1], edges[1][1], 0.5)[axis];
+    if (to - from < 8 * (inner.length + 1)) continue;
+
+    inner.sort((a, b) => a.centroid[axis] - b.centroid[axis]);
+    const candidates = [];
+    for (const delta of [1, -1]) {
+      const count = inner.length + delta;
+      const removed = delta < 0 ? inner[Math.floor(inner.length / 2)] : null;
+      const slot = Math.floor(inner.length / 2);
+      const assigned = inner.filter((s) => s !== removed);
+      if (!removed) assigned.splice(slot, 0, null);
+      const template = inner[slot];
+      const target = assigned.map((s, i) => {
+        const t = (i + 1) / (count + 1);
+        const start = mix(...edges[0], t), end = mix(...edges[1], t);
+        const src = s || template;
+        return { s, pts: mapPts(src.ptsN, (p, u) => {
+          const a = mix(src.start, src.end, u), b = mix(start, end, u);
+          return [p[0] + b[0] - a[0], p[1] + b[1] - a[1]];
+        }) };
+      });
+      const extra = target.find((item) => !item.s)?.pts;
+      const [cx, cy] = removed ? removed.centroid : centroid(extra);
+      const virtualIndex = removed ? removed.index : K.strokes.length;
+      const score = 86 + (g.element === K.char ? 4 : 0);
+      candidates.push(makeCandidate(K, guard, {
+        engineId, targetIndices: removed ? inner.map((s) => s.index)
+          : [...inner.map((s) => s.index), virtualIndex],
+        // 折れ画の一部は間隔の基準に使うが、独立した画数には含めない。
+        params: { baseBarCount: inner.length + 1, barCount: count + 1 },
+        score, label: `「${g.element}」の${direction}画を1本${removed ? '少なく' : '多く'}する`,
+        guardElements: [g.element], guardPosition: template.position,
+        missingDot: { cx: r2(cx), cy: r2(cy), r: 12 },
+        apply: (sc) => {
+          const strokes = Object.fromEntries(target.filter((item) => item.s).map(({ s, pts }) =>
+            [s.index, { pts: s.ptsN.map((p, i) => mix(p, pts[i], sc)) }]));
+          if (removed) strokes[removed.index] = fadeOutStroke(removed);
+          const role = removed ? 'missing_dot' : 'added_stroke';
+          return { strokes, extra: extra ? [{ pts: extra, opacity: 1, role }] : [],
+            virtual: [{ index: virtualIndex, pts: removed ? removed.ptsN : extra, role }] };
+        },
+      }));
+    }
+    frames.set(fold.index, { indices: g.indices, candidates });
+  }
+  return [...frames.values()];
+}
+
+/* 端の画を固定し、間に増減する画は表示順に対応する位置へ置く。 */
+function parallelBarLayout(K, bars, axis, extraAt) {
+  const start = bars[0].centroid[axis], end = bars[bars.length - 1].centroid[axis];
+  const count = bars.length + 1;
+  const shift = (s, i) => start + (end - start) * i / (count - 1) - s.centroid[axis];
+  const move = (s, offset) => translatePts(s.ptsN, axis === 0 ? offset : 0, axis === 1 ? offset : 0);
+  const length = axis === 0 ? 'h' : 'w';
+  const before = bars[extraAt - 1], after = bars[extraAt];
+  const source = before.bbox[length] <= after.bbox[length] ? before : after;
+  const extraOffset = shift(source, extraAt);
+  const extra = move(source, extraOffset);
+  const shifts = bars.map((s, i) => shift(s, i < extraAt ? i : i + 1));
+  const changed = new Map(bars.map((s, i) => [s.index, move(s, shifts[i])]));
+  const near = extra.filter((p) => K.strokes.some((s) =>
+    distToPolyline(p, changed.get(s.index) || s.pts).d < 2.5)).length;
+  if (near / extra.length > 0.35) return null;
+  return { source, extra, extraOffset, shifts };
+}
+
 /* 19. 横画の本数増減（横線が1本多い／1本たりない）
  * 同じ部品の中で上下に積み重なった横画（目・日・田・里・言・車など）の
  * 間へ1本足す／中間の1本を抜く。2026-12-16篠崎指摘で追加:
@@ -2140,8 +2236,10 @@ function detectVerticalBalance(K, guard) {
 const HBAR_COUNT_PRIORITY = { '目': 14, '日': 12, '田': 12, '里': 10, '言': 10, '車': 10,
   '王': 8, '一': 8, '耳': 8, '非': 8, '聿': 8, '⺕': 8, '具': 8, '辰': 6, '龷': 6 };
 function detectHBarCount(K, guard) {
+  const frames = framedBarCounts(K, guard, true);
+  const framed = new Set(frames.flatMap((f) => f.indices));
   const bars = K.strokes.filter((s) =>
-    typeBase(s) === '㇐' && s.bbox.w >= 16 && s.bbox.h <= 12);
+    !framed.has(s.index) && typeBase(s) === '㇐' && s.bbox.w >= 16 && s.bbox.h <= 12);
   const byElement = new Map();
   for (const b of bars) {
     const key = b.element || K.char;
@@ -2163,7 +2261,8 @@ function detectHBarCount(K, guard) {
     }
     stacks.push({ element, bars: cur });
   }
-  const adds = [], removes = [];
+  const adds = frames.map(({ candidates: [cand] }) => ({ score: cand.score, cand }));
+  const removes = frames.map(({ candidates: [, cand] }) => ({ score: cand.score, cand }));
   for (const { element, bars: st } of stacks) {
     if (st.length < 2) continue;
     const prio = HBAR_COUNT_PRIORITY[element] || 0;
@@ -2171,39 +2270,9 @@ function detectHBarCount(K, guard) {
     for (let i = 0; i < st.length - 1; i++) {
       const gap = st[i + 1].centroid[1] - st[i].centroid[1];
       if (gap < 16) continue;
-      const src = st[i].bbox.w <= st[i + 1].bbox.w ? st[i] : st[i + 1];
-      const dy = (st[i].centroid[1] + st[i + 1].centroid[1]) / 2 - src.centroid[1];
-      const pts = translatePts(src.ptsN, 0, dy);
-      // 追加画が既存画に長く重なる（近接点の割合が高い）場合は除く。
-      // 縦画との交点付近だけが近くなるのは自然なので許容する。
-      let near = 0;
-      for (const p of pts) {
-        let d = Infinity;
-        for (const o of K.strokes) {
-          if (o.index === src.index) continue;
-          d = Math.min(d, distToPolyline(p, o.pts).d);
-        }
-        if (d < 2.5) near++;
-      }
-      if (near / pts.length > 0.35) continue;
-      // v0.4.1/v1 E3: 増減後は枠内で等間隔にリレイアウトする
-      const y0 = st[0].centroid[1], y1 = st[st.length - 1].centroid[1];
-      const slots = Array.from({ length: st.length + 1 },
-        (_, k) => y0 + (y1 - y0) * k / st.length);
-      const usedSlots = new Set();
-      const shifts = st.map((b) => {
-        let bestK = 0, bestD = 1e9;
-        slots.forEach((sy, k) => {
-          if (usedSlots.has(k)) return;
-          const d = Math.abs(sy - b.centroid[1]);
-          if (d < bestD) { bestD = d; bestK = k; }
-        });
-        usedSlots.add(bestK);
-        return slots[bestK] - b.centroid[1];
-      });
-      const extraSlot = slots.findIndex((_, k) => !usedSlots.has(k));
-      const extraDy = slots[extraSlot] - src.centroid[1];
-      const extraPts = translatePts(src.ptsN, 0, extraDy);
+      const layout = parallelBarLayout(K, st, 1, i + 1);
+      if (!layout) continue;
+      const { source: src, extra: extraPts, extraOffset: extraDy, shifts } = layout;
       adds.push({
         score: 72 + prio + Math.min(8, gap / 4),
         cand: makeCandidate(K, guard, {
@@ -2302,16 +2371,19 @@ function detectHBarCount(K, guard) {
  * 川・くさかんむり（艹の3本化）・皿・無など配当字にも成立する。 */
 const VBAR_COUNT_PRIORITY = { '川': 14, '艹': 12, '皿': 10, '無': 10, '面': 8, '田': 8, '臣': 6, '覀': 6 };
 function detectVBarCount(K, guard) {
-  const bars = K.strokes.filter((s) =>
+  const frames = framedBarCounts(K, guard, false);
+  const framed = new Set(frames.flatMap((f) => f.indices));
+  const bars = K.strokes.filter((s) => !framed.has(s.index) && (
     (typeBase(s) === '㇑' && s.bbox.h >= 16 && s.bbox.w <= 13) ||
-    (s.element === '川' && typeBase(s) === '㇒' && s.bbox.h >= 40));
+    (s.element === '川' && typeBase(s) === '㇒' && s.bbox.h >= 40)));
   const byElement = new Map();
   for (const b of bars) {
     const key = b.element || K.char;
     if (!byElement.has(key)) byElement.set(key, []);
     byElement.get(key).push(b);
   }
-  const adds = [], removes = [];
+  const adds = frames.map(({ candidates: [cand] }) => ({ score: cand.score, cand }));
+  const removes = frames.map(({ candidates: [, cand] }) => ({ score: cand.score, cand }));
   for (const [element, list] of byElement) {
     list.sort((a, b) => a.centroid[0] - b.centroid[0]);
     let cur = [list[0]];
@@ -2332,36 +2404,9 @@ function detectVBarCount(K, guard) {
       for (let i = 0; i < st.length - 1; i++) {
         const gap = st[i + 1].centroid[0] - st[i].centroid[0];
         if (gap < 18) continue;
-        const src = st[i].bbox.h <= st[i + 1].bbox.h ? st[i] : st[i + 1];
-        const dx = (st[i].centroid[0] + st[i + 1].centroid[0]) / 2 - src.centroid[0];
-        const pts = translatePts(src.ptsN, dx, 0);
-        let near = 0;
-        for (const p of pts) {
-          let d = Infinity;
-          for (const o of K.strokes) {
-            if (o.index === src.index) continue;
-            d = Math.min(d, distToPolyline(p, o.pts).d);
-          }
-          if (d < 2.5) near++;
-        }
-        if (near / pts.length > 0.35) continue;
-        const x0 = st[0].centroid[0], x1 = st[st.length - 1].centroid[0];
-        const slots = Array.from({ length: st.length + 1 },
-          (_, k) => x0 + (x1 - x0) * k / st.length);
-        const usedSlots = new Set();
-        const shifts = st.map((b) => {
-          let bestK = 0, bestD = 1e9;
-          slots.forEach((sx, k) => {
-            if (usedSlots.has(k)) return;
-            const d = Math.abs(sx - b.centroid[0]);
-            if (d < bestD) { bestD = d; bestK = k; }
-          });
-          usedSlots.add(bestK);
-          return slots[bestK] - b.centroid[0];
-        });
-        const extraSlot = slots.findIndex((_, k) => !usedSlots.has(k));
-        const extraDx = slots[extraSlot] - src.centroid[0];
-        const extraPts = translatePts(src.ptsN, extraDx, 0);
+        const layout = parallelBarLayout(K, st, 0, i + 1);
+        if (!layout) continue;
+        const { source: src, extra: extraPts, extraOffset: extraDx, shifts } = layout;
         adds.push({ score: 72 + prio + Math.min(8, gap / 4), cand: makeCandidate(K, guard, {
           engineId: 'E_VBAR_COUNT',
           targetIndices: [...st.map((b) => b.index), K.strokes.length],
@@ -2610,7 +2655,7 @@ const EXAMPLE_CHARS = {
   E_KIHEN_LONG_HARAI: '林校村', E_HEN_HARAIAGE_FLAT: '女金土王', E_SHORT_HARAI_TO_HBAR: '考新紙反',
   E_RIGHT_HARAI_ORIGIN: '春奏奉棒', E_RADICAL_ONE_STROKE_DIFF: '神初秋校広原',
   E_HEN_TSUKURI_SWAP: '和動明休', E_HBAR_LENGTH_SWAP: '末未土士三王', E_HANE_TOME: '小水北月木',
-  E_STROKE_DETACH: '月直八', E_CROSS_SHIFT: '才材月直', E_VERTICAL_SPLIT: '里様車東書画', E_VERTICAL_BALANCE: '寸村付寺直真', E_HBAR_COUNT: '目直真具書', E_VBAR_COUNT: '川草皿無', E_STROKE_BEND_HANE: '山元見毛代成四西', E_TOME_HARAI: '木貝八',
+  E_STROKE_DETACH: '月直八', E_CROSS_SHIFT: '才材月直', E_VERTICAL_SPLIT: '里様車東書画', E_VERTICAL_BALANCE: '寸村付寺直真', E_HBAR_COUNT: '日目直真具書', E_VBAR_COUNT: '川草田皿無', E_STROKE_BEND_HANE: '山元見毛代成四西', E_TOME_HARAI: '木貝八',
 };
 function detectCandidates(K, guard, cap) {
   cap = cap == null ? 8 : cap;
